@@ -3,6 +3,12 @@ Code-only. Newest first. See `docs/CONVENTIONS.md`.
 
 ## 2026-09-30
 Baseline commit `8ce18e1`; deprecations, review docs and this changelog committed after it. Git identity set to Carlos Deleon <carlosdeleon@users.noreply.github.com> (baseline commit keeps the auto-generated author).
+### Added — shared batch runner (review step 3), first pass ported: `essay_scoring`
+- `pa/batch/` (`runner.py` submit / collect / fetch, `parsing.py` marker-scan parser, `spec.py` PassSpec) and `pa/passes/essay_scoring.py` (paths + fields + validation). CLI: `py scripts/pa_batch.py <pass> submit|fetch`.
+- **Behaviour change:** `submit` is a dry run unless `--apply` (it spends API credits; the old scripts submitted immediately).
+- **Verified, no API used:** the original batch's raw results expired 2026-08-06, so equivalence is proven by golden-master tests — 169 parser cases (synthetic responses built from the 1,722 archived records, edge-case variants, and the real failed outputs) and two full fetch-flow scenarios (polling, errored/expired/missing results, sample run) through a fake client. The new runner reproduces the old script's `parsed.json` **byte for byte**, stdout included. `python3 -m unittest discover -s tests` → 10 tests pass.
+- Retired to `_deprecated/batch_scripts_replaced_by_pa_batch/`: `essay_scoring_submit_batch.py`, `essay_scoring_fetch_results.py`. The pass's `build_population` / `build_requests` / `build_queue` scripts stay (they hold the prompt and selection logic).
+- Not yet in the runner: `retry`, the shared quote checker (`pa/batch/quotes.py`), other passes' output formats (`===BLOCK===` parsers). These come with the next passes ported (`essay_draft`, `fiction_scoring` for the quote checker; `dtc`/`tag`/`facebook_*` for retry).
 ### Added — rule
 - `docs/CONVENTIONS.md` #10 and the Phase 1 doc: Raw Source Data is read-only; revise a source by editing a copy and adding it as a new file; never move the original out of Raw.
 ### Changed — `mint_source_uids.py`: lineage records, non-dropping index, dry-run default

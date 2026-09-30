@@ -1,4 +1,6 @@
 #!/usr/bin/python3
+# DEPRECATED 2026-09-30 — replaced by the shared batch runner: `python3 'py scripts/pa_batch.py' essay_scoring fetch` (pa/batch/runner.py + pa/passes/essay_scoring.py).
+# Verified byte-identical to this script's output by tests/test_essay_scoring_equivalence.py (golden files generated from this file). Moved from: py scripts/essay_scoring_fetch_results.py.
 """Step 4 of the Essay-Worthy Backlog Scoring project (Part C).
 
 Polls the batch created by essay_scoring_submit_batch.py until it ends,
