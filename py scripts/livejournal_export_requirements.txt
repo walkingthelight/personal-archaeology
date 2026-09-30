@@ -1,0 +1,6 @@
+python-dateutil
+html2text
+markdown
+beautifulsoup4
+requests
+lxml

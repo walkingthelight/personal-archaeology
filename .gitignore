@@ -1,0 +1,14 @@
+# macOS / Python noise
+.DS_Store
+__pycache__/
+*.pyc
+
+# Environments (recreate from requirements; never track)
+VirtualEnviron/
+venv/
+.venv/
+node_modules/
+
+# Local run data (databases, csv, logs). Untracked; scripts point at _local_data/<project>/
+_local_data/
+*.log
