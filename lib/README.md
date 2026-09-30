@@ -2,6 +2,8 @@
 
 Modular replacements for the duplicated code across `Scripts/`. Each module is a single-responsibility file. Write a function once, call it from anywhere.
 
+> **Status 2026-09-30:** no active script currently imports `lib/` (its only user, `proofread_batch.py`, was deprecated together with `ai_client.py`, which held the retired OpenAI wrapper). `lib/` is kept as the seed of the shared library — see `docs/review/script-review-2026-09-30.md`.
+
 ## Usage
 
 All scripts at `/Users/carlosdeleon/_Claude Working Folder/` can import from `lib`:
@@ -27,7 +29,6 @@ from lib.fs import iter_files, write_text
 | `transcode.py` | `transcode_h264_to_hevc`, `remux_mov_to_mp4`, `output_path_transcode`, `output_path_remux_inplace`, `print_progress`, `chunked` |
 | `pdf_ops.py` | `find_pdfs`, `count_high_dpi_pages`, `downsample_pdf_to_200dpi`, `parse_name_from_filename`, `composer_from_dir`, `get_pdf_metadata`, `write_pdf_metadata`, `infer_pdf_tags` |
 | `photos.py` | `find_photos_originals_root`, `iter_photo_files`, `copy_files`, `read_xlsx_summary`, `read_xlsx_photos_only` |
-| `ai_client.py` | `call_openai`, `call_anthropic`, `ensure_openai_key`, `ensure_anthropic_key`, `format_into_4_sentence_paragraphs`, `mirrored_output_path`, `rejected_output_path` |
 | `mediainfo.py` | `mediainfo_recorded_date`, `ffprobe_creation_time_str`, `date_based_filename`, `xattr_get`, `xattr_set`, `preserve_original_filename` |
 | `text_extract.py` | `extract_text(path, *, max_pages=None, max_chars=None)` — unified dispatcher for `.txt`, `.md`, `.docx`, `.abw`, `.pdf` |
 
