@@ -25,6 +25,11 @@ class PassSpec:
     load_context: Optional[Callable[[], object]] = None
     postcheck: Optional[Callable[[str, dict, object], list]] = None
     flagged_style: str = "tuples"           # how "First few flagged" prints: "tuples" | "lines"
+    # parse(text, meta): when True the parser also gets that custom_id's manifest entry
+    # (e.g. DTC's per-request `track`). A result whose id is not in the manifest is then
+    # reported as an error of type "not_in_manifest" instead of crashing.
+    parse_needs_meta: bool = False
+    retry_max_tokens: Optional[int] = None  # token budget for real-time retries (default: the request's own)
     requests_file: Optional[str] = None     # defaults below follow the <name>_*.json convention
     state_file: Optional[str] = None
     manifest_file: Optional[str] = None

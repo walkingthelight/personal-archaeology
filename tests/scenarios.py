@@ -27,7 +27,7 @@ def scenario(name, pass_name="essay_scoring"):
     """
     cases = load_cases(pass_name)
     results = [(case_id(i), "succeeded", c["text"]) for i, c in enumerate(cases)]
-    manifest = {cid: {"n": i} for i, (cid, _t, _x) in enumerate(results)}
+    manifest = {cid: (cases[i].get("meta") or {"n": i}) for i, (cid, _t, _x) in enumerate(results)}
     if name == "full":
         results += [("e001", "errored", ""), ("x001", "expired", "")]
         for cid in ("e001", "x001", "m001", "m002"):
@@ -43,3 +43,25 @@ def write_inputs(dirpath, manifest, state, prefix="essay_scoring"):
     dirpath.mkdir(parents=True, exist_ok=True)
     (dirpath / f"{prefix}_manifest.json").write_text(json.dumps(manifest), encoding="utf-8")
     (dirpath / f"{prefix}_batch_state.json").write_text(json.dumps(state), encoding="utf-8")
+
+
+def load_fixture(name):
+    return json.loads((FIXTURES / name).read_text(encoding="utf-8"))
+
+
+def dtc_retry_inputs(cases, ids):
+    """Pre-retry state for the DTC retry scenario (mirrors how the golden was generated).
+
+    ids = {"A": custom_id, "B": ..., "C": ...} whose case index is int(custom_id[1:]).
+    A and B carry stale flags; all three sit in "errors".
+    """
+    order = sorted(ids.values())
+    manifest = {cid: cases[int(cid[1:])]["meta"] for cid in ids.values()}
+    requests = [{"custom_id": cid, "params": {"model": "claude-x", "max_tokens": 4096,
+                                               "messages": [{"role": "user", "content": "u"}]}}
+                for cid in ids.values()]
+    pre = {"parsed": {ids["B"]: cases[int(ids["B"][1:])]["expected_record"]},
+           "flagged": {ids["A"]: ["stale A problem"], ids["B"]: ["stale B problem"]},
+           "errors": [{"custom_id": cid, "type": "parse_failed", "problems": ["x"], "raw_text": "old"} for cid in order],
+           "missing": []}
+    return manifest, requests, pre

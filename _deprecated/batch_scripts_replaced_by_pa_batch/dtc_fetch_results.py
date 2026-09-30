@@ -1,4 +1,6 @@
 #!/usr/bin/python3
+# DEPRECATED 2026-09-30 — replaced by the shared batch runner: `python3 'py scripts/pa_batch.py' dtc fetch` (pa/batch/runner.py + pa/passes/dtc.py).
+# Verified byte-identical to this script's output by tests/test_dtc_equivalence.py (golden files generated from this file); the one deliberate difference is noted in CHANGELOG.md. Moved from: py scripts/dtc_fetch_results.py.
 """Step 4 of the Draft+Tag Combined (DTC) pass.
 
 Track-aware parser: fiction_full/essay_full/reduced each expect a

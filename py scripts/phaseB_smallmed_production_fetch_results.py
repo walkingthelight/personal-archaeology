@@ -23,82 +23,19 @@ Usage:
 import argparse
 import json
 import re
+import sys
 import time
 from pathlib import Path
 
 import anthropic
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))  # repo root, for `pa`
+from pa.passes.resonance import parse_shape_a_members as parse_shape_a, parse_shape_b_links as parse_shape_b  # noqa: E402
+
 ARCHIVE_INDEX = Path("/Users/carlosdeleon/_Claude Working Folder/_Personal Archaeology/Archive/Archive Index")
 STATE_PATH = ARCHIVE_INDEX / "smallmed_production_batch_state.json"
 MANIFEST_PATH = ARCHIVE_INDEX / "smallmed_production_manifest.json"
 PARSED_PATH = ARCHIVE_INDEX / "smallmed_production_parsed.json"
-
-LINK_BLOCK_RE = re.compile(r"===LINK===\s*\n(.*?)(?=\n===LINK===|\n===COMPLETION===|\Z)", re.DOTALL)
-COMPLETION_RE = re.compile(r"===COMPLETION===\s*\ncards_considered:\s*(\d+)\s*\nlinks_confirmed:\s*(\d+)")
-SHAPE_B_RE = re.compile(r"verdict:\s*(confirm|reject)", re.IGNORECASE)
-SHAPE_B_MECH_RE = re.compile(r"shared_mechanism:\s*(.+)")
-SHAPE_B_CONF_RE = re.compile(r"confidence:\s*(high|medium|low)", re.IGNORECASE)
-
-
-def parse_shape_a(text, unit_info):
-    blocks = LINK_BLOCK_RE.findall(text)
-    links = []
-    for block in blocks:
-        a = re.search(r"card_a:\s*(.+)", block)
-        b = re.search(r"card_b:\s*(.+)", block)
-        sm = re.search(r"shared_mechanism:\s*(.+)", block)
-        conf = re.search(r"confidence:\s*(high|medium|low)", block, re.IGNORECASE)
-        if not (a and b):
-            continue
-        links.append({
-            "card_a": a.group(1).strip(), "card_b": b.group(1).strip(),
-            "shared_mechanism": sm.group(1).strip() if sm else None,
-            "confidence": conf.group(1).lower() if conf else None,
-        })
-
-    completion_match = COMPLETION_RE.search(text)
-    completion = None
-    if completion_match:
-        completion = {"cards_considered": int(completion_match.group(1)),
-                      "links_confirmed": int(completion_match.group(2))}
-
-    problems = []
-    if completion is None:
-        problems.append("no completion block found -- likely truncated")
-    elif completion["cards_considered"] != unit_info["size"]:
-        problems.append(f"cards_considered={completion['cards_considered']} != unit size {unit_info['size']}")
-    if completion is not None and completion["links_confirmed"] != len(links):
-        problems.append(f"links_confirmed={completion['links_confirmed']} != {len(links)} parsed LINK blocks")
-    for link in links:
-        if link["card_a"] not in unit_info["members"] or link["card_b"] not in unit_info["members"]:
-            problems.append(f"LINK references a card not in this unit's members: {link['card_a']} / {link['card_b']}")
-
-    return links, completion, problems
-
-
-def parse_shape_b(text, unit_info):
-    v = SHAPE_B_RE.search(text)
-    sm = SHAPE_B_MECH_RE.search(text)
-    conf = SHAPE_B_CONF_RE.search(text)
-
-    problems = []
-    links = []
-    if not v:
-        problems.append("no parseable verdict found -- likely truncated or malformed")
-        return links, None, problems
-
-    verdict = v.group(1).lower()
-    if verdict == "confirm":
-        if not sm:
-            problems.append("verdict=confirm but shared_mechanism missing")
-        a, b = unit_info["members"]
-        links.append({
-            "card_a": a, "card_b": b,
-            "shared_mechanism": sm.group(1).strip() if sm else None,
-            "confidence": conf.group(1).lower() if conf else None,
-        })
-    completion = {"cards_considered": 2, "links_confirmed": len(links)}
-    return links, completion, problems
 
 
 def main():

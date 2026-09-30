@@ -50,9 +50,36 @@ class _Batches:
             yield _Result(cid, rtype, text)
 
 
-class FakeClient:
-    """results: list of (custom_id, result_type, text); statuses: e.g. ["in_progress", "ended"]."""
+class _Usage:
+    def __init__(self, output_tokens):
+        self.output_tokens = output_tokens
+        self.input_tokens = 100
 
-    def __init__(self, results, statuses=("ended",)):
-        self.messages = type("M", (), {})()
-        self.messages.batches = _Batches(results, statuses)
+
+class _Response:
+    def __init__(self, text, stop_reason="end_turn", output_tokens=500):
+        self.content = [_Block(text)]
+        self.stop_reason = stop_reason
+        self.usage = _Usage(output_tokens)
+
+
+class _Messages:
+    """Holds .batches and a real-time create() that replays queued responses in call order."""
+
+    def __init__(self, batches, realtime):
+        self.batches = batches
+        self._realtime = list(realtime)
+        self.create_calls = []     # params passed to create(), to check max_tokens etc.
+
+    def create(self, **params):
+        self.create_calls.append(params)
+        text, stop_reason, output_tokens = self._realtime.pop(0)
+        return _Response(text, stop_reason, output_tokens)
+
+
+class FakeClient:
+    """results: list of (custom_id, result_type, text); statuses: e.g. ["in_progress", "ended"];
+    realtime: list of (text, stop_reason, output_tokens) answered, in order, by messages.create()."""
+
+    def __init__(self, results=(), statuses=("ended",), realtime=()):
+        self.messages = _Messages(_Batches(list(results), statuses), realtime)

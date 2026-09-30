@@ -35,104 +35,19 @@ Usage:
 import argparse
 import json
 import re
+import sys
 import time
 from pathlib import Path
 
 import anthropic
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))  # repo root, for `pa`
+from pa.passes.resonance import SHAPE_A_TYPES, SHAPE_B_TYPES, parse_shape_a, parse_shape_b  # noqa: E402
+
 OUT_DIR = Path("/Users/carlosdeleon/_Claude Working Folder/_Personal Archaeology/Archive/Archive Index")
 STATE_PATH = OUT_DIR / "resonance_batch_state.json"
 MANIFEST_PATH = OUT_DIR / "resonance_manifest.json"
 PARSED_PATH = OUT_DIR / "resonance_parsed.json"
-
-SHAPE_A_TYPES = {
-    "main_partition_cluster", "giant_subcluster_small_medium",
-    "giant_residual_theme_batch", "tier2_secondary_cluster", "tag_motif_cluster",
-}
-SHAPE_B_TYPES = {"tier3_micro_cluster"}
-
-LINK_BLOCK_RE = re.compile(
-    r"===LINK===\s*\n(.*?)(?=\n===LINK===|\n===COMPLETION===|\Z)", re.DOTALL
-)
-COMPLETION_RE = re.compile(
-    r"===COMPLETION===\s*\ncards_considered:\s*(\d+)\s*\nlinks_confirmed:\s*(\d+)"
-)
-
-
-def parse_shape_a(text, unit_size):
-    link_blocks = LINK_BLOCK_RE.findall(text)
-    links = []
-    for block in link_blocks:
-        a = re.search(r"card_a:\s*(.+)", block)
-        b = re.search(r"card_b:\s*(.+)", block)
-        sm = re.search(r"shared_mechanism:\s*(.+)", block)
-        conf = re.search(r"confidence:\s*(high|medium|low)", block, re.IGNORECASE)
-        links.append({
-            "card_a": a.group(1).strip() if a else None,
-            "card_b": b.group(1).strip() if b else None,
-            "shared_mechanism": sm.group(1).strip() if sm else None,
-            "confidence": conf.group(1).lower() if conf else None,
-        })
-
-    completion_match = COMPLETION_RE.search(text)
-    completion = None
-    if completion_match:
-        completion = {
-            "cards_considered": int(completion_match.group(1)),
-            "links_confirmed": int(completion_match.group(2)),
-        }
-
-    problems = []
-    notes = []
-    if completion is None:
-        problems.append("no completion block found -- likely truncated")
-    else:
-        # cards_considered is NEVER a reliable truncation signal, at any
-        # magnitude -- proven, not assumed. The 5-unit validation batch
-        # showed a consistent off-by-1 undercount with no real truncation
-        # (links_confirmed matched the actual LINK-block count; the full
-        # member list was verified as sent). The production run's retry
-        # pass then showed off-by-2-through-8 discrepancies on larger
-        # clusters that PERSISTED even after re-running each one directly
-        # with 64,000 max_tokens (vs. the original ~13k-20k) -- every retried
-        # unit finished at a small fraction of that budget (max observed
-        # 13,265/64,000), proving the gap isn't a budget/truncation issue at
-        # all. It's the model being unreliable at self-reporting a raw count
-        # of items read, worsening with cluster size, unrelated to whether
-        # the actual analysis (the LINK blocks) is complete. Recorded as an
-        # informational note regardless of size; never gates anything.
-        diff = abs(completion["cards_considered"] - unit_size)
-        if diff > 0:
-            notes.append(f"cards_considered={completion['cards_considered']} vs unit size {unit_size} "
-                         f"(off by {diff} -- known unreliable self-report, not treated as truncation)")
-        if completion["links_confirmed"] != len(links):
-            problems.append(f"links_confirmed={completion['links_confirmed']} != actual LINK blocks parsed ({len(links)}) -- Fix 4 check")
-    for i, link in enumerate(links):
-        if not link["card_a"] or not link["card_b"] or not link["shared_mechanism"]:
-            problems.append(f"link #{i} missing a required field: {link}")
-
-    return links, completion, problems, notes
-
-
-def parse_shape_b(text):
-    v = re.search(r"verdict:\s*(confirm|reject)", text, re.IGNORECASE)
-    sm = re.search(r"shared_mechanism:\s*(.+)", text)
-    conf = re.search(r"confidence:\s*(high|medium|low)", text, re.IGNORECASE)
-
-    verdict = v.group(1).lower() if v else None
-    record = {
-        "verdict": verdict,
-        "shared_mechanism": sm.group(1).strip() if sm else None,
-        "confidence": conf.group(1).lower() if conf else None,
-    }
-
-    problems = []
-    if verdict is None:
-        problems.append("no verdict found -- likely truncated or malformed")
-    elif verdict == "confirm" and not record["shared_mechanism"]:
-        problems.append("verdict=confirm but shared_mechanism missing (required when confirming)")
-
-    return record, problems
 
 
 def main():

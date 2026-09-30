@@ -1,4 +1,6 @@
 #!/usr/bin/python3
+# DEPRECATED 2026-09-30 — replaced by the shared batch runner: `python3 'py scripts/pa_batch.py' dtc retry` (pa/batch/runner.py + pa/passes/dtc.py).
+# Verified byte-identical to this script's output by tests/test_dtc_equivalence.py (golden files generated from this file); the one deliberate difference is noted in CHANGELOG.md. Moved from: py scripts/dtc_retry_failed.py.
 """Retry pass for the Draft+Tag Combined (DTC) pipeline.
 
 Mirrors tag_retry_failed.py, track-aware (reuses dtc_fetch_results.py's

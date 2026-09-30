@@ -23,62 +23,19 @@ Usage:
 import argparse
 import json
 import re
+import sys
 import time
 from pathlib import Path
 
 import anthropic
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))  # repo root, for `pa`
+from pa.passes.resonance import parse_shape_c  # noqa: E402
+
 OUT_DIR = Path("/Users/carlosdeleon/_Claude Working Folder/_Personal Archaeology/Archive/Archive Index")
 STATE_PATH = OUT_DIR / "large_unit_production_batch_state.json"
 MANIFEST_PATH = OUT_DIR / "large_unit_production_manifest.json"
 PARSED_PATH = OUT_DIR / "large_unit_production_parsed.json"
-
-VERDICT_BLOCK_RE = re.compile(
-    r"===VERDICT:(\d+)===\s*\n(.*?)(?=\n===VERDICT:|\n===COMPLETION===|\Z)", re.DOTALL
-)
-COMPLETION_RE = re.compile(
-    r"===COMPLETION===\s*\npairs_reviewed:\s*(\d+)\s*\npairs_confirmed:\s*(\d+)"
-)
-
-
-def parse_shape_c(text, expected_edge_count):
-    blocks = VERDICT_BLOCK_RE.findall(text)
-    verdicts = {}
-    for n_str, block in blocks:
-        n = int(n_str)
-        v = re.search(r"verdict:\s*(confirm|reject)", block, re.IGNORECASE)
-        sm = re.search(r"shared_mechanism:\s*(.+)", block)
-        conf = re.search(r"confidence:\s*(high|medium|low)", block, re.IGNORECASE)
-        verdicts[n] = {
-            "verdict": v.group(1).lower() if v else None,
-            "shared_mechanism": sm.group(1).strip() if sm else None,
-            "confidence": conf.group(1).lower() if conf else None,
-        }
-
-    completion_match = COMPLETION_RE.search(text)
-    completion = None
-    if completion_match:
-        completion = {"pairs_reviewed": int(completion_match.group(1)), "pairs_confirmed": int(completion_match.group(2))}
-
-    problems = []
-    expected_indices = set(range(1, expected_edge_count + 1))
-    got_indices = set(verdicts.keys())
-    missing_indices = sorted(expected_indices - got_indices)
-    extra_indices = sorted(got_indices - expected_indices)
-    if missing_indices:
-        problems.append(f"{len(missing_indices)} pair(s) never got a verdict block "
-                         f"(missing indices, first 20): {missing_indices[:20]}")
-    if extra_indices:
-        problems.append(f"verdict blocks for out-of-range indices: {extra_indices[:20]}")
-    if completion is None:
-        problems.append("no completion block found -- likely truncated")
-    for n, v in verdicts.items():
-        if v["verdict"] is None:
-            problems.append(f"pair #{n} block present but no parseable verdict")
-        elif v["verdict"] == "confirm" and not v["shared_mechanism"]:
-            problems.append(f"pair #{n} verdict=confirm but shared_mechanism missing")
-
-    return verdicts, completion, problems
 
 
 def main():
