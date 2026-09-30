@@ -27,11 +27,11 @@ def _client(client):
 
 # ---------------------------------------------------------------- primitives
 
-def wait_for_batch(client, batch_id, poll_interval=60, no_wait=False, out=print, sleep=time.sleep):
+def wait_for_batch(client, batch_id, poll_interval=60, no_wait=False, out=print, sleep=time.sleep, sep="—"):
     """Poll until the batch has ended. Returns True when ended, False if no_wait and it has not."""
     while True:
         batch = client.messages.batches.retrieve(batch_id)
-        out(f"status: {batch.processing_status} — {batch.request_counts}")
+        out(f"status: {batch.processing_status} {sep} {batch.request_counts}")
         if batch.processing_status == "ended":
             return True
         if no_wait:
@@ -142,7 +142,7 @@ def fetch(spec, poll_interval=60, no_wait=False, client=None, out=print, sleep=t
     client = _client(client)
     batch_id = state["batch_id"]
 
-    if not wait_for_batch(client, batch_id, poll_interval, no_wait, out, sleep):
+    if not wait_for_batch(client, batch_id, poll_interval, no_wait, out, sleep, spec.status_sep):
         return None
 
     result = collect(spec, _iter_text_results(client, batch_id), requested_ids(manifest, state),
@@ -166,6 +166,32 @@ def fetch(spec, poll_interval=60, no_wait=False, client=None, out=print, sleep=t
     spec.parsed_path.write_text(json.dumps(result, ensure_ascii=False, indent=2), encoding="utf-8")
     out(f"Wrote {spec.parsed_path}")
     return result
+
+
+def fetch_custom(spec, handle, finish, poll_interval=None, no_wait=False, client=None, out=print,
+                 sleep=time.sleep):
+    """The fetch skeleton for passes that don't fit fetch()'s one-response-one-record shape.
+
+    Loads state and manifest, waits for the batch, then calls
+        handle(acc, custom_id, result_type, message, manifest)   once per result (message is
+                                                                  None unless "succeeded")
+    with a shared mutable `acc` dict, and finally
+        finish(acc, manifest, state, out)
+    which does the pass's own tallying, printing and writing. Returns finish()'s value, or None
+    if --no-wait and the batch has not ended. The pass keeps its unique logic; the runner owns
+    only the plumbing.
+    """
+    state = json.loads(spec.state_path.read_text(encoding="utf-8"))
+    manifest = json.loads(spec.manifest_path.read_text(encoding="utf-8"))
+    client = _client(client)
+    batch_id = state["batch_id"]
+    if not wait_for_batch(client, batch_id, spec.poll_interval if poll_interval is None else poll_interval,
+                          no_wait, out, sleep, spec.status_sep):
+        return None
+    acc = {}
+    for custom_id, result_type, message in iter_results(client, batch_id):
+        handle(acc, custom_id, result_type, message, manifest)
+    return finish(acc, manifest, state, out)
 
 
 # ---------------------------------------------------------------- retry

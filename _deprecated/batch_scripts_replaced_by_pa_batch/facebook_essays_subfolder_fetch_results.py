@@ -1,4 +1,6 @@
 #!/usr/bin/env python3
+# DEPRECATED 2026-09-30 — replaced by the shared batch runner: `python3 'py scripts/pa_batch.py' facebook_essays_subfolder fetch` (pa/passes/facebook_essays_subfolder.py; runner in pa/batch/).
+# Verified byte-identical to this script's output by the golden tests in tests/ (see CHANGELOG.md for the few deliberate differences). Moved from: py scripts/facebook_essays_subfolder_fetch_results.py.
 """Polls the Facebook Essay Subfolder Classification batch (Call A + Call B
 combined), parses the plain-text output, and runs the §5 safeguards from
 `Facebook Cataloguing — Essay Subfolder Classification — Spec for Code.md`:

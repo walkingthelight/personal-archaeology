@@ -137,3 +137,20 @@ Side effect worth knowing: with `proofread_batch.py` gone, **no active script im
 - **Step 3 (shared batch runner) — first pass done:** `essay_scoring` ported; byte-identical to the original, 10 tests. Its submit/fetch scripts retired. Honest accounting: the first pass adds code (runner + parser + spec + CLI ≈ 330 lines vs 253 replaced); the saving arrives as the other 13 submit and 14 fetch scripts (~4,000 lines) collapse onto the same runner with ~60-line pass modules.
 - **Step 3 continued:** `essay_draft` and `fiction_scoring` ported; shared quote checker extracted (`pa/batch/quotes.py`). 2,470 archived records identical old↔new; 21 tests. 6 batch scripts now retired; ~8 passes (dtc, tag, treasuremap ×2, facebook_essays/vignette/tagging, phaseB resonance/large_unit/smallmed) remain, several with `===BLOCK===` output formats and retry steps still to be added to the runner.
 - **Step 3 continued (retry + block parsers):** `runner.retry`, per-request metadata and runner primitives added; `dtc` ported; resonance parsers consolidated as named variants in `pa/passes/resonance.py` (the three runs have different rules — kept apart on purpose, see CHANGELOG finding) and the three resonance fetch scripts now import them (−203 lines). 34 tests. Remaining unported batch scripts are finished passes with pass-specific storage/merge logic (`tag`, `treasuremap` ×2, `facebook_*`, resonance `main()`/retry) — porting them would be code-reduction only; do it if a pass is ever re-run.
+
+## Post-review baseline (2026-09-30)
+
+| | Before | After |
+|---|---:|---:|
+| Live scripts in `py scripts/` | 239 (47,902 lines) | **179 (38,140 lines)** |
+| Batch-role scripts (submit/fetch/retry) | 37 | **0** (all 14 passes on `pa_batch.py`) |
+| Retired to `_deprecated/` | 0 | 62 files (9,812 lines), nothing deleted |
+| Shared code (`pa/`) | — | 25 files, 3,019 lines (`paths`, `batch/`, `passes/`) |
+| Tests | 0 | **59** (11 files, 1,128 lines) + 5.6 MB of golden fixtures |
+| Scripts importing shared code | 1 | every active Personal Archaeology batch/identity/registry script |
+| Hardcoded-path scripts migrated to `pa.paths` | 0 | 6 identity/registry/embedding scripts (the rest migrate when next touched) |
+| Docs | hand-kept `INVENTORY.md`, stale docstrings | `README`, `CONVENTIONS`, ADRs 0001–0004, code-only `CHANGELOG`, generated inventory |
+
+Steps done: 0 (shell duplicates), 1–2 (paths), 3 (batch runner incl. retry, block parsers, all passes), deprecations of finished/superseded projects (Proofread/Psych, LiveJournal, OpenAI, old sheet-music pipeline). Not done, by design or decision: resonance `cards_considered` rule reconciliation (Carlos: later session); `requirements.txt` / `models.py` / generated `INVENTORY.md` (step 6); dormant-project archive of older PDF/photo versions (step 7, needs confirmation); ProseClean and the M2_01 photo project stay in place, paused.
+
+Open items worth a future session: (1) which resonance rule to use going forward; (2) `phaseB_edges_full.jsonl` / `phaseB_candidates.jsonl` rebuild before any resonance re-run; (3) hash-anchored Writings UIDs and lineage decisions (one proposal pending); (4) two quote-check standards; (5) the remaining ~150 scripts with hardcoded paths.

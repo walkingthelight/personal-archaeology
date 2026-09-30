@@ -36,9 +36,11 @@ Usage:
 
 import json
 import re
+import sys
 from pathlib import Path
 
-import facebook_essays_subfolder_fetch_results as fr
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))  # repo root, for `pa`
+from pa.passes import facebook_essays_subfolder as fr  # noqa: E402
 
 ARCHAEOLOGY = Path("/Users/carlosdeleon/_Claude Working Folder/_Personal Archaeology")
 ARCHIVE_INDEX = ARCHAEOLOGY / "Archive" / "Archive Index"

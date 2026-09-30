@@ -1,4 +1,6 @@
 #!/usr/bin/python3
+# DEPRECATED 2026-09-30 — replaced by the shared batch runner: `python3 'py scripts/pa_batch.py' treasuremap retry` (pa/passes/treasuremap.py; runner in pa/batch/).
+# Verified byte-identical to this script's output by the golden tests in tests/ (see CHANGELOG.md for the few deliberate differences). Moved from: py scripts/treasuremap_retry_failed.py.
 """Retry pass for the LiveJournal treasure-map pipeline.
 
 Batch requests that came back with a missing block (per

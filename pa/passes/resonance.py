@@ -16,6 +16,8 @@ variants, not merged, because merging would silently change what counts as a pro
                            members of the unit.
   parse_shape_b_links      small/medium rerun — pair review returned in the same links shape.
   parse_shape_c            large-unit rerun — many pair verdicts per call (===VERDICT:n===).
+  parse_shape_c_counted    the large-unit scaffold TEST (an experiment) — same, plus cross-checks of the
+                           model's pairs_confirmed / pairs_reviewed against the verdict blocks it wrote.
 
 If these are ever reconciled, that is a decision about the review rules, not a cleanup.
 
@@ -180,6 +182,59 @@ def parse_shape_c(text, expected_edge_count):
         problems.append(f"verdict blocks for out-of-range indices: {extra_indices[:20]}")
     if completion is None:
         problems.append("no completion block found -- likely truncated")
+    for n, v in verdicts.items():
+        if v["verdict"] is None:
+            problems.append(f"pair #{n} block present but no parseable verdict")
+        elif v["verdict"] == "confirm" and not v["shared_mechanism"]:
+            problems.append(f"pair #{n} verdict=confirm but shared_mechanism missing")
+
+    return verdicts, completion, problems
+
+
+# ---------------------------------------------------------------- large-unit scaffold test
+
+def parse_shape_c_counted(text, expected_edge_count):
+    blocks = VERDICT_BLOCK_RE.findall(text)
+    verdicts = {}
+    for n_str, block in blocks:
+        n = int(n_str)
+        v = re.search(r"verdict:\s*(confirm|reject)", block, re.IGNORECASE)
+        sm = re.search(r"shared_mechanism:\s*(.+)", block)
+        conf = re.search(r"confidence:\s*(high|medium|low)", block, re.IGNORECASE)
+        verdicts[n] = {
+            "verdict": v.group(1).lower() if v else None,
+            "shared_mechanism": sm.group(1).strip() if sm else None,
+            "confidence": conf.group(1).lower() if conf else None,
+        }
+
+    completion_match = COMPLETION_PAIRS_RE.search(text)
+    completion = None
+    if completion_match:
+        completion = {
+            "pairs_reviewed": int(completion_match.group(1)),
+            "pairs_confirmed": int(completion_match.group(2)),
+        }
+
+    problems = []
+    expected_indices = set(range(1, expected_edge_count + 1))
+    got_indices = set(verdicts.keys())
+    missing_indices = sorted(expected_indices - got_indices)
+    extra_indices = sorted(got_indices - expected_indices)
+    if missing_indices:
+        problems.append(f"{len(missing_indices)} pair(s) never got a verdict block "
+                         f"(missing indices, first 20): {missing_indices[:20]}")
+    if extra_indices:
+        problems.append(f"verdict blocks for out-of-range indices: {extra_indices[:20]}")
+    if completion is None:
+        problems.append("no completion block found -- likely truncated")
+    else:
+        actual_confirmed = sum(1 for v in verdicts.values() if v["verdict"] == "confirm")
+        if completion["pairs_confirmed"] != actual_confirmed:
+            problems.append(f"pairs_confirmed={completion['pairs_confirmed']} != actual confirm-verdict "
+                             f"blocks parsed ({actual_confirmed})")
+        if completion["pairs_reviewed"] != len(verdicts):
+            problems.append(f"pairs_reviewed={completion['pairs_reviewed']} != actual VERDICT blocks parsed "
+                             f"({len(verdicts)}) -- self-report mismatch, informational")
     for n, v in verdicts.items():
         if v["verdict"] is None:
             problems.append(f"pair #{n} block present but no parseable verdict")

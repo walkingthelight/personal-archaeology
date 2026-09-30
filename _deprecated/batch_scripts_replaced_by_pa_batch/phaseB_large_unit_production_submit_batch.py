@@ -1,4 +1,6 @@
 #!/usr/bin/python3
+# DEPRECATED 2026-09-30 — replaced by the shared batch runner: `python3 'py scripts/pa_batch.py' resonance_large_unit submit` (pa/passes/resonance_large_unit.py; runner in pa/batch/).
+# Verified byte-identical to this script's output by the golden tests in tests/ (see CHANGELOG.md for the few deliberate differences). Moved from: py scripts/phaseB_large_unit_production_submit_batch.py.
 """Submits the 29-request production large-unit resonance pass
 (`phaseB_large_unit_production_build_requests.py`'s output) as one Claude
 Batch API job. Saves the batch ID to

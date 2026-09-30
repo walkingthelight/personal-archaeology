@@ -1,4 +1,6 @@
 #!/usr/bin/python3
+# DEPRECATED 2026-09-30 — replaced by the shared batch runner: `python3 'py scripts/pa_batch.py' treasuremap_dayone fetch` (pa/passes/treasuremap_dayone.py; runner in pa/batch/).
+# Verified byte-identical to this script's output by the golden tests in tests/ (see CHANGELOG.md for the few deliberate differences). Moved from: py scripts/treasuremap_dayone_fetch_results.py.
 """Stage 3 of the Day One treasure-map pipeline.
 
 Polls the batch created by treasuremap_dayone_submit_batch.py until it ends,

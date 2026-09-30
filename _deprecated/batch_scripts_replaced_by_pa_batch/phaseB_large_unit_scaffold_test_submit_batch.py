@@ -1,4 +1,6 @@
 #!/usr/bin/python3
+# DEPRECATED 2026-09-30 — replaced by the shared batch runner: `python3 'py scripts/pa_batch.py' resonance_large_unit_scaffold_test submit` (pa/passes/resonance_large_unit_scaffold_test.py; runner in pa/batch/). (the scaffold test is a finished experiment: `pa_batch.py resonance_large_unit_scaffold_test fetch`)
+# Verified byte-identical to this script's output by the golden tests in tests/ (see CHANGELOG.md for the few deliberate differences). Moved from: py scripts/phaseB_large_unit_scaffold_test_submit_batch.py.
 """Submits the 4-request §3 large-unit scaffold test
 (`phaseB_large_unit_scaffold_test_build_requests.py`'s output) as one
 Claude Batch API job. Saves the batch ID to

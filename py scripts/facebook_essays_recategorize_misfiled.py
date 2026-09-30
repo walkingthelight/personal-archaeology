@@ -9,7 +9,7 @@ large-scale mis-filing problem rather than the model being trigger-happy on
 spot-check.
 
 Two contamination patterns filtered out first (via
-facebook_essays_subfolder_fetch_results.is_genuine_misfile, imported
+pa.passes.facebook_essays_subfolder.is_genuine_misfile, imported
 directly): (1) misfile_flag text that raises the possibility and then
 rejects it ("...so no misfile") -- 4/491; (2) the literal word "none"
 written instead of omitting the line -- another handful. Of the 487
@@ -42,7 +42,8 @@ import re
 import sys
 from pathlib import Path
 
-import facebook_essays_subfolder_fetch_results as fr
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))  # repo root, for `pa`
+from pa.passes import facebook_essays_subfolder as fr  # noqa: E402
 
 ARCHAEOLOGY = Path("/Users/carlosdeleon/_Claude Working Folder/_Personal Archaeology")
 ARCHIVE = ARCHAEOLOGY / "Archive"

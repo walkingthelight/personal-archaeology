@@ -1,13 +1,16 @@
 #!/usr/bin/env python3
-"""Submits Facebook Cataloguing tagging+drafting requests (built by
-facebook_tagging_build_requests.py) as one Claude Batch API job. Saves the
-batch ID for facebook_tagging_fetch_results.py to pick up. Generalized for
-both the §8 prototype run and the full-population run — same mechanism,
-different request/state files.
+# DEPRECATED 2026-09-30 — replaced by the shared batch runner: `python3 'py scripts/pa_batch.py' facebook_essays_subfolder submit` (pa/passes/facebook_essays_subfolder.py; runner in pa/batch/).
+# Verified byte-identical to this script's output by the golden tests in tests/ (see CHANGELOG.md for the few deliberate differences). Moved from: py scripts/facebook_essays_subfolder_submit_batch.py.
+"""Submits Facebook Essay Subfolder Classification requests (built by
+facebook_essays_subfolder_build_requests.py) as one Claude Batch API job --
+Call A and Call B combined into a single batch (distinguished by custom_id
+prefix / the manifest's "call" field). Saves the batch ID for
+facebook_essays_subfolder_fetch_results.py to pick up. Generalized for both
+the test wave and the eventual full-population run.
 
 Usage:
-    ./facebook_tagging_submit_batch.py                                  # prototype defaults
-    ./facebook_tagging_submit_batch.py --requests full_requests.json --state full_batch_state.json
+    ./facebook_essays_subfolder_submit_batch.py                                  # test wave defaults
+    ./facebook_essays_subfolder_submit_batch.py --requests full_requests.json --state full_batch_state.json
 """
 
 import argparse
@@ -19,10 +22,10 @@ from anthropic.types.message_create_params import MessageCreateParamsNonStreamin
 from anthropic.types.messages.batch_create_params import Request
 
 OUT_DIR = Path(
-    "/Users/carlosdeleon/_Claude Working Folder/_Personal Archaeology/Archive/Excavation Tools/facebook_tagging"
+    "/Users/carlosdeleon/_Claude Working Folder/_Personal Archaeology/Archive/Excavation Tools/facebook_essays_subfolder"
 )
-DEFAULT_REQUESTS_PATH = OUT_DIR / "facebook_tagging_prototype_requests.json"
-DEFAULT_STATE_PATH = OUT_DIR / "facebook_tagging_prototype_batch_state.json"
+DEFAULT_REQUESTS_PATH = OUT_DIR / "test_wave_requests.json"
+DEFAULT_STATE_PATH = OUT_DIR / "test_wave_batch_state.json"
 
 
 def main():

@@ -1,4 +1,6 @@
 #!/usr/bin/env python3
+# DEPRECATED 2026-09-30 — replaced by the shared batch runner: `python3 'py scripts/pa_batch.py' facebook_tagging retry` (pa/passes/facebook_tagging.py; runner in pa/batch/).
+# Verified byte-identical to this script's output by the golden tests in tests/ (see CHANGELOG.md for the few deliberate differences). Moved from: py scripts/facebook_tagging_retry_failed.py.
 """Retry pass for the Facebook Cataloguing full run. Real, genuine generation
 failures found in the full 12,901-unit run (not parser bugs — those were
 fixed directly in facebook_tagging_fetch_results.py and required no retry):

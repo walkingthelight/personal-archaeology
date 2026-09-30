@@ -1,6 +1,15 @@
-"""One small module per batch pass, each exposing `SPEC` (a pa.batch.spec.PassSpec)."""
+"""One small module per batch pass, each exposing `SPEC` (a pa.batch.spec.PassSpec).
+
+A pass whose output doesn't fit the runner's one-response-one-record shape also defines its own
+`fetch(...)` and/or `retry(...)` (built from the runner's primitives); the CLI calls those
+when present.
+"""
 import importlib
 
 
+def module(name):
+    return importlib.import_module(f"pa.passes.{name}")
+
+
 def get(name):
-    return importlib.import_module(f"pa.passes.{name}").SPEC
+    return module(name).SPEC

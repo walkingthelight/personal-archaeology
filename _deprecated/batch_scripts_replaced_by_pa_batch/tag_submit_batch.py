@@ -1,4 +1,6 @@
 #!/usr/bin/python3
+# DEPRECATED 2026-09-30 — replaced by the shared batch runner: `python3 'py scripts/pa_batch.py' tag submit` (pa/passes/tag.py; runner in pa/batch/).
+# Verified byte-identical to this script's output by the golden tests in tests/ (see CHANGELOG.md for the few deliberate differences). Moved from: py scripts/tag_submit_batch.py.
 """Step 3 of the JTI Entry Tagging pass (catalog cards only).
 
 Reads tag_requests.json (built by tag_build_requests.py) and submits it as

@@ -1,4 +1,6 @@
 #!/usr/bin/python3
+# DEPRECATED 2026-09-30 — replaced by the shared batch runner: `python3 'py scripts/pa_batch.py' resonance_production fetch` (pa/passes/resonance_production.py; runner in pa/batch/).
+# Verified byte-identical to this script's output by the golden tests in tests/ (see CHANGELOG.md for the few deliberate differences). Moved from: py scripts/phaseB_resonance_fetch_results.py.
 """Stage 3 of the production Resonance-by-API pass.
 
 Polls the batch created by phaseB_resonance_submit_batch.py until it ends,

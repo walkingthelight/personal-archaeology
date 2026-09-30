@@ -1,4 +1,6 @@
 #!/usr/bin/env python3
+# DEPRECATED 2026-09-30 — replaced by the shared batch runner: `python3 'py scripts/pa_batch.py' resonance_production retry` (pa/passes/resonance_production.py; runner in pa/batch/).
+# Verified byte-identical to this script's output by the golden tests in tests/ (see CHANGELOG.md for the few deliberate differences). Moved from: py scripts/phaseB_resonance_retry_failed.py.
 """
 phaseB_resonance_retry_failed.py
 

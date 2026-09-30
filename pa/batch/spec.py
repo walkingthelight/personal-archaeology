@@ -18,7 +18,7 @@ class PassSpec:
     data_dir: Path
     # parse(text) -> (record | None, problems). record None = unusable (counted as a
     # parse_failed error with the raw text kept); problems with a record = flagged.
-    parse: Callable[[str], tuple]
+    parse: Optional[Callable[..., tuple]] = None
     # Optional verification against the text the model was shown:
     #   load_context() -> context object, read once before polling (fail fast if missing)
     #   postcheck(custom_id, record, context) -> list of extra problems (e.g. quote check)
@@ -29,6 +29,8 @@ class PassSpec:
     # (e.g. DTC's per-request `track`). A result whose id is not in the manifest is then
     # reported as an error of type "not_in_manifest" instead of crashing.
     parse_needs_meta: bool = False
+    poll_interval: int = 60                 # default seconds between status checks
+    status_sep: str = "—"                   # the original scripts print the dash two ways
     retry_max_tokens: Optional[int] = None  # token budget for real-time retries (default: the request's own)
     requests_file: Optional[str] = None     # defaults below follow the <name>_*.json convention
     state_file: Optional[str] = None

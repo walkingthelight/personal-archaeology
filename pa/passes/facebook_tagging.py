@@ -1,45 +1,35 @@
-#!/usr/bin/env python3
-"""Polls the Facebook Cataloguing tagging+drafting prototype batch, parses
-the plain-text output, and runs every §7 safeguard from `Facebook
-Cataloguing — Tagging Pass — Spec for Code.md`:
+"""Facebook Cataloguing tagging + drafting pass: one call per unit of Facebook text that classifies it
+(Essay / Fiction / Journaling / Vignette / Premise / Monologue / Poetry-Lyrics / none), quotes its
+evidence, and drafts a card when warranted. One unit per call; answer is `===UID:…===` then
+`field: value` lines with `quotes:` and `open_questions:` sub-lists.
 
-- Reject multi-marker/self-correcting responses outright (Pass 2's "single
-  most consequential" parsing bug) — more than one ===UID: marker, or a
-  restated classification/rationale line, flags the whole unit for review
-  rather than silently keeping the first occurrence.
-- Validate classification against the real 8-tag enum and reason against
-  {reposted, filler} — presence-only checking was the root cause of the
-  bug above.
-- Mechanically verify every quote against the unit's own source text —
-  every quotes: entry, and every "..."-quoted substring inside
-  detailed_description — audited in full, not sampled (Pass 1's precedent).
-- Anti-truncation check: every requested uid must produce a parsed record.
-- Real per-unit token usage (input/output/cache) pulled straight from the
-  batch result, not estimated from character counts (§7's cost-measurement
-  note) — $ cost is reported as raw tokens; converting to dollars needs a
-  current rate card this script doesn't hardcode.
+Safeguards applied here (from `Facebook Cataloguing — Tagging Pass — Spec for Code.md` §7):
+- reject multi-marker / self-correcting responses outright (more than one ===UID: marker, or a
+  restated classification line) rather than keep the first occurrence;
+- validate classification against the real tag enum and reason against {reposted, filler};
+- mechanically verify every per-tag quote against the unit's own source text — strict match, then
+  relaxed (punctuation/newline formatting), then ellipsis-joined compressed quotes segment by
+  segment (legitimate convention, confirmed on real output). A miss is a hard problem. Quoted
+  substrings inside detailed_description are checked too but only produce informational notes
+  (naive quote-pair extraction is unreliable on nested/short quotes; every miss found traced to
+  that artifact, never a fabrication);
+- anti-truncation: every requested uid must yield a parsed record;
+- real per-unit token usage from the batch result, not estimated.
 
-Usage:
-    ./facebook_tagging_fetch_results.py             # poll until done, then parse
-    ./facebook_tagging_fetch_results.py --no-wait    # check status once, exit if not ended
+NOTE: this is a different quote-verification standard from pa/batch/quotes.py (the drafting passes'
+single strict-normalized check). They are deliberately not merged.
+
+The default files are the FULL run; the prototype run's files are reachable with the CLI overrides.
+Request-building (the prompt) stays in py scripts/facebook_tagging_build_requests.py.
+
+Status: active
 """
-
-import argparse
 import json
 import re
-import time
-from pathlib import Path
 
-import anthropic
-
-OUT_DIR = Path(
-    "/Users/carlosdeleon/_Claude Working Folder/_Personal Archaeology/Archive/Excavation Tools/facebook_tagging"
-)
-STATE_PATH = OUT_DIR / "facebook_tagging_prototype_batch_state.json"
-MANIFEST_PATH = OUT_DIR / "facebook_tagging_prototype_manifest.json"
-POPULATION_PATH = OUT_DIR / "facebook_tagging_prototype_population.jsonl"
-PARSED_PATH = OUT_DIR / "facebook_tagging_prototype_parsed.jsonl"
-REPORT_PATH = OUT_DIR / "facebook_tagging_prototype_report.json"
+from pa import paths
+from pa.batch import runner
+from pa.batch.spec import PassSpec
 
 KNOWN_TAGS = {"Essay", "Fiction", "Journaling", "Vignette", "Premise", "Monologue", "Poetry-Lyrics"}
 KNOWN_REASONS = {"reposted", "filler"}
@@ -194,7 +184,9 @@ def validate_record(record, source_text, problems, quote_audit_notes):
     is_none = record["classification"] == ["none"]
     if is_none:
         if record["reason"] not in KNOWN_REASONS:
-            problems.append(f"classification=none but reason is {record['reason']!r}, not in {KNOWN_REASONS}")
+            # sorted: the original formatted the set directly, so the order varied from run to run
+            allowed = "{" + ", ".join(repr(x) for x in sorted(KNOWN_REASONS)) + "}"
+            problems.append(f"classification=none but reason is {record['reason']!r}, not in {allowed}")
         if record["quotes"]:
             problems.append("classification=none but quotes present")
     else:
@@ -290,110 +282,143 @@ def parse_response_text(text, uid, source_text):
     return record, problems, quote_audit_notes
 
 
+SPEC = PassSpec(
+    name="facebook_tagging_full",
+    data_dir=paths.EXCAVATION_TOOLS / "facebook_tagging",
+    parsed_file="facebook_tagging_full_parsed.jsonl",
+    poll_interval=20,
+)
+POPULATION_FILE = "facebook_tagging_full_population.jsonl"
+REPORT_FILE = "facebook_tagging_full_report.json"
 
-def main():
-    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--poll-interval", type=int, default=20)
-    ap.add_argument("--no-wait", action="store_true")
-    ap.add_argument("--state", default=None)
-    ap.add_argument("--manifest", default=None)
-    ap.add_argument("--population", default=None)
-    ap.add_argument("--parsed-out", default=None)
-    ap.add_argument("--report-out", default=None)
-    args = ap.parse_args()
 
-    state_path = Path(args.state) if args.state else STATE_PATH
-    manifest_path = Path(args.manifest) if args.manifest else MANIFEST_PATH
-    population_path = Path(args.population) if args.population else POPULATION_PATH
-    parsed_out = Path(args.parsed_out) if args.parsed_out else PARSED_PATH
-    report_out = Path(args.report_out) if args.report_out else REPORT_PATH
+def fetch(spec=SPEC, poll_interval=None, no_wait=False, client=None, out=print, sleep=None,
+          population=POPULATION_FILE, report_out=REPORT_FILE):
+    """Poll, parse every response with its unit's own source text, print the report, and write the
+    JSONL rows (spec.parsed_path) plus the report JSON. population/report_out are file names in
+    the pass's data dir (or full paths)."""
+    population_path = spec.data_dir / population
+    report_path = spec.data_dir / report_out
+    pop = {json.loads(l)["uid"]: json.loads(l)["text"] for l in population_path.open(encoding="utf-8")}
 
-    state = json.loads(state_path.read_text(encoding="utf-8"))
-    manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
-    population = {json.loads(l)["uid"]: json.loads(l)["text"] for l in population_path.open(encoding="utf-8")}
-    client = anthropic.Anthropic()
-    batch_id = state["batch_id"]
-
-    while True:
-        batch = client.messages.batches.retrieve(batch_id)
-        print(f"status: {batch.processing_status} — {batch.request_counts}")
-        if batch.processing_status == "ended":
-            break
-        if args.no_wait:
-            print("not ended yet; exiting (--no-wait)")
-            return
-        time.sleep(args.poll_interval)
-
-    records = []
-    errors = []
-    total_input_tokens = 0
-    total_output_tokens = 0
-    for result in client.messages.batches.results(batch_id):
-        custom_id = result.custom_id
+    def handle(acc, custom_id, result_type, message, manifest):
+        acc.setdefault("records", [])
+        acc.setdefault("errors", [])
+        acc.setdefault("in_tok", 0)
+        acc.setdefault("out_tok", 0)
         uid = manifest[custom_id]["uid"]
-        if result.result.type != "succeeded":
-            errors.append({"custom_id": custom_id, "uid": uid, "type": result.result.type})
-            continue
-        msg = result.result.message
-        text = "".join(b.text for b in msg.content if b.type == "text")
-        usage = msg.usage
-        total_input_tokens += usage.input_tokens
-        total_output_tokens += usage.output_tokens
-
-        record, problems, quote_audit_notes = parse_response_text(text, uid, population.get(uid, ""))
-        row = {
+        if result_type != "succeeded":
+            acc["errors"].append({"custom_id": custom_id, "uid": uid, "type": result_type})
+            return
+        text = runner.message_text(message)
+        usage = message.usage
+        acc["in_tok"] += usage.input_tokens
+        acc["out_tok"] += usage.output_tokens
+        record, problems, quote_audit_notes = parse_response_text(text, uid, pop.get(uid, ""))
+        acc["records"].append({
             "uid": uid, "custom_id": custom_id, **manifest[custom_id],
             "record": record, "problems": problems, "quote_audit_notes": quote_audit_notes,
             "input_tokens": usage.input_tokens, "output_tokens": usage.output_tokens,
             "raw_text": text,
+        })
+
+    def finish(acc, manifest, state, out):
+        records = acc.get("records", [])
+        errors = acc.get("errors", [])
+        total_input_tokens, total_output_tokens = acc.get("in_tok", 0), acc.get("out_tok", 0)
+        requested_uids = {m["uid"] for m in manifest.values()}
+        got_uids = {r["uid"] for r in records} | {e["uid"] for e in errors}
+        missing = requested_uids - got_uids
+
+        clean = [r for r in records if not r["problems"]]
+        flagged = [r for r in records if r["problems"]]
+        drafted = [r for r in records if r["record"] and r["record"].get("title")]
+        with_audit_notes = [r for r in records if r["quote_audit_notes"]]
+
+        n = len(records)
+        out("")
+        out("=== Prototype results ===")
+        out(f"Requested: {len(requested_uids)}  Succeeded: {len(records)}  API errors: {len(errors)}  Missing: {len(missing)}")
+        out(f"Clean (no problems): {len(clean)}  Flagged for review: {len(flagged)}")
+        out(f"Drafted: {len(drafted)} of {n}")
+        out(f"Units with a quote-audit note (informational, not a problem): {len(with_audit_notes)}")
+        if n:
+            out(f"Avg input tokens/unit: {total_input_tokens/n:.0f}  Avg output tokens/unit: {total_output_tokens/n:.0f}")
+            out(f"Total input tokens: {total_input_tokens}  Total output tokens: {total_output_tokens}")
+        if missing:
+            out(f"MISSING uids: {sorted(missing)}")
+        if flagged:
+            out("\n=== Flagged units (real problems) ===")
+            for r in flagged:
+                out(f"  {r['uid']} [{r['corpus']}] -> {r['problems']}")
+        if with_audit_notes:
+            out("\n=== Quote-audit notes (informational -- near-misses that verified once punctuation/formatting was relaxed) ===")
+            for r in with_audit_notes:
+                out(f"  {r['uid']} [{r['corpus']}] -> {r['quote_audit_notes']}")
+
+        report = {
+            "requested": len(requested_uids), "succeeded": len(records), "errors": len(errors),
+            "missing": sorted(missing), "clean": len(clean), "flagged": len(flagged), "drafted": len(drafted),
+            "units_with_quote_audit_notes": len(with_audit_notes),
+            "total_input_tokens": total_input_tokens, "total_output_tokens": total_output_tokens,
+            "avg_input_tokens": total_input_tokens / n if n else 0,
+            "avg_output_tokens": total_output_tokens / n if n else 0,
         }
-        records.append(row)
+        report_path.write_text(json.dumps(report, indent=2), encoding="utf-8")
+        with spec.parsed_path.open("w", encoding="utf-8") as f:
+            for r in records:
+                f.write(json.dumps(r, ensure_ascii=False) + "\n")
+        out(f"\nWrote {spec.parsed_path}")
+        out(f"Wrote {report_path}")
+        return records
 
-    requested_uids = {m["uid"] for m in manifest.values()}
-    got_uids = {r["uid"] for r in records} | {e["uid"] for e in errors}
-    missing = requested_uids - got_uids
-
-    clean = [r for r in records if not r["problems"]]
-    flagged = [r for r in records if r["problems"]]
-    drafted = [r for r in records if r["record"] and r["record"].get("title")]
-    with_audit_notes = [r for r in records if r["quote_audit_notes"]]
-
-    n = len(records)
-    print()
-    print("=== Prototype results ===")
-    print(f"Requested: {len(requested_uids)}  Succeeded: {len(records)}  API errors: {len(errors)}  Missing: {len(missing)}")
-    print(f"Clean (no problems): {len(clean)}  Flagged for review: {len(flagged)}")
-    print(f"Drafted: {len(drafted)} of {n}")
-    print(f"Units with a quote-audit note (informational, not a problem): {len(with_audit_notes)}")
-    if n:
-        print(f"Avg input tokens/unit: {total_input_tokens/n:.0f}  Avg output tokens/unit: {total_output_tokens/n:.0f}")
-        print(f"Total input tokens: {total_input_tokens}  Total output tokens: {total_output_tokens}")
-    if missing:
-        print(f"MISSING uids: {sorted(missing)}")
-    if flagged:
-        print("\n=== Flagged units (real problems) ===")
-        for r in flagged:
-            print(f"  {r['uid']} [{r['corpus']}] -> {r['problems']}")
-    if with_audit_notes:
-        print("\n=== Quote-audit notes (informational -- near-misses that verified once punctuation/formatting was relaxed) ===")
-        for r in with_audit_notes:
-            print(f"  {r['uid']} [{r['corpus']}] -> {r['quote_audit_notes']}")
-
-    report = {
-        "requested": len(requested_uids), "succeeded": len(records), "errors": len(errors),
-        "missing": sorted(missing), "clean": len(clean), "flagged": len(flagged), "drafted": len(drafted),
-        "units_with_quote_audit_notes": len(with_audit_notes),
-        "total_input_tokens": total_input_tokens, "total_output_tokens": total_output_tokens,
-        "avg_input_tokens": total_input_tokens / n if n else 0,
-        "avg_output_tokens": total_output_tokens / n if n else 0,
-    }
-    report_out.write_text(json.dumps(report, indent=2), encoding="utf-8")
-    with parsed_out.open("w", encoding="utf-8") as f:
-        for r in records:
-            f.write(json.dumps(r, ensure_ascii=False) + "\n")
-    print(f"\nWrote {parsed_out}")
-    print(f"Wrote {report_out}")
+    kwargs = {} if sleep is None else {"sleep": sleep}
+    return runner.fetch_custom(spec, handle, finish, poll_interval=poll_interval, no_wait=no_wait,
+                               client=client, out=out, **kwargs)
 
 
-if __name__ == "__main__":
-    main()
+def retry(spec=SPEC, custom_ids=None, client=None, out=print, population=POPULATION_FILE):
+    """Re-send units whose record has no classification (genuine generation failures) one at a time,
+    re-parse with this module's parser, and merge recoveries into the JSONL in place. SPENDS API
+    CREDITS. (`custom_ids` is accepted for CLI symmetry but the failure set is read from the file.)"""
+    requests = {r["custom_id"]: r for r in json.loads(spec.requests_path.read_text(encoding="utf-8"))}
+    manifest = json.loads(spec.manifest_path.read_text(encoding="utf-8"))
+    pop = {json.loads(l)["uid"]: json.loads(l)["text"] for l in (spec.data_dir / population).open(encoding="utf-8")}
+    rows = [json.loads(l) for l in spec.parsed_path.open(encoding="utf-8")]
+    by_uid = {r["uid"]: r for r in rows}
+
+    targets = [r for r in rows if not r["record"] or not r["record"].get("classification")]
+    out(f"Retrying {len(targets)} genuine generation failures (no classification recovered)")
+
+    client = runner._client(client)
+    still_failed = []
+    for row in targets:
+        uid = row["uid"]
+        custom_id = row["custom_id"]
+        params = dict(requests[custom_id]["params"])
+
+        response = client.messages.create(**params)
+        text = runner.message_text(response)
+        record, problems, quote_audit_notes = parse_response_text(text, uid, pop.get(uid, ""))
+
+        ok = bool(record and record.get("classification"))
+        out(f"  {uid[:8]} stop_reason={response.stop_reason} output_tokens={response.usage.output_tokens} "
+            f"-> {'RECOVERED' if ok else 'still failed'}")
+
+        if ok:
+            by_uid[uid] = {
+                **row, "record": record, "problems": problems, "quote_audit_notes": quote_audit_notes,
+                "input_tokens": response.usage.input_tokens, "output_tokens": response.usage.output_tokens,
+                "raw_text": text, "retried": True,
+            }
+        else:
+            still_failed.append(uid)
+
+    with spec.parsed_path.open("w", encoding="utf-8") as f:
+        for uid in by_uid:
+            f.write(json.dumps(by_uid[uid], ensure_ascii=False) + "\n")
+
+    out(f"\nRecovered: {len(targets) - len(still_failed)} of {len(targets)}")
+    if still_failed:
+        out(f"Still failed after retry (left flagged, not further auto-retried): {still_failed}")
+    out(f"Wrote {spec.parsed_path}")

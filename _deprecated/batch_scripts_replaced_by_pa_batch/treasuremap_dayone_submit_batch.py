@@ -1,19 +1,19 @@
 #!/usr/bin/python3
-"""Stage 2 of the LiveJournal "treasure map" pipeline.
+# DEPRECATED 2026-09-30 — replaced by the shared batch runner: `python3 'py scripts/pa_batch.py' treasuremap_dayone submit` (pa/passes/treasuremap_dayone.py; runner in pa/batch/).
+# Verified byte-identical to this script's output by the golden tests in tests/ (see CHANGELOG.md for the few deliberate differences). Moved from: py scripts/treasuremap_dayone_submit_batch.py.
+"""Stage 2 of the Day One treasure-map pipeline.
 
-Reads treasuremap_requests.json (built by treasuremap_build_requests.py) and
-submits it as one Claude Batch API job. Saves the batch ID to
-treasuremap_batch_state.json for treasuremap_fetch_results.py to pick up.
+Reads dayone_requests.json (built by treasuremap_dayone_build_requests.py)
+and submits it as one Claude Batch API job. Saves the batch ID to
+dayone_batch_state.json for treasuremap_dayone_fetch_results.py to pick up.
 
-This step spends real API credits — see Making_Treasure_Maps.md for the cost
-estimate (~$7-20 for the full 5,162-call corpus on Sonnet 5 batch, depending
-on whether prompt caching engages inside the batch scheduler). Use --sample
-to submit a small test batch first and validate the parser in
-treasuremap_fetch_results.py before committing to the full run.
+This step spends real API credits. Use --sample to submit a small test batch
+first and validate the parser in treasuremap_dayone_fetch_results.py before
+committing to the full 6,229-call run.
 
 Usage:
-    ./treasuremap_submit_batch.py --sample 5   # submit only the first 5 requests
-    ./treasuremap_submit_batch.py              # submit the full batch
+    ./treasuremap_dayone_submit_batch.py --sample 5   # submit only the first 5 requests
+    ./treasuremap_dayone_submit_batch.py              # submit the full batch
 """
 
 import argparse
@@ -25,10 +25,10 @@ from anthropic.types.message_create_params import MessageCreateParamsNonStreamin
 from anthropic.types.messages.batch_create_params import Request
 
 OUT_DIR = Path(
-    "/Users/carlosdeleon/_Claude Working Folder/_Personal Archaeology/Archive/Excavation Tools/treasure_map"
+    "/Users/carlosdeleon/_Claude Working Folder/_Personal Archaeology/Archive/Excavation Tools/treasure_map/dayone"
 )
-REQUESTS_PATH = OUT_DIR / "treasuremap_requests.json"
-STATE_PATH = OUT_DIR / "treasuremap_batch_state.json"
+REQUESTS_PATH = OUT_DIR / "dayone_requests.json"
+STATE_PATH = OUT_DIR / "dayone_batch_state.json"
 
 
 def main():

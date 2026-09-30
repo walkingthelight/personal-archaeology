@@ -1,4 +1,6 @@
 #!/usr/bin/python3
+# DEPRECATED 2026-09-30 — replaced by the shared batch runner: `python3 'py scripts/pa_batch.py' tag retry` (pa/passes/tag.py; runner in pa/batch/).
+# Verified byte-identical to this script's output by the golden tests in tests/ (see CHANGELOG.md for the few deliberate differences). Moved from: py scripts/tag_retry_failed.py.
 """Retry pass for the JTI Entry Tagging pipeline (catalog cards only).
 
 Mirrors treasuremap_retry_failed.py's pattern: entries that came back

@@ -1,4 +1,6 @@
 #!/usr/bin/env python3
+# DEPRECATED 2026-09-30 — replaced by the shared batch runner: `python3 'py scripts/pa_batch.py' facebook_essays_subfolder retry` (pa/passes/facebook_essays_subfolder.py; runner in pa/batch/).
+# Verified byte-identical to this script's output by the golden tests in tests/ (see CHANGELOG.md for the few deliberate differences). Moved from: py scripts/facebook_essays_subfolder_retry_failed.py.
 """Real-time individual retries for the Essay Subfolder Classification full
 run, same precedent as `facebook_tagging_retry_failed.py`: a small failure
 set (5 API errors + 1 malformed-parse unit in the Call A v2 run) doesn't
