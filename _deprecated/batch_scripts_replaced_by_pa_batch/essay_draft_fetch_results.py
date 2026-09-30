@@ -1,34 +1,21 @@
 #!/usr/bin/python3
-"""Step 4 of the Fiction Scoring pass (vignette + character-concept buckets).
+# DEPRECATED 2026-09-30 — replaced by the shared batch runner: `python3 'py scripts/pa_batch.py' essay_draft fetch` (pa/batch/runner.py + pa/passes/essay_draft.py; quote check in pa/batch/quotes.py).
+# Verified byte-identical to this script's output by tests/test_drafting_passes_equivalence.py (golden files generated from this file). Moved from: py scripts/essay_draft_fetch_results.py.
+"""Step 4 of the Essay Draft pass.
 
-Polls the batch created by fiction_scoring_submit_batch.py until it ends,
-then parses the plain-text delimited output into structured records
-(marker-scan parser, same approach as essay_scoring_fetch_results.py —
-robust to the model occasionally running a field onto the same line as the
-next one), and verifies every quoted span embedded in detailed_description
-is a genuine verbatim substring of the source post.
-
-Score justifications no longer carry quotes (one-sentence editorial
-reasoning instead, per Carlos's feedback) and aren't checked here — but
-detailed_description is explicitly instructed to quote the source "directly
-and often" and is meant to substitute for the source text, so its quotes
-are the ones that actually matter to verify. A fabricated quote there is
-worse than one in a discarded evidence field would have been: it's the
-field Claude (the desktop review pass) is meant to trust without reopening
-the source post.
-
-Verification approach (same as the earlier evidence-field checker, just
-retargeted): extract every double-quoted span from detailed_description,
-split each span on internal ellipses (the model legitimately excerpts
-non-adjacent parts of a longer quote this way — confirmed against real
-output in the scoring-pass version of this check), and verify each
-resulting segment is a normalized substring of the source text. A mismatch
-is flagged, not dropped — the rest of the entry may still be sound, and a
-human should look rather than silently lose the whole record.
+Polls the batch created by essay_draft_submit_batch.py until it ends, then
+parses the plain-text delimited output into structured records (marker-scan
+parser, same approach as essay_scoring_fetch_results.py / fiction_scoring_
+fetch_results.py), and verifies every quoted span embedded in
+detailed_description is a genuine verbatim substring of the source post —
+same checker as the fiction pass (quoted-span + ellipsis-segment splitting,
+trailing-punctuation and poem-linebreak-slash normalization, all confirmed
+against real output there). The model is given only the source post — no
+injected metadata — so this checks against the same text it was shown.
 
 Usage:
-    ./fiction_scoring_fetch_results.py             # poll until done, then parse
-    ./fiction_scoring_fetch_results.py --no-wait   # check status once, exit if not ended
+    ./essay_draft_fetch_results.py             # poll until done, then parse
+    ./essay_draft_fetch_results.py --no-wait   # check status once, exit if not ended
 """
 
 import argparse
@@ -44,20 +31,12 @@ ARCHIVE_DIR = WORKING_FOLDER / "_Personal Archaeology" / "Archive"
 TREASUREMAP_REQUESTS_PATH = ARCHIVE_DIR / "Excavation Tools" / "treasure_map" / "treasuremap_requests.json"
 
 OUT_DIR = ARCHIVE_DIR / "Archive Index"
-STATE_PATH = OUT_DIR / "fiction_scoring_batch_state.json"
-MANIFEST_PATH = OUT_DIR / "fiction_scoring_manifest.json"
-PARSED_PATH = OUT_DIR / "fiction_scoring_parsed.json"
+STATE_PATH = OUT_DIR / "essay_draft_batch_state.json"
+MANIFEST_PATH = OUT_DIR / "essay_draft_manifest.json"
+PARSED_PATH = OUT_DIR / "essay_draft_parsed.json"
 
-SCORE_FIELDS = ["plot", "characters", "setting", "development", "wit"]
-JUSTIFICATION_FIELDS = [f"{f}_justification" for f in SCORE_FIELDS]
 OPEN_QUESTION_FIELDS = [f"open_question_{i}" for i in range(1, 6)]
-
-FIELDS = ["title", "category", "summary"]
-for f in SCORE_FIELDS:
-    FIELDS.append(f)
-    FIELDS.append(f"{f}_justification")
-FIELDS.append("detailed_description")
-FIELDS.extend(OPEN_QUESTION_FIELDS)
+FIELDS = ["title", "summary", "detailed_description", *OPEN_QUESTION_FIELDS]
 
 FIELD_MARKER_RE = re.compile(
     r"(?<![a-zA-Z_])(" + "|".join(FIELDS) + r")\s*:\s*",
@@ -65,43 +44,29 @@ FIELD_MARKER_RE = re.compile(
 )
 
 # Quote marks are stripped EVERYWHERE in the string, not just at the
-# boundaries (originally boundary-only; widened after the essay batch showed
-# ~960 false-positive flags out of 1,562 with the boundary-only version).
-# Two confirmed real-output reasons quote marks appear off-boundary:
-# (1) trailing sentence punctuation — the model places a comma/period inside
-# a closing quote mark per standard convention even when the source's actual
-# next character differs (source "live straight." vs. model's "live
-# straight,", both verbatim up to that point); (2) nested/scare quotes — the
-# model, already inside its own outer double-quoted excerpt, renders a
-# nested quoted term with single quotes even when the source used double
-# quotes for it (source: 'no longer deemed "for children."'; model: 'no
-# longer deemed 'for children,'') — same words, different quote-mark style.
-# Stripping quote characters everywhere is safe here: it's applied
-# identically to both the candidate segment and the source text, so it only
-# discards formatting, never content — the words still have to match.
+# boundaries. Found necessary against real essay-batch output: essays quote
+# scare-quoted/nested terms far more often than the fiction pieces did (e.g.
+# source: 'no longer deemed "for children."'), and the model — already
+# inside its own outer double-quoted excerpt — has to render that nested
+# quote as single quotes to avoid closing its own quote early ('no longer
+# deemed 'for children,''). Same words, different quote-mark style; a
+# boundary-only strip left the internal single quotes in place and produced
+# ~960 false-positive flags out of 1,562 on the first full essay batch.
+# Removing quote characters everywhere is safe: it's applied identically to
+# both the candidate segment and the source text, so it only discards
+# formatting, never content — the actual words still have to match.
 ALL_QUOTES_RE = re.compile(r'["\'‘’“”]')
 TRAILING_PUNCT_RE = re.compile(r"[\s,.;:!?]+$")
 LEADING_PUNCT_RE = re.compile(r"^[\s,.;:!?]+")
 WHITESPACE_RE = re.compile(r"\s+")
 QUOTED_SPAN_RE = re.compile(r'"([^"]*)"')
 ELLIPSIS_RE = re.compile(r"\.\.\.|…")
+SLASH_LINEBREAK_RE = re.compile(r"\s+/\s+")
 
-# Skip spans too short to be meaningfully "checked" as fabrication risk —
-# a lone word like "IronyBear" reused as its own quoted name isn't the kind
-# of factual claim this check exists to catch, and short common phrases
-# occasionally collide with unrelated source text by coincidence.
 MIN_CHECKABLE_LEN = 8
 
 
-SLASH_LINEBREAK_RE = re.compile(r"\s+/\s+")
-
-
 def normalize_for_match(text):
-    # A " / " with spaces on both sides is how the model represents a real
-    # line break when quoting a poem/lyric inside a field that can't contain
-    # embedded newlines (confirmed against real output: source had genuine
-    # "\n"-separated lines, model quoted "line / line / line"). A bare "/"
-    # with no surrounding spaces (he/she, and/or) is left alone.
     text = SLASH_LINEBREAK_RE.sub(" ", text)
     text = ALL_QUOTES_RE.sub("", text)
     text = LEADING_PUNCT_RE.sub("", text)
@@ -110,8 +75,6 @@ def normalize_for_match(text):
 
 
 def quoted_segments(text):
-    """Every double-quoted span in `text`, each further split on internal
-    ellipses, trimmed, and filtered to segments actually worth checking."""
     spans = QUOTED_SPAN_RE.findall(text)
     segments = []
     for span in spans:
@@ -120,9 +83,6 @@ def quoted_segments(text):
 
 
 def verify_detailed_description(detailed_description, source_text):
-    """Returns a list of problems for any quoted segment in
-    detailed_description that isn't a verbatim (whitespace/quote-mark
-    normalized) substring of source_text."""
     problems = []
     norm_source = normalize_for_match(source_text).lower()
     for seg in quoted_segments(detailed_description):
@@ -159,20 +119,7 @@ def parse_response_text(text):
     problems = []
     record = dict(values)
 
-    for f in SCORE_FIELDS:
-        try:
-            n = int(re.match(r"\d+", record[f]).group())
-        except (AttributeError, ValueError):
-            problems.append(f"{f} not parseable as int: {record[f]!r}")
-            n = None
-        if n is not None and not (1 <= n <= 5):
-            problems.append(f"{f} out of 1-5 range: {n}")
-        record[f] = n
-
-    if record["category"].strip().lower() != "fiction":
-        problems.append(f"category not 'Fiction': {record['category']!r}")
-
-    for f in ("title", "summary", "detailed_description", *JUSTIFICATION_FIELDS, *OPEN_QUESTION_FIELDS):
+    for f in FIELDS:
         if not record[f].strip():
             problems.append(f"{f} is empty")
 

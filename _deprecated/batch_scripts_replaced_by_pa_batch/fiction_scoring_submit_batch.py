@@ -1,16 +1,19 @@
 #!/usr/bin/python3
-"""Step 3 of the Essay Draft pass.
+# DEPRECATED 2026-09-30 — replaced by the shared batch runner: `python3 'py scripts/pa_batch.py' fiction_scoring submit` (pa/batch/runner.py + pa/passes/fiction_scoring.py; quote check in pa/batch/quotes.py).
+# Verified byte-identical to this script's output by tests/test_drafting_passes_equivalence.py (golden files generated from this file). Moved from: py scripts/fiction_scoring_submit_batch.py.
+"""Step 3 of the Fiction Scoring pass (vignette + character-concept buckets).
 
-Reads essay_draft_requests.json (built by essay_draft_build_requests.py)
+Reads fiction_scoring_requests.json (built by fiction_scoring_build_requests.py)
 and submits it as one Claude Batch API job. Saves the batch ID to
-essay_draft_batch_state.json for essay_draft_fetch_results.py to pick up.
+fiction_scoring_batch_state.json for fiction_scoring_fetch_results.py to
+pick up.
 
 This step spends real API credits. Use --sample first to validate the
-parser in essay_draft_fetch_results.py before committing to the full run.
+parser in fiction_scoring_fetch_results.py before committing to the full run.
 
 Usage:
-    ./essay_draft_submit_batch.py --sample 5   # submit only the first 5 requests
-    ./essay_draft_submit_batch.py              # submit the full batch
+    ./fiction_scoring_submit_batch.py --sample 5   # submit only the first 5 requests
+    ./fiction_scoring_submit_batch.py              # submit the full batch
 """
 
 import argparse
@@ -22,8 +25,8 @@ from anthropic.types.message_create_params import MessageCreateParamsNonStreamin
 from anthropic.types.messages.batch_create_params import Request
 
 OUT_DIR = Path("/Users/carlosdeleon/_Claude Working Folder/_Personal Archaeology/Archive/Archive Index")
-REQUESTS_PATH = OUT_DIR / "essay_draft_requests.json"
-STATE_PATH = OUT_DIR / "essay_draft_batch_state.json"
+REQUESTS_PATH = OUT_DIR / "fiction_scoring_requests.json"
+STATE_PATH = OUT_DIR / "fiction_scoring_batch_state.json"
 
 
 def main():

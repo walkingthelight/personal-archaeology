@@ -19,6 +19,12 @@ class PassSpec:
     # parse(text) -> (record | None, problems). record None = unusable (counted as a
     # parse_failed error with the raw text kept); problems with a record = flagged.
     parse: Callable[[str], tuple]
+    # Optional verification against the text the model was shown:
+    #   load_context() -> context object, read once before polling (fail fast if missing)
+    #   postcheck(custom_id, record, context) -> list of extra problems (e.g. quote check)
+    load_context: Optional[Callable[[], object]] = None
+    postcheck: Optional[Callable[[str, dict, object], list]] = None
+    flagged_style: str = "tuples"           # how "First few flagged" prints: "tuples" | "lines"
     requests_file: Optional[str] = None     # defaults below follow the <name>_*.json convention
     state_file: Optional[str] = None
     manifest_file: Optional[str] = None

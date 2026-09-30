@@ -3,6 +3,14 @@ Code-only. Newest first. See `docs/CONVENTIONS.md`.
 
 ## 2026-09-30
 Baseline commit `8ce18e1`; deprecations, review docs and this changelog committed after it. Git identity set to Carlos Deleon <carlosdeleon@users.noreply.github.com> (baseline commit keeps the auto-generated author).
+### Added — batch runner: `essay_draft` and `fiction_scoring` ported, shared quote checker
+- **`pa/batch/quotes.py`** — the anti-fabrication quote checker, one copy instead of identical copies in each drafting pass's fetch script (verified identical modulo docstrings before merging). Unit-tested directly (`tests/test_quotes.py`). A missing source text is reported as a problem, never a silent pass.
+- Runner extended (no change to `essay_scoring` output): per-pass `load_context` (source posts, read once before polling so a missing file fails fast), `postcheck` (quote verification after parsing), and `flagged_style` (the drafting scripts print flagged items one per line).
+- `pa/passes/essay_draft.py`, `pa/passes/fiction_scoring.py` (+ `pa/passes/common.py` for the shared treasure-map source loader).
+- **Verified, no API used** (both batches' raw results also expired, 2026-08-08): (1) all 1,551 essay_draft and 919 fiction_scoring archived records run through old and new pipelines — **identical record bytes and flags for all 2,470**; essay_draft additionally reproduces every archived record and all 553 archived flags from the real source posts (fiction: 917/919; the other two came from garbled model output and can't be re-rendered, old and new still agree); (2) golden files — 74 + 78 cases incl. fabricated/ellipsis/slash/nested-quote/missing-source edge cases, and full fetch flows byte-identical to the old `main()`. `python3 -m unittest discover -s tests` → 21 tests pass.
+- Documented limit of the checker (pinned by a test): punctuation that differs mid-string inside a nested quote, not at a quote boundary, is flagged.
+- Retired to `_deprecated/batch_scripts_replaced_by_pa_batch/`: `{essay_draft,fiction_scoring}_{submit_batch,fetch_results}.py`. Their `build_population` / `build_requests` / `build_index` scripts stay.
+- Test fixtures add ~1.4 MB to the repo (real post text); acceptable, revisit if it grows.
 ### Added — shared batch runner (review step 3), first pass ported: `essay_scoring`
 - `pa/batch/` (`runner.py` submit / collect / fetch, `parsing.py` marker-scan parser, `spec.py` PassSpec) and `pa/passes/essay_scoring.py` (paths + fields + validation). CLI: `py scripts/pa_batch.py <pass> submit|fetch`.
 - **Behaviour change:** `submit` is a dry run unless `--apply` (it spends API credits; the old scripts submitted immediately).

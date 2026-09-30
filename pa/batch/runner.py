@@ -47,11 +47,12 @@ def submit(spec, sample=None, apply=False, client=None, out=print):
     return state
 
 
-def collect(spec, results, requested_ids):
+def collect(spec, results, requested_ids, context=None):
     """Turn raw batch results into the standard {parsed, flagged, errors, missing} dict.
 
     `results` yields (custom_id, result_type, text); text is ignored unless result_type is
-    "succeeded". Pure function — no I/O — so it can be tested without the API.
+    "succeeded". `context` is whatever spec.load_context() returned, handed to spec.postcheck.
+    Pure function — no I/O — so it can be tested without the API.
     """
     parsed, flagged, errors = {}, {}, []
     for custom_id, result_type, text in results:
@@ -63,6 +64,8 @@ def collect(spec, results, requested_ids):
             errors.append({"custom_id": custom_id, "type": "parse_failed",
                            "problems": problems, "raw_text": text})
             continue
+        if spec.postcheck is not None:
+            problems = list(problems) + spec.postcheck(custom_id, record, context)
         parsed[custom_id] = record
         if problems:
             flagged[custom_id] = problems
@@ -84,6 +87,7 @@ def fetch(spec, poll_interval=60, no_wait=False, client=None, out=print, sleep=t
     (None if --no-wait and the batch has not ended)."""
     state = json.loads(spec.state_path.read_text(encoding="utf-8"))
     manifest = json.loads(spec.manifest_path.read_text(encoding="utf-8"))
+    context = spec.load_context() if spec.load_context else None
     client = _client(client)
     batch_id = state["batch_id"]
 
@@ -102,7 +106,7 @@ def fetch(spec, poll_interval=60, no_wait=False, client=None, out=print, sleep=t
         # a sample run only submitted the first N custom_ids from the manifest
         requested_ids = set(list(manifest.keys())[: state["sample"]])
 
-    result = collect(spec, _iter_results(client, batch_id), requested_ids)
+    result = collect(spec, _iter_results(client, batch_id), requested_ids, context)
 
     out(f"Succeeded + parsed: {len(result['parsed'])}")
     out(f"Parsed but flagged with problems: {len(result['flagged'])}")
@@ -111,7 +115,13 @@ def fetch(spec, poll_interval=60, no_wait=False, client=None, out=print, sleep=t
     if result["missing"]:
         out(f"First few missing: {result['missing'][:10]}")
     if result["flagged"]:
-        out(f"First few flagged: {list(result['flagged'].items())[:5]}")
+        first = list(result["flagged"].items())[:5]
+        if spec.flagged_style == "lines":
+            out("First few flagged:")
+            for cid, probs in first:
+                out(f"  {cid}: {probs}")
+        else:
+            out(f"First few flagged: {first}")
 
     spec.parsed_path.write_text(json.dumps(result, ensure_ascii=False, indent=2), encoding="utf-8")
     out(f"Wrote {spec.parsed_path}")
