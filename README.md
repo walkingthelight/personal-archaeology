@@ -8,6 +8,7 @@ Scripts operate on data that lives elsewhere (e.g. `_Claude Working Folder/_Pers
 |---|---|
 | `py scripts/` | Python scripts (flat; being reorganized in the script review) |
 | `_shell scripts/` | Shell scripts |
+| `pa/` | Personal Archaeology shared layer — currently `paths.py` (named locations); `batch/`, `jsonl`, `cards` planned |
 | `lib/` | Shared Python modules (`from lib.fs import ...`; add this folder to `sys.path`) — see `lib/README.md` |
 | `py scripts/osxphotos_export/` | Photo-library export/verification scripts (a project subfolder of `py scripts/`) |
 | `_local_data/` | **Untracked** run output (databases, csv, logs) for scripts that keep it beside them, e.g. `_local_data/osxphotos_export/`. Gitignored; not code |

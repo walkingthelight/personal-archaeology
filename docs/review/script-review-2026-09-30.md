@@ -130,3 +130,7 @@ Phase folders mirror the project's own Extraction/Cataloguing/Curation split, so
 | Anything using the OpenAI API → deprecated | 3 scripts + `lib/ai_client.py` deprecated (all inside the Proofread/Psych set) |
 
 Side effect worth knowing: with `proofread_batch.py` gone, **no active script imports `lib/`** — it is now purely the seed for the shared library.
+
+## Progress log
+- **Steps 0–2 done (2026-09-30):** shell duplicates removed; `pa/paths.py` added; 6 active scripts migrated with before/after verification (see `CHANGELOG.md`). Step 0's `INVENTORY.md` refresh is deferred to step 6 (generated inventory).
+- **New findings from verification:** `phaseB_build_candidates.py` is not runnable against current data (stale card paths in `phaseB_edges_full.jsonl`) — this matters for any resonance re-run and should be fixed before step 4/5 touches resonance scripts; and hash-anchored Writings UIDs change when a file is edited.

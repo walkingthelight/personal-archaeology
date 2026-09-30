@@ -57,17 +57,19 @@ import difflib
 import json
 import random
 import re
+import sys
 from collections import defaultdict
 from pathlib import Path
 
-BASE = Path(
-    "/Users/carlosdeleon/_Claude Working Folder/_Personal Archaeology/Archive"
-)
-IDEAS = BASE / "Catalog"
-JTI = BASE / "Archive Index"
-WRITEBACK_PATH = JTI / "resonance_writeback.jsonl"
-CARD_UID_INDEX = JTI / "card_uid_index.jsonl"
-OUT_PATH = JTI / "resonance_links_registry.jsonl"
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))  # repo root, for `pa`
+from pa import paths  # noqa: E402
+
+BASE = paths.ARCHIVE
+IDEAS = paths.CATALOG
+JTI = paths.ARCHIVE_INDEX
+WRITEBACK_PATH = paths.RESONANCE_WRITEBACK
+CARD_UID_INDEX = paths.CARD_UID_INDEX
+OUT_PATH = paths.RESONANCE_LINKS_REGISTRY
 
 KNOWN_WRITEBACK_COUNT = 2316          # Phase B, resonance_writeback.jsonl
 KNOWN_WRITEBACK_CARDS = 1818

@@ -78,32 +78,57 @@ Corpora covered (see the spec for why each anchor was chosen):
                  activity type, bundled into this same file but not a
                  comment-on-a-post at all) / unrecognized.
 
-Output: Archive/Archive Index/source_uid_index.jsonl (full rewrite; to add one
-item without a full rewrite, import this module and append only the new row)
-Status: active
-  {uid, corpus, item_type, native_id, content_hash, locator}
+Output: Archive/Archive Index/source_uid_index.jsonl
+  one row per unique UID: {uid, corpus, item_type, native_ids, content_hash,
+  locators, date[, comment_target]}. The index is rebuilt from disk on --apply
+  (after a dated .bak of the previous one), but rows whose item is no longer on
+  disk are KEPT, marked "status": "missing", so a card's source-uid never
+  resolves to nothing.
+
+Lineage (hash-anchored corpora only: writings, gkeep, vlog, misc): those UIDs
+are sha256 of the file's bytes, so editing a file gives it a new UID. When a
+previously indexed UID is no longer on disk AND a new UID appears at the same
+locator, the pair is written to Archive/Archive Index/source_uid_lineage.jsonl
+as {old_uid, new_uid, locator, status: "proposed", ...}. Nothing is linked
+automatically: a person confirms or rejects each proposal. A renamed or copied
+file has a different locator, so it is not detected here; record those by hand
+(--link-lineage).
 
 Usage:
-    python3 mint_source_uids.py
+    python3 mint_source_uids.py                          # dry run: report only
+    python3 mint_source_uids.py --apply                  # write index + lineage proposals
+    python3 mint_source_uids.py --confirm-lineage NEW_UID
+    python3 mint_source_uids.py --reject-lineage  NEW_UID
+    python3 mint_source_uids.py --link-lineage OLD_UID NEW_UID   # manual link (e.g. renamed copy)
+
+Status: active
 """
 
+import argparse
 import hashlib
 import json
 import mailbox
 import re
+import sys
 import sqlite3
+import shutil
 import uuid
-from datetime import datetime, timezone
+from datetime import date, datetime, timezone
 from email.utils import parsedate_to_datetime
 from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))  # repo root, for `pa`
+from pa import paths  # noqa: E402
 
 # Minted once (uuid.uuid4()) and fixed forever -- never regenerate this.
 UID_NAMESPACE = uuid.UUID("d3b8a4c2-6f1e-4a9d-9c3b-7e2f5a1d8b6c")
 
-ARCHAEOLOGY = Path("/Users/carlosdeleon/_Claude Working Folder/_Personal Archaeology")
-RSD = ARCHAEOLOGY / "Archive" / "Raw Source Data"
-OUT_PATH = ARCHAEOLOGY / "Archive" / "Archive Index" / "source_uid_index.jsonl"
-DAYONE_FB_DUPLICATES = ARCHAEOLOGY / "Archive" / "Archive Index" / "dayone_facebook_duplicates.jsonl"
+ARCHAEOLOGY = paths.ARCHAEOLOGY
+RSD = paths.RAW_SOURCE_DATA
+OUT_PATH = paths.SOURCE_UID_INDEX
+LINEAGE_PATH = paths.SOURCE_UID_LINEAGE
+HASH_ANCHORED = {"writings", "gkeep", "vlog", "misc"}  # no native id: UID = sha256 of bytes
+DAYONE_FB_DUPLICATES = paths.DAYONE_FACEBOOK_DUPLICATES
 
 VLOG_EXCLUDED_NAMES = {"duplicate_hashes.txt", "duplicate_files.txt", "proofread_hashes.txt"}
 
@@ -415,12 +440,132 @@ def main():
         for u, m in exact_dupes.items():
             print(f"  {m['corpus']}: {m['locators']}")
 
+    # Keep rows for items no longer on disk (marked, never dropped) and detect
+    # edits: same locator, old UID gone, new UID present.
+    old = load_jsonl(OUT_PATH)
+    old_by_uid = {r["uid"]: r for r in old}
+    missing = []
+    for uid, r in old_by_uid.items():
+        if uid not in merged:
+            kept = dict(r)
+            kept["status"] = "missing"
+            missing.append(kept)
+    by_locator = {}
+    for uid, m in merged.items():
+        for loc in m["locators"]:
+            by_locator.setdefault(loc, []).append(uid)
+    proposals = []
+    for r in missing:
+        if r["corpus"] not in HASH_ANCHORED:
+            continue
+        for loc in r["locators"]:
+            for new_uid in by_locator.get(loc, []):
+                if new_uid != r["uid"]:
+                    proposals.append({
+                        "old_uid": r["uid"], "new_uid": new_uid, "locator": loc,
+                        "old_content_hash": r["content_hash"],
+                        "new_content_hash": merged[new_uid]["content_hash"],
+                        "basis": "same locator, different content hash",
+                        "detected": date.today().isoformat(), "status": "proposed",
+                    })
+    lineage = load_jsonl(LINEAGE_PATH)
+    known = {(l["old_uid"], l["new_uid"]) for l in lineage}
+    fresh = [p for p in proposals if (p["old_uid"], p["new_uid"]) not in known]
+
+    new_uids = [u for u in merged if u not in old_by_uid]
+    print(f"\nIndex now: {len(old_by_uid)} rows -> {len(merged)} active + {len(missing)} kept as missing")
+    print(f"New UIDs (not previously indexed): {len(new_uids)}")
+    print(f"Rows whose item is no longer on disk: {len(missing)}")
+    for r in missing:
+        print(f"  missing: {r['corpus']} {r['uid']} {r['locators']}")
+    print(f"Lineage proposals: {len(fresh)} new ({len(proposals) - len(fresh)} already recorded)")
+    for p in fresh:
+        print(f"  {p['locator']}: {p['old_uid']} -> {p['new_uid']}  [needs confirmation]")
+
+    if not APPLY:
+        print("\nDRY RUN - nothing written. Re-run with --apply.")
+        return
     OUT_PATH.parent.mkdir(parents=True, exist_ok=True)
+    if OUT_PATH.exists():
+        bak = OUT_PATH.with_name(f"source_uid_index.pre-remint-{date.today().isoformat()}.jsonl.bak")
+        n = 1
+        while bak.exists():
+            n += 1
+            bak = OUT_PATH.with_name(f"source_uid_index.pre-remint-{date.today().isoformat()}-{n}.jsonl.bak")
+        shutil.copy2(OUT_PATH, bak)
+        print(f"Backed up previous index -> {bak.name}")
     with OUT_PATH.open("w", encoding="utf-8") as f:
         for m in merged.values():
             f.write(json.dumps(m, ensure_ascii=False) + "\n")
-    print(f"\nWrote {len(merged)} unique-UID rows ({len(all_rows)} raw items) to {OUT_PATH}")
+        for m in missing:
+            f.write(json.dumps(m, ensure_ascii=False) + "\n")
+    print(f"Wrote {len(merged)} active + {len(missing)} missing rows ({len(all_rows)} raw items) to {OUT_PATH}")
+    if fresh:
+        write_jsonl(LINEAGE_PATH, lineage + fresh)
+        print(f"Wrote {len(fresh)} lineage proposal(s) to {LINEAGE_PATH.name}")
+
+
+def load_jsonl(path):
+    if not path.exists():
+        return []
+    return [json.loads(l) for l in path.open(encoding="utf-8") if l.strip()]
+
+
+def write_jsonl(path, rows):
+    with path.open("w", encoding="utf-8") as f:
+        for r in rows:
+            f.write(json.dumps(r, ensure_ascii=False) + "\n")
+
+
+def set_lineage_status(new_uid, status):
+    rows = load_jsonl(LINEAGE_PATH)
+    hit = [r for r in rows if r["new_uid"] == new_uid]
+    if not hit:
+        raise SystemExit(f"No lineage row with new_uid {new_uid}")
+    for r in hit:
+        r["status"] = status
+        r["decided"] = date.today().isoformat()
+    write_jsonl(LINEAGE_PATH, rows)
+    print(f"{len(hit)} lineage row(s) for {new_uid} -> {status}")
+
+
+def link_lineage(old_uid, new_uid):
+    index = {r["uid"]: r for r in load_jsonl(OUT_PATH)}
+    for u in (old_uid, new_uid):
+        if u not in index:
+            raise SystemExit(f"{u} is not in {OUT_PATH.name}")
+    rows = load_jsonl(LINEAGE_PATH)
+    if any(r["old_uid"] == old_uid and r["new_uid"] == new_uid for r in rows):
+        raise SystemExit("That pair is already recorded.")
+    rows.append({
+        "old_uid": old_uid, "new_uid": new_uid,
+        "locator": index[new_uid]["locators"][0],
+        "old_locator": index[old_uid]["locators"][0],
+        "old_content_hash": index[old_uid]["content_hash"],
+        "new_content_hash": index[new_uid]["content_hash"],
+        "basis": "manual link", "detected": date.today().isoformat(),
+        "status": "confirmed", "decided": date.today().isoformat(),
+    })
+    write_jsonl(LINEAGE_PATH, rows)
+    print(f"Linked {old_uid} -> {new_uid} (confirmed)")
+
+
+APPLY = False
 
 
 if __name__ == "__main__":
-    main()
+    ap = argparse.ArgumentParser(description="Mint source UIDs; dry run unless --apply.")
+    ap.add_argument("--apply", action="store_true", help="write the index and lineage proposals")
+    ap.add_argument("--confirm-lineage", metavar="NEW_UID")
+    ap.add_argument("--reject-lineage", metavar="NEW_UID")
+    ap.add_argument("--link-lineage", nargs=2, metavar=("OLD_UID", "NEW_UID"))
+    args = ap.parse_args()
+    if args.confirm_lineage:
+        set_lineage_status(args.confirm_lineage, "confirmed")
+    elif args.reject_lineage:
+        set_lineage_status(args.reject_lineage, "rejected")
+    elif args.link_lineage:
+        link_lineage(*args.link_lineage)
+    else:
+        APPLY = args.apply
+        main()

@@ -24,17 +24,15 @@ Usage:
 import argparse
 import json
 import re
+import sys
 import uuid
 from pathlib import Path
 
-IDEAS_DIR = Path(
-    "/Users/carlosdeleon/_Claude Working Folder/_Personal Archaeology/"
-    "Archive/Catalog"
-)
-OUT_PATH = Path(
-    "/Users/carlosdeleon/_Claude Working Folder/_Personal Archaeology/"
-    "Archive/Archive Index/card_uid_index.jsonl"
-)
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))  # repo root, for `pa`
+from pa import paths  # noqa: E402
+
+IDEAS_DIR = paths.CATALOG
+OUT_PATH = paths.CARD_UID_INDEX
 
 UID_LINE_RE = re.compile(r"^Card UID:\s*(\S+)\s*$", re.M)
 IDEA_DATE_RE = re.compile(r"^(Idea Date:.*)$", re.M)

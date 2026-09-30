@@ -3,6 +3,21 @@ Code-only. Newest first. See `docs/CONVENTIONS.md`.
 
 ## 2026-09-30
 Baseline commit `8ce18e1`; deprecations, review docs and this changelog committed after it. Git identity set to Carlos Deleon <carlosdeleon@users.noreply.github.com> (baseline commit keeps the auto-generated author).
+### Added — rule
+- `docs/CONVENTIONS.md` #10 and the Phase 1 doc: Raw Source Data is read-only; revise a source by editing a copy and adding it as a new file; never move the original out of Raw.
+### Changed — `mint_source_uids.py`: lineage records, non-dropping index, dry-run default
+- **Lineage:** for hash-anchored corpora (writings, gkeep, vlog, misc), when an indexed UID is no longer on disk and a new UID appears at the **same locator**, a `proposed` pair is written to `source_uid_lineage.jsonl` for a person to confirm (`--confirm-lineage NEW_UID`), reject (`--reject-lineage NEW_UID`), or create by hand for renamed/copied files (`--link-lineage OLD NEW`). Nothing is linked automatically.
+- **Index no longer drops rows:** items no longer on disk stay in `source_uid_index.jsonl` with `"status": "missing"`, so a card's `source-uid` never resolves to nothing. Previously a full run silently removed them.
+- **Dry run by default** (`--apply` writes), and `--apply` first saves a dated `source_uid_index.pre-remint-<date>.jsonl.bak`. *Behaviour change: running the script with no flags used to write.*
+- Applied 2026-09-30: +1 row (`3058f726-…`, edited Highland file), 1 row marked missing (`7ba813b8-…`), all other 101,140 rows byte-identical; lineage proposal `7ba813b8 → 3058f726` awaits confirmation. `pa/paths.py` gained `SOURCE_UID_LINEAGE`.
+### Added / Changed (script review steps 1–2)
+- **Removed** 3 byte-identical Finder duplicates from `_shell scripts/` (`rename_by_created_date copy.sh`, `rename_by_recorded_date copy.sh`, `rename_by_recorded_date_v2 copy.sh`) — moved to the Trash after `cmp` confirmed identity.
+- **Added `pa/paths.py`**: named locations (`CATALOG`, `ARCHIVE_INDEX`, `RAW_SOURCE_DATA`, registry files, …) with a `PA_WORKING_FOLDER` override for testing against a copy. Scripts bootstrap with `sys.path.insert(0, <repo root>)` then `from pa import paths`.
+- **Migrated to `pa.paths`** (no behaviour change; every path constant verified identical before/after): `mint_source_uids`, `mint_card_uids`, `build_resonance_registry`, `phaseB_generate_embeddings`, `phaseB_build_candidates`, `step2_apply_reciprocal_edits`. Dry-runs match; a read-only re-mint of all corpora reproduced every existing UID (0 locator mismatches).
+- `phaseB_generate_embeddings.py`: stale `Ideas/…` wording in docstrings and its summary line now says `Catalog/…`.
+### Known issues found while verifying (not fixed)
+- `phaseB_build_candidates.py` cannot run against current data: `phaseB_edges_full.jsonl` is keyed by pre-reorg card paths (e.g. `Fiction/Character Studies & Vignettes/…`), so `load_edges` raises `KeyError`. Identical failure in the unmigrated original. Needs edges rebuilt (or remapped via `card_uid`) before any candidate regeneration.
+- `source_uid_index.jsonl` is one row behind `Writings/`: `Writings/_Porn/_PORN_Rules_White Boy Commandments.highland` was edited today, so its bytes (and therefore its sha256-anchored UID) changed; the old UID `7ba813b8-…` is still indexed. Any edited Writings file will do this — a property of hash-anchored identity, to decide on if it matters.
 ### Deprecated (moved to `_deprecated/`, per Carlos's decisions 2026-09-30; 30 files, history preserved via `git mv`)
 - `_deprecated/proofread_psych/` — Project Proofread/Psych is finished; also retires every OpenAI-API script: `2026_01_entry_summary`, `2026_01_proofread` (+`_v2`, `_reflow`), `Text_file_audit`, `text_file_audit_step2_copy_renamed`, `proofread_batch`, and `lib/ai_client.py` (→ `lib_ai_client.py`). The Anthropic batch proofreader `proofread_batch.py` went with its project.
 - `_deprecated/livejournal/` — LiveJournal export and LJ_clean are finished: 7 `livejournal_export_*` scripts + requirements file, `mark_dont_bother*` (3), `strip_html`.

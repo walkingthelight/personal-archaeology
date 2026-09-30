@@ -37,10 +37,10 @@ import re
 import sys
 from pathlib import Path
 
-ARCHIVE_ROOT = Path(
-    "/Users/carlosdeleon/_Claude Working Folder/_Personal Archaeology/"
-    "Archive/Catalog"
-)
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))  # repo root, for `pa`
+from pa import paths  # noqa: E402
+
+ARCHIVE_ROOT = paths.CATALOG
 
 OQ_ITEM_RE = re.compile(r"^\s*(\d+)\.\s", re.MULTILINE)
 

@@ -9,7 +9,7 @@ model-selection rationale, and the Project Log's 2026-08-29 "Ollama +
 qwen3-embedding:4b setup" entry for confirmation the server/model are
 installed and working).
 
-Reads every .md file under Ideas/Essays/ and Ideas/Fiction/ directly --
+Reads every .md file under Catalog/Essays/ and Catalog/Fiction/ directly --
 not from essay_drafts.json/fiction_worthy_summaries.json/dtc_drafts.json --
 so this naturally covers the whole live archive regardless of which
 pipeline (or none -- OhLife/GKeep/Mailbox/hand-written cards) a given card
@@ -55,14 +55,11 @@ import urllib.error
 import urllib.request
 from pathlib import Path
 
-IDEAS_ROOT = Path(
-    "/Users/carlosdeleon/_Claude Working Folder/_Personal Archaeology/"
-    "Archive/Catalog"
-)
-OUTPUT_PATH = Path(
-    "/Users/carlosdeleon/_Claude Working Folder/_Personal Archaeology/"
-    "Archive/Archive Index/phaseB_embeddings.jsonl"
-)
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))  # repo root, for `pa`
+from pa import paths  # noqa: E402
+
+IDEAS_ROOT = paths.CATALOG
+OUTPUT_PATH = paths.EMBEDDINGS
 OLLAMA_URL = "http://127.0.0.1:11434/api/embed"
 MODEL = "qwen3-embedding:4b"
 MAX_CHARS = 8000  # generous safety cap; typical cards run far under this
@@ -74,8 +71,8 @@ SKIP_PREFIXES = ("ZZ_DUPLICATE_",)
 
 
 def discover_cards():
-    """Walk Ideas/Essays and Ideas/Fiction for real catalog cards.
-    Returns a list of (key, path) -- key is the path relative to Ideas/,
+    """Walk Catalog/Essays and Catalog/Fiction for real catalog cards.
+    Returns a list of (key, path) -- key is the path relative to Catalog/,
     matching tags_index.json's join-key convention."""
     cards = []
     for top in ("Essays", "Fiction"):
@@ -187,7 +184,7 @@ def main():
     existing_keys = load_existing_keys()
     todo = [(k, p) for k, p in all_cards if k not in existing_keys]
 
-    print(f"Discovered {len(all_cards)} live catalog cards under Ideas/Essays and Ideas/Fiction.")
+    print(f"Discovered {len(all_cards)} live catalog cards under Catalog/Essays and Catalog/Fiction.")
     print(f"Already embedded (skipping): {len(existing_keys & {k for k, _ in all_cards})}")
     print(f"Remaining to embed: {len(todo)}")
 

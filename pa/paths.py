@@ -1,0 +1,46 @@
+"""Shared filesystem locations for Personal Archaeology scripts.
+
+Scripts import named locations from here instead of hardcoding absolute paths,
+so a folder reorganisation is a one-line edit in this file.
+
+Usage (from a script in `py scripts/`):
+
+    import sys
+    from pathlib import Path
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1]))   # repo root
+    from pa import paths
+
+For a script one folder deeper (`py scripts/<group>/x.py`) use `parents[2]`.
+
+Override: set the environment variable PA_WORKING_FOLDER to point every script at a
+different copy of `_Claude Working Folder` (e.g. a scratch copy for testing). Unset, it
+defaults to the real folder.
+
+Status: active
+"""
+import os
+from pathlib import Path
+
+REPO_ROOT = Path(__file__).resolve().parents[1]
+
+WORKING_FOLDER = Path(os.environ.get("PA_WORKING_FOLDER", "/Users/carlosdeleon/_Claude Working Folder"))
+ARCHAEOLOGY = WORKING_FOLDER / "_Personal Archaeology"
+ARCHIVE = ARCHAEOLOGY / "Archive"
+
+CATALOG = ARCHIVE / "Catalog"                          # live cards (Essays/, Fiction/)
+ARCHIVE_INDEX = ARCHIVE / "Archive Index"              # registries and pipeline data
+RAW_SOURCE_DATA = ARCHIVE / "Raw Source Data"          # read-only originals
+BRIEFS = ARCHIVE / "Briefs and Documentation"
+EXCAVATION_TOOLS = ARCHIVE / "Excavation Tools"
+
+# Untracked run output kept beside the repo (see README, docs/decisions/0003)
+LOCAL_DATA = REPO_ROOT / "_local_data"
+
+# Well-known registries in ARCHIVE_INDEX
+SOURCE_UID_INDEX = ARCHIVE_INDEX / "source_uid_index.jsonl"
+SOURCE_UID_LINEAGE = ARCHIVE_INDEX / "source_uid_lineage.jsonl"
+CARD_UID_INDEX = ARCHIVE_INDEX / "card_uid_index.jsonl"
+DAYONE_FACEBOOK_DUPLICATES = ARCHIVE_INDEX / "dayone_facebook_duplicates.jsonl"
+EMBEDDINGS = ARCHIVE_INDEX / "phaseB_embeddings.jsonl"
+RESONANCE_WRITEBACK = ARCHIVE_INDEX / "resonance_writeback.jsonl"
+RESONANCE_LINKS_REGISTRY = ARCHIVE_INDEX / "resonance_links_registry.jsonl"
