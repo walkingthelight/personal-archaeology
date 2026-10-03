@@ -18,10 +18,12 @@ import argparse
 import json
 import random
 from pathlib import Path
+import sys
 
-OUT_DIR = Path(
-    "/Users/carlosdeleon/_Claude Working Folder/_Personal Archaeology/Archive/Excavation Tools/facebook_vignette_subcategory"
-)
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))  # repo root, for `pa`
+from pa import paths  # noqa: E402
+
+OUT_DIR = paths.EXCAVATION_TOOLS / "facebook_vignette_subcategory"
 NEW_POPULATION = OUT_DIR / "vignette_population_new.jsonl"
 EXISTING_POPULATION = OUT_DIR / "vignette_population_existing.jsonl"
 OUT_PATH = OUT_DIR / "vignette_prototype.jsonl"

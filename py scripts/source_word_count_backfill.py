@@ -40,9 +40,11 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).parent))
 from source_word_count_resolve import WordCountResolver
 
-CATALOG = Path("/Users/carlosdeleon/_Claude Working Folder/_Personal Archaeology/Archive/Catalog")
-OUT_DIR = Path("/Users/carlosdeleon/_Claude Working Folder/_Personal Archaeology/Archive/Excavation Tools/source_word_count")
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))  # repo root, for `pa`
+from pa import paths  # noqa: E402
 
+CATALOG = paths.CATALOG
+OUT_DIR = paths.EXCAVATION_TOOLS / "source_word_count"
 SOURCE_FILES_RE = re.compile(r"## Source Files\s*\n(.*?)(?=\n## |\Z)", re.MULTILINE | re.DOTALL)
 HEADER_IDEA_DATE_RE = re.compile(r"^(Idea Date:.*)$", re.MULTILINE)
 HEADER_CARD_UID_RE = re.compile(r"^(Card UID:.*)$", re.MULTILINE)

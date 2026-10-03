@@ -38,16 +38,15 @@ import urllib.request
 from pathlib import Path
 
 import numpy as np
+import sys
 
-BASE = Path(
-    "/Users/carlosdeleon/_Claude Working Folder/_Personal Archaeology/Archive"
-)
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))  # repo root, for `pa`
+from pa import paths  # noqa: E402
+
+BASE = paths.ARCHIVE
 IDEAS = BASE / "Catalog"
 JTI = BASE / "Archive Index"
-DAYONE_DIR = Path(
-    "/Users/carlosdeleon/_Claude Working Folder/_Personal Archaeology/"
-    "Archive/Raw Source Data/DayOne"
-)
+DAYONE_DIR = paths.RAW_SOURCE_DATA / "DayOne"
 ADDENDUM = DAYONE_DIR / (DAYONE_DIR / "CURRENT_EXPORT.txt").read_text().strip()
 CARD_EMB = JTI / "phaseB_embeddings.jsonl"
 SRR = JTI / "source_resolvability_report.json"

@@ -56,13 +56,13 @@ import re
 from collections import Counter, defaultdict
 from datetime import datetime
 from pathlib import Path
+import sys
 
-BASE = Path(
-    "/Users/carlosdeleon/_Claude Working Folder/_Personal Archaeology/Archive"
-)
-RAW = Path(
-    "/Users/carlosdeleon/_Claude Working Folder/_Personal Archaeology/Archive/Raw Source Data"
-)
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))  # repo root, for `pa`
+from pa import paths  # noqa: E402
+
+BASE = paths.ARCHIVE
+RAW = paths.RAW_SOURCE_DATA
 IDEAS = BASE / "Catalog"
 JTI = BASE / "Archive Index"
 INV = JTI / "story_idea_inventory.md"

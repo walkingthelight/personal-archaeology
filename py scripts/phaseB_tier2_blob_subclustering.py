@@ -37,11 +37,12 @@ from pathlib import Path
 import igraph as ig
 import leidenalg as la
 import numpy as np
+import sys
 
-BASE = Path(
-    "/Users/carlosdeleon/_Claude Working Folder/_Personal Archaeology/"
-    "Archive/Archive Index"
-)
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))  # repo root, for `pa`
+from pa import paths  # noqa: E402
+
+BASE = paths.ARCHIVE_INDEX
 EDGES_PATH = BASE / "phaseB_edges_full.jsonl"
 TIER_RESULTS_PATH = BASE / "singleton_tier_handling_results.json"
 RESULTS_OUT_PATH = BASE / "tier2_blob_subclustering_results.json"

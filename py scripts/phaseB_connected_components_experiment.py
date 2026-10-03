@@ -58,11 +58,12 @@ from collections import defaultdict
 from pathlib import Path
 
 import numpy as np
+import sys
 
-BASE = Path(
-    "/Users/carlosdeleon/_Claude Working Folder/_Personal Archaeology/"
-    "Archive/Archive Index"
-)
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))  # repo root, for `pa`
+from pa import paths  # noqa: E402
+
+BASE = paths.ARCHIVE_INDEX
 EMBEDDINGS_PATH = BASE / "phaseB_embeddings.jsonl"
 EDGES_OUT_PATH = BASE / "phaseB_edges_full.jsonl"
 RESULTS_OUT_PATH = BASE / "connected_components_experiment_results.json"

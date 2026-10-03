@@ -48,17 +48,13 @@ import json
 from pathlib import Path
 
 import numpy as np
+import sys
 
-EMBEDDINGS_PATH = Path(
-    "/Users/carlosdeleon/_Claude Working Folder/_Personal Archaeology/"
-    "Archive/Archive Index/phaseB_embeddings.jsonl"
-)
-OUTPUT_PATH = Path(
-    "/Users/carlosdeleon/_Claude Working Folder/_Personal Archaeology/"
-    "Archive/Archive Index/phaseB_candidates.jsonl"
-)
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))  # repo root, for `pa`
+from pa import paths  # noqa: E402
 
-
+EMBEDDINGS_PATH = paths.ARCHIVE_INDEX / "phaseB_embeddings.jsonl"
+OUTPUT_PATH = paths.ARCHIVE_INDEX / "phaseB_candidates.jsonl"
 def load_embeddings():
     keys, vectors = [], []
     with EMBEDDINGS_PATH.open(encoding="utf-8") as f:

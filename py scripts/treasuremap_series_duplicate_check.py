@@ -52,18 +52,15 @@ import json
 import re
 from collections import defaultdict
 from pathlib import Path
+import sys
 
-TREASURE_MAP_DIR = Path(
-    "/Users/carlosdeleon/_Claude Working Folder/_Personal Archaeology/Archive/Excavation Tools/treasure_map"
-)
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))  # repo root, for `pa`
+from pa import paths  # noqa: E402
+
+TREASURE_MAP_DIR = paths.EXCAVATION_TOOLS / "treasure_map"
 INDEX_PATH = TREASURE_MAP_DIR / "treasure_map.json"
-POSTS_DIR = Path(
-    "/Users/carlosdeleon/_Claude Working Folder/_Personal Archaeology/"
-    "Archive/Raw Source Data/LiveJournal/export/posts-json"
-)
-IDEAS_DIR = Path(
-    "/Users/carlosdeleon/_Claude Working Folder/_Personal Archaeology/Archive/Catalog"
-)
+POSTS_DIR = paths.RAW_SOURCE_DATA / "LiveJournal" / "export" / "posts-json"
+IDEAS_DIR = paths.CATALOG
 def report_paths(bucket):
     slug = bucket.replace(" ", "_")
     return (

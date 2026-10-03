@@ -27,15 +27,10 @@ from pathlib import Path
 import sys
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))  # repo root, for `pa`
-from pa import models  # noqa: E402
+from pa import models, paths  # noqa: E402
 
-SOURCE_PATH = Path(
-    "/Users/carlosdeleon/_Claude Working Folder/_Personal Archaeology/"
-    "Archive/Raw Source Data/DayOne/totaldayone_07-09-2026_22-11-/Journal.json"
-)
-OUT_DIR = Path(
-    "/Users/carlosdeleon/_Claude Working Folder/_Personal Archaeology/Archive/Excavation Tools/treasure_map/dayone"
-)
+SOURCE_PATH = paths.RAW_SOURCE_DATA / "DayOne" / "totaldayone_07-09-2026_22-11-" / "Journal.json"
+OUT_DIR = paths.EXCAVATION_TOOLS / "treasure_map" / "dayone"
 REQUESTS_PATH = OUT_DIR / "dayone_requests.json"
 MANIFEST_PATH = OUT_DIR / "dayone_manifest.json"
 

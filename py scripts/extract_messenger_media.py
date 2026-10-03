@@ -24,11 +24,16 @@ import json
 import os
 import subprocess
 from datetime import datetime
+import sys
+from pathlib import Path
 
-SOURCE_ROOT = "/Users/carlosdeleon/_Claude Working Folder/_Personal Archaeology/Archive/Raw Source Data/Facebook Data/2021.12.20/_uncompressed"
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))  # repo root, for `pa`
+from pa import paths  # noqa: E402
+
+SOURCE_ROOT = str(paths.RAW_SOURCE_DATA / "Facebook Data" / "2021.12.20" / "_uncompressed")
 INBOX = os.path.join(SOURCE_ROOT, "messages", "inbox")
-DEST_ROOT = "/Users/carlosdeleon/_Claude Working Folder/_Personal Archaeology/Extracted Media/Messenger Media"
-REPORT_PATH = "/Users/carlosdeleon/_Claude Working Folder/_Personal Archaeology/Extracted Media/extraction_report.json"
+DEST_ROOT = str(paths.ARCHAEOLOGY / "Extracted Media" / "Messenger Media")
+REPORT_PATH = str(paths.ARCHAEOLOGY / "Extracted Media" / "extraction_report.json")
 
 EXPORT_LABEL = "Facebook Messenger Export (downloaded 2021-12-20)"
 MEDIA_EXTS = {".jpg": "photo", ".jpeg": "photo", ".png": "photo", ".gif": "photo", ".mp4": "video", ".mov": "video"}

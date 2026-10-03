@@ -62,8 +62,12 @@ import json
 import random
 import re
 from pathlib import Path
+import sys
 
-ARCHAEOLOGY = Path("/Users/carlosdeleon/_Claude Working Folder/_Personal Archaeology")
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))  # repo root, for `pa`
+from pa import paths  # noqa: E402
+
+ARCHAEOLOGY = paths.ARCHAEOLOGY
 ARCHIVE_INDEX = ARCHAEOLOGY / "Archive" / "Archive Index"
 SELF_PSYCH_DIR = ARCHAEOLOGY / "Archive" / "Catalog" / "Essays" / "Self & Psychology"
 OUT_DIR = ARCHAEOLOGY / "Archive" / "Excavation Tools" / "facebook_essays_subfolder"

@@ -50,6 +50,9 @@ from datetime import datetime
 from pathlib import Path
 from typing import Dict, List, Optional, Set, Tuple
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))  # repo root, for `pa`
+from pa import paths  # noqa: E402
+
 
 DEFAULT_FFMPEG = "/Applications/ffmpegstuff/ffmpeg"
 DEFAULT_FFPROBE = "/Applications/ffmpegstuff/ffprobe"
@@ -58,7 +61,7 @@ DEFAULT_FFPROBE_TIMEOUT_SEC = 120
 
 DEFAULT_SUPPORTED_AUDIO_CODECS = {"aac", "alac", "mp3"}
 
-DEFAULT_TEMP_ROOT = Path("/Volumes/M2_01/_processingtemp")
+DEFAULT_TEMP_ROOT = paths.M2_01 / "_processingtemp"
 DEFAULT_BATCH_SIZE = 5
 
 

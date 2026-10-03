@@ -64,8 +64,12 @@ import re
 from datetime import datetime, timedelta, timezone
 from difflib import SequenceMatcher
 from pathlib import Path
+import sys
 
-ARCHAEOLOGY = Path("/Users/carlosdeleon/_Claude Working Folder/_Personal Archaeology/Archive")
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))  # repo root, for `pa`
+from pa import paths  # noqa: E402
+
+ARCHAEOLOGY = paths.ARCHIVE
 ARCHIVE_INDEX = ARCHAEOLOGY / "Archive Index"
 RSD = ARCHAEOLOGY / "Raw Source Data"
 CATALOG = ARCHAEOLOGY / "Catalog"

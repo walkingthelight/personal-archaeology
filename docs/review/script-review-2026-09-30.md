@@ -161,3 +161,5 @@ Desktop noted that the environment was undocumented (no `requirements.txt`, no w
 **Step 6 completed (2026-10-03):** `Project:`/`Status:`/`Needs:` headers on every script, `py scripts/gen_inventory.py` generating `INVENTORY.md`, and `tests/test_headers.py` keeping both honest (67 tests). All steps of this review are now done except the later decisions listed above.
 
 **Descriptions (2026-10-03):** the 25 scripts that lacked one now have a real one-sentence description; the generated inventory has no undescribed entries. Remaining from this review's list: hardcoded paths (migrate when next touched) and the decisions deferred to Carlos.
+
+**Hardcoded paths migrated (2026-10-03):** all 129 Python scripts that hardcoded locations now use `pa.paths` (897 module-level constants proved identical against the previous commit; 113 old/new pairs also compared by importing). `tests/test_no_hardcoded_paths.py` keeps it that way. The remaining open items are the decisions deferred to Carlos (resonance rule, lineage proposal, stale resonance files) and the 11 shell scripts, which still hardcode paths.

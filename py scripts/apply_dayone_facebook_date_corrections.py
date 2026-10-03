@@ -25,14 +25,13 @@ import json
 import re
 from datetime import datetime, timezone
 from pathlib import Path
+import sys
 
-REGISTRY = Path(
-    "/Users/carlosdeleon/_Claude Working Folder/_Personal Archaeology/"
-    "Archive/Archive Index/dayone_facebook_duplicates.jsonl"
-)
-ARCHIVE_ROOT = Path(
-    "/Users/carlosdeleon/_Claude Working Folder/_Personal Archaeology/Archive"
-)
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))  # repo root, for `pa`
+from pa import paths  # noqa: E402
+
+REGISTRY = paths.ARCHIVE_INDEX / "dayone_facebook_duplicates.jsonl"
+ARCHIVE_ROOT = paths.ARCHIVE
 NOTE_TEXT = "Idea Date updated to match FB."
 
 

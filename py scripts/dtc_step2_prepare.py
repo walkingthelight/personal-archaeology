@@ -68,9 +68,13 @@ import json
 import re
 from pathlib import Path
 from collections import Counter
+import sys
 
-DTC_DRAFTS = Path("/Users/carlosdeleon/_Claude Working Folder/_Personal Archaeology/Archive/Archive Index/dtc_drafts.json")
-OUT_DIR = Path("/Users/carlosdeleon/_Claude Working Folder/_Personal Archaeology/Archive/Archive Index")
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))  # repo root, for `pa`
+from pa import paths  # noqa: E402
+
+DTC_DRAFTS = paths.ARCHIVE_INDEX / "dtc_drafts.json"
+OUT_DIR = paths.ARCHIVE_INDEX
 
 
 def has(text, phrases):

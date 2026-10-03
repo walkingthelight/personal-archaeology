@@ -30,12 +30,17 @@ Needs: pip: osxphotos; external drive: M2_01, NewSpare; Photos.app library
 import csv
 import os
 import sqlite3
+import sys
+from pathlib import Path
 
-DATA_DIR = "/Users/carlosdeleon/_Python Working Folder/_local_data/osxphotos_export"  # run data (db/csv/logs), untracked; scripts live in py scripts/osxphotos_export/
+sys.path.insert(0, str(Path(__file__).resolve().parents[2]))  # repo root, for `pa`
+from pa import paths  # noqa: E402
+
+DATA_DIR = str(paths.LOCAL_DATA / "osxphotos_export")  # run data (db/csv/logs), untracked; scripts live in py scripts/osxphotos_export/
 DB_PATH = os.path.join(DATA_DIR, "osxphotos_export.db")
 RESULTS_CSV = os.path.join(DATA_DIR, "verify_images_results.csv")
-LIBRARY_PATH = "/Volumes/M2_01/Photos/Photos Library.photoslibrary"
-EXPORT_ROOT = "/Volumes/NewSpare/Photos"
+LIBRARY_PATH = str(paths.M2_01 / "Photos" / "Photos Library.photoslibrary")
+EXPORT_ROOT = str(paths.NEWSPARE / "Photos")
 
 IMAGE_EXTS = {".heic", ".png", ".jpg", ".jpeg", ".webp"}
 DRIFT_THRESHOLD_PCT = 2.0

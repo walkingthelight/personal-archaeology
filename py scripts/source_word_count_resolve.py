@@ -57,8 +57,12 @@ import mailbox
 import re
 from email.utils import parsedate_to_datetime
 from pathlib import Path
+import sys
 
-ARCHAEOLOGY = Path("/Users/carlosdeleon/_Claude Working Folder/_Personal Archaeology")
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))  # repo root, for `pa`
+from pa import paths  # noqa: E402
+
+ARCHAEOLOGY = paths.ARCHAEOLOGY
 ARCHIVE = ARCHAEOLOGY / "Archive"
 ARCHIVE_INDEX = ARCHIVE / "Archive Index"
 RSD = ARCHIVE / "Raw Source Data"

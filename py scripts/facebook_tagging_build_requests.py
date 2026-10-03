@@ -29,9 +29,9 @@ from pathlib import Path
 import sys
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))  # repo root, for `pa`
-from pa import models  # noqa: E402
+from pa import models, paths  # noqa: E402
 
-ARCHAEOLOGY = Path("/Users/carlosdeleon/_Claude Working Folder/_Personal Archaeology")
+ARCHAEOLOGY = paths.ARCHAEOLOGY
 OUT_DIR = ARCHAEOLOGY / "Archive" / "Excavation Tools" / "facebook_tagging"
 DEFAULT_POPULATION = OUT_DIR / "facebook_tagging_prototype_population.jsonl"
 REQUESTS_PATH = OUT_DIR / "facebook_tagging_prototype_requests.json"

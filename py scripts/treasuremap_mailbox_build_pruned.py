@@ -42,14 +42,13 @@ import json
 import re
 import sqlite3
 from pathlib import Path
+import sys
 
-DB_PATH = Path(
-    "/Users/carlosdeleon/_Claude Working Folder/_Personal Archaeology/"
-    "Archive/Raw Source Data/OhLife/MBOX_Work/archive/mail_archive.sqlite3"
-)
-OUT_DIR = Path(
-    "/Users/carlosdeleon/_Claude Working Folder/_Personal Archaeology/Archive/Excavation Tools/treasure_map/mailbox"
-)
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))  # repo root, for `pa`
+from pa import paths  # noqa: E402
+
+DB_PATH = paths.RAW_SOURCE_DATA / "OhLife" / "MBOX_Work" / "archive" / "mail_archive.sqlite3"
+OUT_DIR = paths.EXCAVATION_TOOLS / "treasure_map" / "mailbox"
 PRUNED_PATH = OUT_DIR / "mailbox_pruned.json"
 
 OWN_ADDRS = [

@@ -58,10 +58,10 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).parent))
 from phaseB_connected_components_experiment import UnionFind  # noqa: E402
 
-BASE = Path(
-    "/Users/carlosdeleon/_Claude Working Folder/_Personal Archaeology/"
-    "Archive"
-)
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))  # repo root, for `pa`
+from pa import paths  # noqa: E402
+
+BASE = paths.ARCHIVE
 JTI = BASE / "Archive Index"
 
 TAGS_RECONCILED_PATH = JTI / "tags_index_reconciled.json"

@@ -55,11 +55,11 @@ from pathlib import Path
 import anthropic
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))  # repo root, for `pa`
-from pa import models  # noqa: E402
+from pa import models, paths  # noqa: E402
 
 MAX_WORKERS = 6
 
-WORKING_FOLDER = Path("/Users/carlosdeleon/_Claude Working Folder")
+WORKING_FOLDER = paths.WORKING_FOLDER
 ARCHIVE = WORKING_FOLDER / "_Personal Archaeology" / "Archive"
 IDEAS_BASE = ARCHIVE / "Catalog"
 JTI = ARCHIVE / "Archive Index"

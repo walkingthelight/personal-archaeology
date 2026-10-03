@@ -29,14 +29,14 @@ from pathlib import Path
 import anthropic
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))  # repo root, for `pa`
-from pa import models  # noqa: E402
+from pa import models, paths  # noqa: E402
 
 CARLOS_USERNAME = "paladincub21"
 CARLOS_POSTERID = 397963
 
-PROJECT_ROOT = Path("/Users/carlosdeleon/_Claude Working Folder/JSON Work")
+PROJECT_ROOT = paths.WORKING_FOLDER / "JSON Work"
 SOURCE_DIR = PROJECT_ROOT / "livejournal_export" / "posts-json"
-STYLE_GUIDE_PATH = Path("/Users/carlosdeleon/_Claude Working Folder/style guides/carlos_style_proseclean.md")
+STYLE_GUIDE_PATH = paths.WORKING_FOLDER / "style guides" / "carlos_style_proseclean.md"
 OUTPUT_DIR = PROJECT_ROOT / "prose_clean" / "output"
 FLAGGED_DIR = PROJECT_ROOT / "prose_clean" / "flagged"
 

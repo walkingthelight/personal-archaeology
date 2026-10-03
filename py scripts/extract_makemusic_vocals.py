@@ -44,7 +44,10 @@ import sys
 import tempfile
 from pathlib import Path
 
-MAKEMUSIC_ROOT = Path("/Users/carlosdeleon/_Claude Working Folder/projects in work/MakeMusic")
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))  # repo root, for `pa`
+from pa import paths  # noqa: E402
+
+MAKEMUSIC_ROOT = paths.WORKING_FOLDER / "projects in work" / "MakeMusic"
 DEFAULT_SOURCE_ROOT = MAKEMUSIC_ROOT / "Lyrics + AI"
 DEFAULT_VOCALS_OUT = MAKEMUSIC_ROOT / "Stems" / "Vocals"
 DEFAULT_OTHERS_OUT = MAKEMUSIC_ROOT / "Stems" / "Others"

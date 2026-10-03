@@ -30,12 +30,15 @@ import venv
 from pathlib import Path
 from typing import Iterable, Optional
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))  # repo root, for `pa`
+from pa import paths  # noqa: E402
+
 
 # --------------------------------------------------------------------
 # FIXED LOCATIONS (per your architecture)
 # --------------------------------------------------------------------
-SCRIPTS_HOME = Path("/Users/carlosdeleon/_Python Working Folder/Scripts").resolve()
-VENVS_HOME   = Path("/Users/carlosdeleon/_Python Working Folder/VirtualEnviron").resolve()
+SCRIPTS_HOME = (paths.REPO_ROOT / "Scripts").resolve()
+VENVS_HOME   = (paths.REPO_ROOT / "VirtualEnviron").resolve()
 
 # --------------------------------------------------------------------
 # DEFAULT DEPENDENCIES (for filing/dupe-report projects)

@@ -34,11 +34,12 @@ Needs: stdlib only
 import argparse
 import json
 from pathlib import Path
+import sys
 
-JTI = Path(
-    "/Users/carlosdeleon/_Claude Working Folder/_Personal Archaeology/"
-    "Archive/Archive Index"
-)
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))  # repo root, for `pa`
+from pa import paths  # noqa: E402
+
+JTI = paths.ARCHIVE_INDEX
 CARD_UID_INDEX = JTI / "card_uid_index.jsonl"
 
 

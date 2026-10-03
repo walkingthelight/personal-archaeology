@@ -78,7 +78,7 @@ def resolve_tool(explicit: str) -> str:
 # Venv bootstrap helpers (extracted from prepare_filing.py)
 # ---------------------------------------------------------------------------
 
-DEFAULT_VENVS_HOME = Path("/Users/carlosdeleon/_Python Working Folder/VirtualEnviron")
+DEFAULT_VENVS_HOME = Path(__file__).resolve().parents[1] / "VirtualEnviron"   # <repo>/VirtualEnviron (gitignored)
 DEFAULT_DEPS = [
     "pandas>=2.0",
     "openpyxl>=3.1",

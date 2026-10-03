@@ -91,6 +91,10 @@ def python_record(path):
     hard = any(c.value.startswith("/Users/carlosdeleon/") and "\n" not in c.value for c in consts)
     uses_pa = bool(re.search(r"^\s*from pa(\.| import)|^\s*import pa\b", src, re.M))
     paths = "pa.paths" if uses_pa and not hard else ("both" if uses_pa and hard else ("hardcoded" if hard else "—"))
+    if path == REPO / "pa" / "paths.py":
+        paths = "defines them"
+    elif path.name == "gen_inventory.py":
+        paths = "—"      # compares against the "/Users/carlosdeleon/" prefix as a string test, not a location
     return {"path": path, "doc": doc or "", "fields": fields, "purpose": purpose_of(doc or "", path.name),
             "paths": paths, "lines": src.count("\n") + 1, "kind": "py"}
 
@@ -192,7 +196,7 @@ def render(recs):
         "",
         "Status values: `active`, `blocked`, `done` (re-runnable / one-shot / finished experiment), `paused`, `dormant`, `superseded`, "
         "`unfinished`. Statuses were assigned in the 2026-09-30 script review (see `docs/review/`) and are the owner's to adjust. "
-        "**Paths:** `pa.paths` = reads locations from `pa/paths.py`; `hardcoded` = absolute paths in the code (migrate when next touched). "
+        "**Paths:** `pa.paths` = reads locations from `pa/paths.py` (enforced by `tests/test_no_hardcoded_paths.py`); `hardcoded` would mean absolute paths in the code. "
         "`Needs:` is derived from the code (third-party imports, external programs, API key, Ollama, drives) and checked against the header.",
         "",
         f"**{len(recs)} scripts and modules** — " + ", ".join(f"{n} {k}" for k, n in sorted(counts.items(), key=lambda kv: (-kv[1], kv[0]))) + ".",

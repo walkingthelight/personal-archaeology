@@ -19,10 +19,12 @@ Needs: stdlib only
 import json
 from collections import Counter
 from pathlib import Path
+import sys
 
-OUT_DIR = Path(
-    "/Users/carlosdeleon/_Claude Working Folder/_Personal Archaeology/Archive/Excavation Tools/treasure_map/dayone"
-)
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))  # repo root, for `pa`
+from pa import paths  # noqa: E402
+
+OUT_DIR = paths.EXCAVATION_TOOLS / "treasure_map" / "dayone"
 MANIFEST_PATH = OUT_DIR / "dayone_manifest.json"
 PARSED_PATH = OUT_DIR / "dayone_parsed.json"
 INDEX_PATH = OUT_DIR / "dayone_treasure_map.json"

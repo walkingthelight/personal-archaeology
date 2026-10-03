@@ -61,9 +61,9 @@ sys.path.insert(0, str(Path(__file__).parent))
 from model_selection_test import IDEAS_BASE, load_clean_card  # noqa: E402
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))  # repo root, for `pa`
-from pa import models  # noqa: E402
+from pa import models, paths  # noqa: E402
 
-ARCHIVE_INDEX = Path("/Users/carlosdeleon/_Claude Working Folder/_Personal Archaeology/Archive/Archive Index")
+ARCHIVE_INDEX = paths.ARCHIVE_INDEX
 REVIEW_UNITS_PATH = ARCHIVE_INDEX / "phaseB_new_review_units_2026-09-24_postcleanup.json"
 CANDIDATES_PATH = ARCHIVE_INDEX / "phaseB_candidates_new_cards_2026-09-22.jsonl"
 REQUESTS_PATH = ARCHIVE_INDEX / "large_unit_production_requests.json"

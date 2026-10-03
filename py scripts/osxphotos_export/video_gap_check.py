@@ -18,10 +18,15 @@ Needs: pip: osxphotos; external drive: M2_01, NewSpare; Photos.app library
 import csv
 import os
 from datetime import timezone
+import sys
+from pathlib import Path
 
-LIBRARY_PATH = "/Volumes/M2_01/Photos/Photos Library.photoslibrary"
-VIDEO_METADATA_CSV = "/Volumes/NewSpare/Videos/Video_Metadata_Export.csv"
-DATA_DIR = "/Users/carlosdeleon/_Python Working Folder/_local_data/osxphotos_export"  # run data (db/csv/logs), untracked; scripts live in py scripts/osxphotos_export/
+sys.path.insert(0, str(Path(__file__).resolve().parents[2]))  # repo root, for `pa`
+from pa import paths  # noqa: E402
+
+LIBRARY_PATH = str(paths.M2_01 / "Photos" / "Photos Library.photoslibrary")
+VIDEO_METADATA_CSV = str(paths.NEWSPARE / "Videos" / "Video_Metadata_Export.csv")
+DATA_DIR = str(paths.LOCAL_DATA / "osxphotos_export")  # run data (db/csv/logs), untracked; scripts live in py scripts/osxphotos_export/
 RESULTS_CSV = os.path.join(DATA_DIR, "video_gap_results.csv")
 
 

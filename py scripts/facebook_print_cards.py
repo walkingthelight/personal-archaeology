@@ -59,8 +59,12 @@ import json
 import re
 from datetime import date
 from pathlib import Path
+import sys
 
-ARCHAEOLOGY = Path("/Users/carlosdeleon/_Claude Working Folder/_Personal Archaeology")
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))  # repo root, for `pa`
+from pa import paths  # noqa: E402
+
+ARCHAEOLOGY = paths.ARCHAEOLOGY
 ARCHIVE = ARCHAEOLOGY / "Archive"
 CATALOG = ARCHIVE / "Catalog"
 ARCHIVE_INDEX = ARCHIVE / "Archive Index"

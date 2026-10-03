@@ -61,15 +61,13 @@ import argparse
 import json
 import os
 from pathlib import Path
+import sys
 
-SOURCE_ROOT = Path(
-    "/Users/carlosdeleon/_Claude Working Folder/_Personal Archaeology/"
-    "Archive/Raw Source Data/Vlog Transcripts"
-)
-BATCHING_DIR = Path(
-    "/Users/carlosdeleon/_Claude Working Folder/_Personal Archaeology/"
-    "Archive/Archive Index"
-)
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))  # repo root, for `pa`
+from pa import paths  # noqa: E402
+
+SOURCE_ROOT = paths.RAW_SOURCE_DATA / "Vlog Transcripts"
+BATCHING_DIR = paths.ARCHIVE_INDEX
 CANDIDATES_PATH = BATCHING_DIR / "vlog_step0_candidates.jsonl"
 OUT_OF_SCOPE_PATH = BATCHING_DIR / "vlog_step0_out_of_scope.jsonl"
 FAILED_PATH = BATCHING_DIR / "vlog_step0_extraction_failed.jsonl"

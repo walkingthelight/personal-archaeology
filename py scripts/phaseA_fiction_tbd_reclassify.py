@@ -53,8 +53,12 @@ import re
 import shutil
 from pathlib import Path
 from datetime import date
+import sys
 
-ARCHIVE = Path("/Users/carlosdeleon/_Claude Working Folder/_Personal Archaeology/Archive")
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))  # repo root, for `pa`
+from pa import paths  # noqa: E402
+
+ARCHIVE = paths.ARCHIVE
 IDEAS = ARCHIVE / "Catalog"
 TBD_DIR = IDEAS / "_TBD"
 FICTION_DIR = IDEAS / "Fiction"

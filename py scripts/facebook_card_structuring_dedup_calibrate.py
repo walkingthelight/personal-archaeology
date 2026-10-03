@@ -31,8 +31,12 @@ import urllib.request
 from pathlib import Path
 
 import numpy as np
+import sys
 
-ARCHAEOLOGY = Path("/Users/carlosdeleon/_Claude Working Folder/_Personal Archaeology")
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))  # repo root, for `pa`
+from pa import paths  # noqa: E402
+
+ARCHAEOLOGY = paths.ARCHAEOLOGY
 ARCHIVE = ARCHAEOLOGY / "Archive"
 ARCHIVE_INDEX = ARCHIVE / "Archive Index"
 CATALOG = ARCHIVE / "Catalog"

@@ -46,13 +46,17 @@ import re
 from datetime import datetime, timedelta, timezone
 from difflib import SequenceMatcher
 from pathlib import Path
+import sys
 
-SOURCES_DIR = Path("/Users/carlosdeleon/_Claude Working Folder/_Personal Archaeology/Archive/Raw Source Data/DayOne")
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))  # repo root, for `pa`
+from pa import paths  # noqa: E402
+
+SOURCES_DIR = paths.RAW_SOURCE_DATA / "DayOne"
 JOURNAL_JSON_PATH = SOURCES_DIR / "totaldayone_07-09-2026_22-11-" / "Journal.json"
 JTI_JSON_PATH = SOURCES_DIR / "dayone_jtis" / "Just The Ideas, sir..json"
 NAMED_EXPORTS_DIR = SOURCES_DIR / "Named Journal Exports (2026.01.19)"
 
-OUT_DIR = Path("/Users/carlosdeleon/_Claude Working Folder/_Personal Archaeology/Archive/Archive Index")
+OUT_DIR = paths.ARCHIVE_INDEX
 MASTER_PATH = OUT_DIR / "dayone_master.json"
 AUDIT_PATH = OUT_DIR / "dayone_reconcile_audit.json"
 

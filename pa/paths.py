@@ -19,7 +19,7 @@ defaults to the real folder.
 Status: active
 
 Project: Personal Archaeology shared layer (pa/)
-Needs: stdlib only
+Needs: stdlib only (names, but does not require, the iCloud 'Sheet Music' folder and external drives NewSpare, M2_01 — mounted only while attached)
 """
 import os
 from pathlib import Path
@@ -35,6 +35,12 @@ ARCHIVE_INDEX = ARCHIVE / "Archive Index"              # registries and pipeline
 RAW_SOURCE_DATA = ARCHIVE / "Raw Source Data"          # read-only originals
 BRIEFS = ARCHIVE / "Briefs and Documentation"
 EXCAVATION_TOOLS = ARCHIVE / "Excavation Tools"
+
+# Locations outside the Personal Archaeology archive that live scripts also use
+SHEET_MUSIC = Path("/Users/carlosdeleon/Library/Mobile Documents/com~apple~CloudDocs/Sheet Music")   # iCloud Drive
+# External drives (mount points; only present while the drive is attached)
+NEWSPARE = Path("/Volumes/NewSpare")
+M2_01 = Path("/Volumes/M2_01")
 
 # Untracked run output kept beside the repo (see README, docs/decisions/0003)
 LOCAL_DATA = REPO_ROOT / "_local_data"

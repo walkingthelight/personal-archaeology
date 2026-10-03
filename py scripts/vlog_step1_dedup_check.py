@@ -53,11 +53,12 @@ import urllib.request
 from pathlib import Path
 
 import numpy as np
+import sys
 
-BATCHING_DIR = Path(
-    "/Users/carlosdeleon/_Claude Working Folder/_Personal Archaeology/"
-    "Archive/Archive Index"
-)
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))  # repo root, for `pa`
+from pa import paths  # noqa: E402
+
+BATCHING_DIR = paths.ARCHIVE_INDEX
 CANDIDATES_PATH = BATCHING_DIR / "vlog_step0_candidates.jsonl"
 VLOG_EMBEDDINGS_PATH = BATCHING_DIR / "vlog_step1_embeddings.jsonl"
 ARCHIVE_EMBEDDINGS_PATH = BATCHING_DIR / "phaseB_embeddings.jsonl"

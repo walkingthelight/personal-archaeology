@@ -39,10 +39,12 @@ from pathlib import Path
 import numpy as np
 from scipy.cluster.hierarchy import linkage, fcluster
 from scipy.spatial.distance import squareform
+import sys
 
-OUT_DIR = Path(
-    "/Users/carlosdeleon/_Claude Working Folder/_Personal Archaeology/Archive/Excavation Tools/facebook_vignette_subcategory"
-)
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))  # repo root, for `pa`
+from pa import paths  # noqa: E402
+
+OUT_DIR = paths.EXCAVATION_TOOLS / "facebook_vignette_subcategory"
 PARSED_PATH = OUT_DIR / "vignette_full_parsed.jsonl"
 REPORT_OUT = OUT_DIR / "vignette_cluster_report.json"
 

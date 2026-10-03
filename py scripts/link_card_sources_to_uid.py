@@ -43,16 +43,13 @@ import json
 import re
 from collections import Counter, defaultdict
 from pathlib import Path
+import sys
 
-IDEAS_DIR = Path(
-    "/Users/carlosdeleon/_Claude Working Folder/_Personal Archaeology/"
-    "Archive/Catalog"
-)
-SOURCE_INDEX_PATH = Path(
-    "/Users/carlosdeleon/_Claude Working Folder/_Personal Archaeology/"
-    "Archive/Archive Index/source_uid_index.jsonl"
-)
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))  # repo root, for `pa`
+from pa import paths  # noqa: E402
 
+IDEAS_DIR = paths.CATALOG
+SOURCE_INDEX_PATH = paths.ARCHIVE_INDEX / "source_uid_index.jsonl"
 SF_LINE_RE = re.compile(r"^- (.+?) \| ([\w-]+) \| (\w+) \| (.*)$")
 PLACEHOLDER_IDENTS = {
     "(multi-post)", "(note)", "(folder)", "(named in prose)",

@@ -37,15 +37,10 @@ from pathlib import Path
 import sys
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))  # repo root, for `pa`
-from pa import models  # noqa: E402
+from pa import models, paths  # noqa: E402
 
-SOURCE_DIR = Path(
-    "/Users/carlosdeleon/_Claude Working Folder/_Personal Archaeology/"
-    "Archive/Raw Source Data/LiveJournal/export/posts-json"
-)
-OUT_DIR = Path(
-    "/Users/carlosdeleon/_Claude Working Folder/_Personal Archaeology/Archive/Excavation Tools/treasure_map"
-)
+SOURCE_DIR = paths.RAW_SOURCE_DATA / "LiveJournal" / "export" / "posts-json"
+OUT_DIR = paths.EXCAVATION_TOOLS / "treasure_map"
 REQUESTS_PATH = OUT_DIR / "treasuremap_requests.json"
 MANIFEST_PATH = OUT_DIR / "treasuremap_manifest.json"
 

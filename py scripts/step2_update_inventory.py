@@ -47,12 +47,10 @@ import sys
 from datetime import date
 from pathlib import Path
 
-INVENTORY_PATH = Path(
-    "/Users/carlosdeleon/_Claude Working Folder/_Personal Archaeology/"
-    "Archive/Archive Index/story_idea_inventory.md"
-)
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))  # repo root, for `pa`
+from pa import paths  # noqa: E402
 
-
+INVENTORY_PATH = paths.ARCHIVE_INDEX / "story_idea_inventory.md"
 def find_section_bounds(content: str, category: str, subfolder: str):
     """
     Find the character span of the bullet list under

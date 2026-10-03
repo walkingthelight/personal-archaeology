@@ -29,12 +29,14 @@ import json
 import re
 import subprocess
 from pathlib import Path
+import sys
 
-ARCHIVE = Path("/Users/carlosdeleon/_Claude Working Folder/_Personal Archaeology/Archive/Catalog")
-INVENTORY = Path("/Users/carlosdeleon/_Claude Working Folder/_Personal Archaeology/Archive/Archive Index/story_idea_inventory.md")
-DELETIONS = Path("/Users/carlosdeleon/_Claude Working Folder/_Personal Archaeology/Archive/Archive Index/dedup_deletions.json")
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))  # repo root, for `pa`
+from pa import paths  # noqa: E402
 
-
+ARCHIVE = paths.CATALOG
+INVENTORY = paths.ARCHIVE_INDEX / "story_idea_inventory.md"
+DELETIONS = paths.ARCHIVE_INDEX / "dedup_deletions.json"
 def find_section_bounds(text, category, subfolder):
     top_header = f"# {category.upper()}"
     top_idx = text.find(top_header)

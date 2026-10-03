@@ -54,8 +54,12 @@ from collections import defaultdict
 from pathlib import Path
 
 import numpy as np
+import sys
 
-ARCHAEOLOGY = Path("/Users/carlosdeleon/_Claude Working Folder/_Personal Archaeology/Archive")
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))  # repo root, for `pa`
+from pa import paths  # noqa: E402
+
+ARCHAEOLOGY = paths.ARCHIVE
 ARCHIVE_INDEX = ARCHAEOLOGY / "Archive Index"
 CATALOG = ARCHAEOLOGY / "Catalog"
 

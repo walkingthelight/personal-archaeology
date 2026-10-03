@@ -42,7 +42,10 @@ import sys
 from collections import defaultdict
 from pathlib import Path
 
-BASE = Path("/Users/carlosdeleon/_Claude Working Folder/_Personal Archaeology")
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))  # repo root, for `pa`
+from pa import paths  # noqa: E402
+
+BASE = paths.ARCHAEOLOGY
 ADJ = BASE / "Archive" / "Briefs and Documentation" / \
     "Writings Steps 0-1 — Results and Adjudication Lists.md"
 IDEAS = BASE / "Archive" / "Catalog"

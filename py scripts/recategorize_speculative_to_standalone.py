@@ -46,8 +46,10 @@ import shutil
 import sys
 from pathlib import Path
 
-BASE = Path("/Users/carlosdeleon/_Claude Working Folder/_Personal Archaeology"
-            "/Archive")
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))  # repo root, for `pa`
+from pa import paths  # noqa: E402
+
+BASE = paths.ARCHIVE
 IDEAS = BASE / "Catalog"
 JTI = BASE / "Archive Index"
 INV = JTI / "story_idea_inventory.md"

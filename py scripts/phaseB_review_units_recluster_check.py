@@ -49,8 +49,12 @@ from collections import defaultdict
 from pathlib import Path
 
 import numpy as np
+import sys
 
-ARCHIVE_INDEX = Path("/Users/carlosdeleon/_Claude Working Folder/_Personal Archaeology/Archive/Archive Index")
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))  # repo root, for `pa`
+from pa import paths  # noqa: E402
+
+ARCHIVE_INDEX = paths.ARCHIVE_INDEX
 REVIEW_UNITS_PATH = ARCHIVE_INDEX / "phaseB_new_review_units_2026-09-22.json"
 EMBEDDINGS_PATH = ARCHIVE_INDEX / "phaseB_embeddings.jsonl"
 OUT_PATH = ARCHIVE_INDEX / "phaseB_new_review_units_2026-09-24_postcleanup.json"

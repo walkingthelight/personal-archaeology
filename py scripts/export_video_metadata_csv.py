@@ -31,13 +31,16 @@ from datetime import datetime
 from pathlib import Path
 from typing import Any, Dict, Iterable, List, Optional, Tuple
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))  # repo root, for `pa`
+from pa import paths  # noqa: E402
+
 try:
     from tqdm import tqdm
 except Exception:
     tqdm = None  # optional
 
 
-DEFAULT_ROOT = Path("/Volumes/NewSpare/Videos")
+DEFAULT_ROOT = paths.NEWSPARE / "Videos"
 DEFAULT_FFPROBE = "/Applications/ffmpegstuff/ffprobe"
 DEFAULT_TIMEOUT = 60  # seconds
 

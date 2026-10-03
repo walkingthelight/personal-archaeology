@@ -50,10 +50,10 @@ import zipfile
 from datetime import date
 from pathlib import Path
 
-DAYONE_DIR = Path(
-    "/Users/carlosdeleon/_Claude Working Folder/_Personal Archaeology/"
-    "Archive/Raw Source Data/DayOne"
-)
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))  # repo root, for `pa`
+from pa import paths  # noqa: E402
+
+DAYONE_DIR = paths.RAW_SOURCE_DATA / "DayOne"
 CURRENT_EXPORT_PATH = DAYONE_DIR / "CURRENT_EXPORT.txt"
 SUPERSEDED_DIR = DAYONE_DIR / "_Superseded_Exports_For_Deletion"
 

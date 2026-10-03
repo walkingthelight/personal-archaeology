@@ -10,9 +10,13 @@ import subprocess
 from pathlib import Path
 import hashlib
 import csv
+import sys
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))  # repo root, for `pa`
+from pa import paths  # noqa: E402
 
 # Root sheet music folder and downsample destination
-ROOT = Path("/Users/carlosdeleon/Library/Mobile Documents/com~apple~CloudDocs/Sheet Music")
+ROOT = paths.SHEET_MUSIC
 DOWNSAMPLE_ROOT = ROOT / "_downsample"
 
 # Safety / testing controls

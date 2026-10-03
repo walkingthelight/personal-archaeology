@@ -36,8 +36,12 @@ import argparse
 import json
 from datetime import datetime
 from pathlib import Path
+import sys
 
-OUT_DIR = Path("/Users/carlosdeleon/_Claude Working Folder/_Personal Archaeology/Archive/Archive Index")
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))  # repo root, for `pa`
+from pa import paths  # noqa: E402
+
+OUT_DIR = paths.ARCHIVE_INDEX
 POPULATION_PATH = OUT_DIR / "essay_draft_population.json"
 PARSED_PATH = OUT_DIR / "essay_draft_parsed.json"
 SUMMARIES_PATH = OUT_DIR / "essay_drafts.json"

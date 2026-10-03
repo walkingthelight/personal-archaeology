@@ -66,10 +66,10 @@ import numpy as np
 sys.path.insert(0, str(Path(__file__).parent))
 from phaseB_connected_components_experiment import UnionFind, apply_hub_cap  # noqa: E402
 
-BASE = Path(
-    "/Users/carlosdeleon/_Claude Working Folder/_Personal Archaeology/"
-    "Archive/Archive Index"
-)
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))  # repo root, for `pa`
+from pa import paths  # noqa: E402
+
+BASE = paths.ARCHIVE_INDEX
 EMBEDDINGS_PATH = BASE / "phaseB_embeddings.jsonl"
 EDGES_PATH = BASE / "phaseB_edges_full.jsonl"
 PARENT_RESULTS_PATH = BASE / "connected_components_experiment_results.json"

@@ -69,14 +69,11 @@ import sys
 import zipfile
 from pathlib import Path
 
-SOURCE_ROOT = Path(
-    "/Users/carlosdeleon/_Claude Working Folder/_Personal Archaeology/"
-    "Archive/Raw Source Data/Writings"
-)
-BATCHING_DIR = Path(
-    "/Users/carlosdeleon/_Claude Working Folder/_Personal Archaeology/"
-    "Archive/Archive Index"
-)
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))  # repo root, for `pa`
+from pa import paths  # noqa: E402
+
+SOURCE_ROOT = paths.RAW_SOURCE_DATA / "Writings"
+BATCHING_DIR = paths.ARCHIVE_INDEX
 INVENTORY_PATH = BATCHING_DIR / "writings_step0_inventory.jsonl"
 CANDIDATES_PATH = BATCHING_DIR / "writings_step0_5_candidates.jsonl"
 FAILED_PATH = BATCHING_DIR / "writings_step0_5_extraction_failed.jsonl"

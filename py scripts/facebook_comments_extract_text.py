@@ -32,8 +32,12 @@ import hashlib
 import json
 import uuid
 from pathlib import Path
+import sys
 
-ARCHAEOLOGY = Path("/Users/carlosdeleon/_Claude Working Folder/_Personal Archaeology")
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))  # repo root, for `pa`
+from pa import paths  # noqa: E402
+
+ARCHAEOLOGY = paths.ARCHAEOLOGY
 OUT_PATH = ARCHAEOLOGY / "Archive" / "Archive Index" / "facebook_comments_text_extracted.jsonl"
 
 FACEBOOK_COMMENTS_PATH = (

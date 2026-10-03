@@ -31,8 +31,12 @@ import hashlib
 import json
 import uuid
 from pathlib import Path
+import sys
 
-ARCHAEOLOGY = Path("/Users/carlosdeleon/_Claude Working Folder/_Personal Archaeology")
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))  # repo root, for `pa`
+from pa import paths  # noqa: E402
+
+ARCHAEOLOGY = paths.ARCHAEOLOGY
 SOURCE_UID_INDEX = ARCHAEOLOGY / "Archive" / "Archive Index" / "source_uid_index.jsonl"
 OUT_PATH = ARCHAEOLOGY / "Archive" / "Archive Index" / "facebook_pre_pruning.jsonl"
 

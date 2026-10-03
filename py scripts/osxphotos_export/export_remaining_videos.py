@@ -32,11 +32,16 @@ import shutil
 import subprocess
 from datetime import datetime
 from shutil import which
+import sys
+from pathlib import Path
 
-DATA_DIR = "/Users/carlosdeleon/_Python Working Folder/_local_data/osxphotos_export"  # run data (db/csv/logs), untracked; scripts live in py scripts/osxphotos_export/
+sys.path.insert(0, str(Path(__file__).resolve().parents[2]))  # repo root, for `pa`
+from pa import paths  # noqa: E402
+
+DATA_DIR = str(paths.LOCAL_DATA / "osxphotos_export")  # run data (db/csv/logs), untracked; scripts live in py scripts/osxphotos_export/
 UNMATCHED_CSV = os.path.join(DATA_DIR, "video_final_unmatched.csv")
 MANIFEST_CSV = os.path.join(DATA_DIR, "video_export_manifest.csv")
-VIDEOS_ROOT = "/Volumes/NewSpare/Videos"
+VIDEOS_ROOT = str(paths.NEWSPARE / "Videos")
 FFPROBE_BIN = "/Applications/ffmpegstuff/ffprobe" if os.path.exists("/Applications/ffmpegstuff/ffprobe") else "ffprobe"
 
 

@@ -40,8 +40,12 @@ import argparse
 import json
 import re
 from pathlib import Path
+import sys
 
-ARCHAEOLOGY = Path("/Users/carlosdeleon/_Claude Working Folder/_Personal Archaeology/Archive")
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))  # repo root, for `pa`
+from pa import paths  # noqa: E402
+
+ARCHAEOLOGY = paths.ARCHIVE
 CATALOG = ARCHAEOLOGY / "Catalog"
 ARCHIVE_INDEX = ARCHAEOLOGY / "Archive Index"
 BRIEFS = ARCHAEOLOGY / "Briefs and Documentation"

@@ -26,9 +26,13 @@ import json
 import re
 from datetime import date
 from pathlib import Path
+import sys
 
-ARCHIVE_INDEX = Path("/Users/carlosdeleon/_Claude Working Folder/_Personal Archaeology/Archive/Archive Index")
-CATALOG = Path("/Users/carlosdeleon/_Claude Working Folder/_Personal Archaeology/Archive/Catalog")
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))  # repo root, for `pa`
+from pa import paths  # noqa: E402
+
+ARCHIVE_INDEX = paths.ARCHIVE_INDEX
+CATALOG = paths.CATALOG
 POSTCLEANUP_UNITS = ARCHIVE_INDEX / "phaseB_new_review_units_2026-09-24_postcleanup.json"
 OUT_PATH = ARCHIVE_INDEX / "phaseB_isolates_reviewed.jsonl"
 

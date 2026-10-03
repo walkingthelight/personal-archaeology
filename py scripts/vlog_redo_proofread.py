@@ -26,15 +26,11 @@ from pathlib import Path
 import anthropic
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))  # repo root, for `pa`
-from pa import models  # noqa: E402
+from pa import models, paths  # noqa: E402
 
-PROSECLEAN_DIR = Path(
-    "/Users/carlosdeleon/_Claude Working Folder/projects in work/ProseClean"
-)
+PROSECLEAN_DIR = paths.WORKING_FOLDER / "projects in work" / "ProseClean"
 BASELINE_DIR = PROSECLEAN_DIR / "Raw Sources" / "Current Transcriptions"
-STYLE_GUIDE_PATH = Path(
-    "/Users/carlosdeleon/_Claude Working Folder/style guides/carlos_style_proseclean.md"
-)
+STYLE_GUIDE_PATH = paths.WORKING_FOLDER / "style guides" / "carlos_style_proseclean.md"
 OUTPUT_DIR = PROSECLEAN_DIR / "Redone"
 FLAGGED_DIR = PROSECLEAN_DIR / "Redone_flagged"
 PARTIAL_DIR = PROSECLEAN_DIR / "Redone_partial"

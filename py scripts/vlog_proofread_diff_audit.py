@@ -45,15 +45,14 @@ import math
 import re
 from collections import defaultdict
 from pathlib import Path
+import sys
 
-PROSECLEAN_DIR = Path(
-    "/Users/carlosdeleon/_Claude Working Folder/projects in work/ProseClean"
-)
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))  # repo root, for `pa`
+from pa import paths  # noqa: E402
+
+PROSECLEAN_DIR = paths.WORKING_FOLDER / "projects in work" / "ProseClean"
 BASELINE_DIR = PROSECLEAN_DIR / "Raw Sources" / "Current Transcriptions"
-PROOFREAD_DIR = Path(
-    "/Users/carlosdeleon/_Claude Working Folder/_Personal Archaeology/Archive/Raw Source Data/"
-    "Vlog Transcripts/vlog transcripts/_Proofread"
-)
+PROOFREAD_DIR = paths.RAW_SOURCE_DATA / "Vlog Transcripts" / "vlog transcripts" / "_Proofread"
 OUT_DIR = PROSECLEAN_DIR
 
 # A small number of baseline files were found (against the old `Old/`

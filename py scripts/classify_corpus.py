@@ -37,10 +37,13 @@ import json
 import re
 import statistics
 from pathlib import Path
+import sys
 
-SOURCE_DIR = Path("/Users/carlosdeleon/_Claude Working Folder/JSON Work/livejournal_export/posts-json")
-OUTPUT_PATH = Path("/Users/carlosdeleon/_Claude Working Folder/JSON Work/prose_clean/corpus_classification.json")
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))  # repo root, for `pa`
+from pa import paths  # noqa: E402
 
+SOURCE_DIR = paths.WORKING_FOLDER / "JSON Work" / "livejournal_export" / "posts-json"
+OUTPUT_PATH = paths.WORKING_FOLDER / "JSON Work" / "prose_clean" / "corpus_classification.json"
 TAG_RE = re.compile(r'<[^>]+>')
 WHITESPACE_RE = re.compile(r'\s+')
 

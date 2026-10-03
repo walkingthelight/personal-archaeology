@@ -49,16 +49,13 @@ import json
 import os
 from datetime import datetime, timezone
 from pathlib import Path
+import sys
 
-SOURCE_ROOT = Path(
-    "/Users/carlosdeleon/_Claude Working Folder/_Personal Archaeology/"
-    "Archive/Raw Source Data/Writings"
-)
-OUTPUT_PATH = Path(
-    "/Users/carlosdeleon/_Claude Working Folder/_Personal Archaeology/"
-    "Archive/Archive Index/writings_step0_inventory.jsonl"
-)
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))  # repo root, for `pa`
+from pa import paths  # noqa: E402
 
+SOURCE_ROOT = paths.RAW_SOURCE_DATA / "Writings"
+OUTPUT_PATH = paths.ARCHIVE_INDEX / "writings_step0_inventory.jsonl"
 SKIP_FILENAMES = {".DS_Store"}
 
 TEXT_CONVERTIBLE_EXTS = {

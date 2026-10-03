@@ -16,8 +16,12 @@ Needs: stdlib only
 
 import json
 from pathlib import Path
+import sys
 
-ARCHAEOLOGY = Path("/Users/carlosdeleon/_Claude Working Folder/_Personal Archaeology")
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))  # repo root, for `pa`
+from pa import paths  # noqa: E402
+
+ARCHAEOLOGY = paths.ARCHAEOLOGY
 ARCHIVE_INDEX = ARCHAEOLOGY / "Archive" / "Archive Index"
 OUT_DIR = ARCHAEOLOGY / "Archive" / "Excavation Tools" / "facebook_tagging"
 OUT_PATH = OUT_DIR / "facebook_tagging_full_population.jsonl"

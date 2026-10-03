@@ -37,8 +37,12 @@ import shutil
 from pathlib import Path
 from collections import defaultdict
 from datetime import datetime
+import sys
 
-BASE = Path("/Users/carlosdeleon/_Claude Working Folder/_Personal Archaeology/Archive/Archive Index")
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))  # repo root, for `pa`
+from pa import paths  # noqa: E402
+
+BASE = paths.ARCHIVE_INDEX
 TAGS_PATH = BASE / "tags_index.json"
 QUEUE_PATH = BASE / "tag_candidates_queue.json"
 PERSONS_PATH = BASE / "persons_index.json"

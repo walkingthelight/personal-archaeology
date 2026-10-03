@@ -31,11 +31,9 @@ from pathlib import Path
 import sys
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))  # repo root, for `pa`
-from pa import models  # noqa: E402
+from pa import models, paths  # noqa: E402
 
-OUT_DIR = Path(
-    "/Users/carlosdeleon/_Claude Working Folder/_Personal Archaeology/Archive/Excavation Tools/treasure_map"
-)
+OUT_DIR = paths.EXCAVATION_TOOLS / "treasure_map"
 POPULATION_PATH = OUT_DIR / "essay_scoring_population.json"
 TREASUREMAP_REQUESTS_PATH = OUT_DIR / "treasuremap_requests.json"
 REQUESTS_PATH = OUT_DIR / "essay_scoring_requests.json"
