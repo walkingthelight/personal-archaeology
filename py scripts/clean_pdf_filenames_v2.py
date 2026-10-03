@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-(No description yet.)
+Second version of the PDF filename cleaner: also turns underscores into ' - ' and normalizes spacing around hyphens before Title Casing; dry run unless `--rename`.
 
 Project: PDF / sheet-music utilities (2025)
 Status: dormant

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-(No description yet.)
+Copies the files listed on the PhotosOnlyCandidates sheet of a staged hash-compare workbook (in the Photos library but missing from NewSpare) into a `_FromPhotos_Missing` folder, skipping files over 1 GB; supports `--dry-run`.
 
 Project: Photo/video library utilities (Jan–Feb 2026)
 Status: dormant

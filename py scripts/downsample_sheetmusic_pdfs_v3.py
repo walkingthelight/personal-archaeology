@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-(No description yet.)
+Third version: drops the scanned-PDF heuristic and runs every PDF through Ghostscript at 200 dpi, counting high-dpi pages before and after, verifying the output and its checksum, and logging each file to `downsample_log.csv`.
 
 Project: PDF / sheet-music utilities (2025)
 Status: dormant

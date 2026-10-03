@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-(No description yet.)
+Second version of the photos-only copier: adds a free-space reserve that stops the copy when the destination runs low, and a choice between `ditto` (keeps macOS metadata) and a Python copy.
 
 Project: Photo/video library utilities (Jan–Feb 2026)
 Status: dormant

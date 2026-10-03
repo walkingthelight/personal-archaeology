@@ -1,5 +1,5 @@
 """
-(No description yet.)
+Stage 2: adds part names, key, tempo text, the opening dynamic, character-name labels and title credits to `stage1.musicxml`, writing `stage2.musicxml`.
 
 Project: pdf → MuseScore
 Status: active

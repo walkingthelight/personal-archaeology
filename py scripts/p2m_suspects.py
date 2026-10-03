@@ -1,5 +1,5 @@
 """
-(No description yet.)
+Flags measures where Audiveris's output looks wrong (note-onset count differing from the detected note heads, or a bar that does not add up to four quarters) and writes them to `suspects.json`.
 
 Project: pdf → MuseScore
 Status: active

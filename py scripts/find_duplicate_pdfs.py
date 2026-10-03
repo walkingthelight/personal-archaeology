@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-(No description yet.)
+Finds duplicate PDFs under a folder by identical size and SHA-256 content and prints the groups; with `--delete` removes all but one per group (the oldest is kept, or the newest with `--keep-newest`).
 
 Project: PDF / sheet-music utilities (2025)
 Status: dormant

@@ -1,5 +1,5 @@
 """
-(No description yet.)
+Prints the note heads (x position, pitch, glyph) read straight from the PDF for the measures given on the command line, as ground truth when repairing a measure.
 
 Project: pdf → MuseScore
 Status: active

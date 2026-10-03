@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-(No description yet.)
+Groups PDFs whose normalized names match (ignoring case, '(1)' and 'copy' suffixes), lists each group by size, and with `--delete` removes the second file of each group; dry run by default.
 
 Project: PDF / sheet-music utilities (2025)
 Status: dormant

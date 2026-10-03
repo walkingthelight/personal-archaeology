@@ -1,5 +1,5 @@
 """
-(No description yet.)
+Checks every note pitch in a MusicXML file against the note heads actually printed in the PDF (by staff position and clef) and writes the mismatched staff-measures to `verify_bad.json`.
 
 Project: pdf → MuseScore
 Status: active

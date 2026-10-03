@@ -1,5 +1,5 @@
 """
-(No description yet.)
+Reads the Audiveris sheet XML for pages 2-9 of the Chandelier score and saves each system's measures, staves, note heads and rests with pixel coordinates to `omrgeo.json`, the geometry every other p2m script uses.
 
 Project: pdf → MuseScore
 Status: active

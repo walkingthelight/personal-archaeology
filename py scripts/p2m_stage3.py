@@ -1,5 +1,5 @@
 """
-(No description yet.)
+Stage 3: puts a red 'CHECK vs PDF' marker on every measure flagged by `suspects.json` or `verify_bad.json` (except ones already verified) and writes `Chandelier_checkpoint.musicxml` and `flagged.txt`.
 
 Project: pdf → MuseScore
 Status: active

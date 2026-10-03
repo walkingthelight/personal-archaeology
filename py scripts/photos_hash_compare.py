@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-(No description yet.)
+Compares SHA-256 hashes of every original in an Apple Photos library against a folder and writes matches, photos-only, folder-only and duplicate-hash files to an Excel workbook.
 
 Project: Photo/video library utilities (Jan–Feb 2026)
 Status: dormant

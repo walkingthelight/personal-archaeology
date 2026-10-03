@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-(No description yet.)
+Finds scanned sheet-music PDFs (250+ dpi images on at least half the pages) and writes a 200 dpi Ghostscript copy of each into `_downsample/`, moving non-scanned PDFs there unchanged; logs checksums; DRY_RUN and MAX_FILES (30 here) are set in the file.
 
 Project: PDF / sheet-music utilities (2025)
 Status: dormant

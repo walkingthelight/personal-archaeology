@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-(No description yet.)
+Parses 'Composer - Title' (and '- SATB' arrangement) filenames and folder names to set PDF Title, Author and Keywords with exiftool; dry run unless `--write`, existing Title/Author kept unless `--force`.
 
 Project: PDF / sheet-music utilities (2025)
 Status: dormant

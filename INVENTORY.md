@@ -45,19 +45,19 @@ Status values: `active`, `blocked`, `done` (re-runnable / one-shot / finished ex
 | Script | Status | What it does | Needs | Paths |
 |---|---|---|---|---:|
 | `_shell scripts/strip_leading_numbers_from_pdfs.sh` | dormant | Strips leading numbers from PDF filenames in the iCloud Sheet Music folder. | iCloud Drive 'Sheet Music' folder; standard macOS tools only (find, mv, sed) | — |
-| `py scripts/clean_pdf_filenames.py` | dormant | — | stdlib only | — |
-| `py scripts/clean_pdf_filenames_v2.py` | dormant | — | stdlib only | — |
-| `py scripts/downsample_sheetmusic_pdfs.py` | dormant | — | programs: pdfinfo | hardcoded |
-| `py scripts/downsample_sheetmusic_pdfs_v2.py` | dormant | — | programs: pdfinfo | hardcoded |
-| `py scripts/downsample_sheetmusic_pdfs_v3.py` | dormant | — | stdlib only | hardcoded |
+| `py scripts/clean_pdf_filenames.py` | dormant | Cleans PDF filenames under a folder (hyphens become spaces, whitespace collapsed, Title Case); dry run unless `--rename`, and name collisions get (1), (2) suffixes. | stdlib only | — |
+| `py scripts/clean_pdf_filenames_v2.py` | dormant | Second version of the PDF filename cleaner: also turns underscores into ' - ' and normalizes spacing around hyphens before Title Casing; dry run unless `--rename`. | stdlib only | — |
+| `py scripts/downsample_sheetmusic_pdfs.py` | dormant | Finds scanned sheet-music PDFs (250+ dpi images on at least half the pages) and writes a 200 dpi Ghostscript copy of each into `_downsample/`, moving non-scanned PDFs the | programs: pdfinfo | hardcoded |
+| `py scripts/downsample_sheetmusic_pdfs_v2.py` | dormant | Second version of the scanned-PDF downsampler: same logic with the test limit raised to 1,500 files and counters that also run during a dry run. | programs: pdfinfo | hardcoded |
+| `py scripts/downsample_sheetmusic_pdfs_v3.py` | dormant | Third version: drops the scanned-PDF heuristic and runs every PDF through Ghostscript at 200 dpi, counting high-dpi pages before and after, verifying the output and its c | stdlib only | hardcoded |
 | `py scripts/dup_pdf.py` | dormant | dupe_reporter.py — Scan a directory, detect potential duplicate files, and write an Excel report. | pip: openpyxl | — |
 | `py scripts/dupe_reporter.py` | dormant | Scan a directory, detect duplicate files, and write an Excel report. | pip: openpyxl, tqdm | — |
-| `py scripts/find_duplicate_pdfs.py` | dormant | — | external drive: M2_01 | — |
-| `py scripts/find_likely_duplicate_pdfs_delete_second.py` | dormant | — | stdlib only | — |
-| `py scripts/find_likely_duplicate_pdfs_metadata.py` | dormant | — | stdlib only | — |
-| `py scripts/insert_dash_artist_title.py` | dormant | — | stdlib only | — |
-| `py scripts/update_pdf_metadata_from_names_v2.py` | dormant | — | programs: exiftool | — |
-| `py scripts/update_pdf_metadata_from_names_v3.py` | dormant | — | programs: exiftool | — |
+| `py scripts/find_duplicate_pdfs.py` | dormant | Finds duplicate PDFs under a folder by identical size and SHA-256 content and prints the groups; with `--delete` removes all but one per group (the oldest is kept, or the | external drive: M2_01 | — |
+| `py scripts/find_likely_duplicate_pdfs_delete_second.py` | dormant | Groups PDFs whose normalized names match (ignoring case, '(1)' and 'copy' suffixes), lists each group by size, and with `--delete` removes the second file of each group;  | stdlib only | — |
+| `py scripts/find_likely_duplicate_pdfs_metadata.py` | dormant | Lists likely duplicate PDFs using only metadata (normalized name plus file size) without opening any file; report only, deletes nothing. | stdlib only | — |
+| `py scripts/insert_dash_artist_title.py` | dormant | Renames PDFs named like 'Queen We Are the Champions' to 'Queen - We Are the Champions' by guessing where the artist ends; skips names that already have a dash; dry run un | stdlib only | — |
+| `py scripts/update_pdf_metadata_from_names_v2.py` | dormant | Parses 'Composer - Title' (and '- SATB' arrangement) filenames and folder names to set PDF Title, Author and Keywords with exiftool; dry run unless `--write`, existing Ti | programs: exiftool | — |
+| `py scripts/update_pdf_metadata_from_names_v3.py` | dormant | Third version: no longer writes any metadata; reads each PDF's existing Title/Author/Keywords with exiftool and writes a CSV of suggested metadata inferred from filenames | programs: exiftool | — |
 
 ## Personal Archaeology shared layer (pa/)
 
@@ -279,13 +279,13 @@ Status values: `active`, `blocked`, `done` (re-runnable / one-shot / finished ex
 
 | Script | Status | What it does | Needs | Paths |
 |---|---|---|---|---:|
-| `py scripts/copy_photos_only_to_newspare.py` | dormant | — | pip: openpyxl | — |
-| `py scripts/copy_photos_only_to_newsparev2.py` | dormant | — | pip: openpyxl; programs: ditto | — |
+| `py scripts/copy_photos_only_to_newspare.py` | dormant | Copies the files listed on the PhotosOnlyCandidates sheet of a staged hash-compare workbook (in the Photos library but missing from NewSpare) into a `_FromPhotos_Missing` | pip: openpyxl | — |
+| `py scripts/copy_photos_only_to_newsparev2.py` | dormant | Second version of the photos-only copier: adds a free-space reserve that stops the copy when the destination runs low, and a choice between `ditto` (keeps macOS metadata) | pip: openpyxl; programs: ditto | — |
 | `py scripts/export_video_metadata_csv.py` | dormant | Export ffprobe metadata for all files under a root to ONE CSV. | pip: tqdm; programs: ffprobe; external drive: NewSpare | — |
 | `py scripts/h264_to_h265.py` | dormant | Batch video maintenance tool (mechanical, no judgment calls): | programs: ffmpeg, ffprobe | — |
 | `py scripts/media_audit.py` | dormant | Video_Audit (portable, run-from-root) | programs: ffprobe, mediainfo | — |
-| `py scripts/photos_hash_compare.py` | dormant | — | pip: openpyxl | — |
-| `py scripts/photos_hash_compare_staged.py` | dormant | — | pip: openpyxl | — |
+| `py scripts/photos_hash_compare.py` | dormant | Compares SHA-256 hashes of every original in an Apple Photos library against a folder and writes matches, photos-only, folder-only and duplicate-hash files to an Excel wo | pip: openpyxl | — |
+| `py scripts/photos_hash_compare_staged.py` | dormant | Faster staged version of the Photos-vs-folder hash comparison: ignores files over 1 GB, matches by size, then a fast head-and-tail hash, then full SHA-256 only for the ca | pip: openpyxl | — |
 | `py scripts/remux_hevc_mov_to_mp4.py` | dormant | Purpose: - Remux HEVC/H.265 .MOV files to .MP4 without re-encoding (stream copy) - Map ONLY supported streams: - Video: 0:v:0 - Audio: only streams with supported codecs  | programs: ffmpeg, ffprobe; external drive: M2_01 | — |
 
 ## ProseClean
@@ -348,16 +348,16 @@ Status values: `active`, `blocked`, `done` (re-runnable / one-shot / finished ex
 
 | Script | Status | What it does | Needs | Paths |
 |---|---|---|---|---:|
-| `py scripts/p2m_cleanup.py` | active | — | pip: pdfplumber; programs: Audiveris | — |
-| `py scripts/p2m_glyphs.py` | active | — | pip: pdfplumber | — |
-| `py scripts/p2m_mont.py` | active | — | pip: Pillow | — |
-| `py scripts/p2m_omrgeo.py` | active | — | stdlib only | — |
-| `py scripts/p2m_stage2.py` | active | — | stdlib only | — |
-| `py scripts/p2m_stage3.py` | active | — | stdlib only | — |
-| `py scripts/p2m_suspects.py` | active | — | stdlib only | — |
-| `py scripts/p2m_textmap.py` | active | — | pip: pdfplumber | — |
-| `py scripts/p2m_tuplets.py` | active | — | pip: pdfplumber | — |
-| `py scripts/p2m_verify.py` | active | — | pip: pdfplumber | — |
+| `py scripts/p2m_cleanup.py` | active | Stage 1 repair of Audiveris's MusicXML for Chandelier: strips invented articulations, tuplets and dynamics, restores dropped notes (tied whole notes, clap noteheads, trip | pip: pdfplumber; programs: Audiveris | — |
+| `py scripts/p2m_glyphs.py` | active | Prints the note heads (x position, pitch, glyph) read straight from the PDF for the measures given on the command line, as ground truth when repairing a measure. | pip: pdfplumber | — |
+| `py scripts/p2m_mont.py` | active | Builds a side-by-side image of the page crops for the measure numbers given on the command line (usage: name, then measures; vocal staves only if the name contains 'v') a | pip: Pillow | — |
+| `py scripts/p2m_omrgeo.py` | active | Reads the Audiveris sheet XML for pages 2-9 of the Chandelier score and saves each system's measures, staves, note heads and rests with pixel coordinates to `omrgeo.json` | stdlib only | — |
+| `py scripts/p2m_stage2.py` | active | Stage 2: adds part names, key, tempo text, the opening dynamic, character-name labels and title credits to `stage1.musicxml`, writing `stage2.musicxml`. | stdlib only | — |
+| `py scripts/p2m_stage3.py` | active | Stage 3: puts a red 'CHECK vs PDF' marker on every measure flagged by `suspects.json` or `verify_bad.json` (except ones already verified) and writes `Chandelier_checkpoin | stdlib only | — |
+| `py scripts/p2m_suspects.py` | active | Flags measures where Audiveris's output looks wrong (note-onset count differing from the detected note heads, or a bar that does not add up to four quarters) and writes t | stdlib only | — |
+| `py scripts/p2m_textmap.py` | active | Classifies every text word on the Chandelier PDF (lyric, chord, character name, tuplet numeral, other) by where it falls relative to the Audiveris staves and measures, an | pip: pdfplumber | — |
+| `py scripts/p2m_tuplets.py` | active | Compares the tuplet numerals actually printed in the Chandelier PDF with the tuplets Audiveris wrote, listing invented and missed ones per measure and part, and writes `t | pip: pdfplumber | — |
+| `py scripts/p2m_verify.py` | active | Checks every note pitch in a MusicXML file against the note heads actually printed in the PDF (by staff position and clef) and writes the mismatched staff-measures to `ve | pip: pdfplumber | — |
 
 ## text/transcript tools
 
@@ -372,8 +372,6 @@ Status values: `active`, `blocked`, `done` (re-runnable / one-shot / finished ex
 | `_shell scripts/copy_unique_dir2.sh` | dormant | Dedup-copies audio files by normalized filename between two vlog directories (copies only those not already in the other). | external drive: MediaChub; standard macOS tools only (find, cp) | — |
 | `_shell scripts/copy_unique_dir2_bash32.sh` | dormant | Same dedup-copy as copy_unique_dir2.sh, written for bash 3.2 (macOS default). | external drive: MediaChub; bash 3.2-compatible variant of copy_unique_dir2.sh (awk, comm, sed, sort) | — |
 | `_shell scripts/rename_by_created_date.sh` | dormant | ffprobe-based renamer: renames vlog files in _toberenamed by their creation date. | programs: ffprobe; external drive: MediaChub | — |
-
-**25 scripts have no description yet** (their docstring holds only the header lines — add a first sentence saying what the script does, then regenerate): `py scripts/clean_pdf_filenames.py`, `py scripts/clean_pdf_filenames_v2.py`, `py scripts/copy_photos_only_to_newspare.py`, `py scripts/copy_photos_only_to_newsparev2.py`, `py scripts/downsample_sheetmusic_pdfs.py`, `py scripts/downsample_sheetmusic_pdfs_v2.py`, `py scripts/downsample_sheetmusic_pdfs_v3.py`, `py scripts/find_duplicate_pdfs.py`, `py scripts/find_likely_duplicate_pdfs_delete_second.py`, `py scripts/find_likely_duplicate_pdfs_metadata.py`, `py scripts/insert_dash_artist_title.py`, `py scripts/p2m_cleanup.py`, `py scripts/p2m_glyphs.py`, `py scripts/p2m_mont.py`, `py scripts/p2m_omrgeo.py`, `py scripts/p2m_stage2.py`, `py scripts/p2m_stage3.py`, `py scripts/p2m_suspects.py`, `py scripts/p2m_textmap.py`, `py scripts/p2m_tuplets.py`, `py scripts/p2m_verify.py`, `py scripts/photos_hash_compare.py`, `py scripts/photos_hash_compare_staged.py`, `py scripts/update_pdf_metadata_from_names_v2.py`, `py scripts/update_pdf_metadata_from_names_v3.py`
 
 ## Retired (`_deprecated/`)
 

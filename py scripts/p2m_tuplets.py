@@ -1,5 +1,5 @@
 """
-(No description yet.)
+Compares the tuplet numerals actually printed in the Chandelier PDF with the tuplets Audiveris wrote, listing invented and missed ones per measure and part, and writes `tuplets.json`.
 
 Project: pdf → MuseScore
 Status: active

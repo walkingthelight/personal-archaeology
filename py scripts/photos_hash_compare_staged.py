@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-(No description yet.)
+Faster staged version of the Photos-vs-folder hash comparison: ignores files over 1 GB, matches by size, then a fast head-and-tail hash, then full SHA-256 only for the candidates; writes an Excel workbook that includes the sheet the photos-only copy script reads.
 
 Project: Photo/video library utilities (Jan–Feb 2026)
 Status: dormant

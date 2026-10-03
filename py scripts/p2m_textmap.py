@@ -1,5 +1,5 @@
 """
-(No description yet.)
+Classifies every text word on the Chandelier PDF (lyric, chord, character name, tuplet numeral, other) by where it falls relative to the Audiveris staves and measures, and writes `textmap.json`.
 
 Project: pdf → MuseScore
 Status: active

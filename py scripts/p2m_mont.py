@@ -1,5 +1,5 @@
 """
-(No description yet.)
+Builds a side-by-side image of the page crops for the measure numbers given on the command line (usage: name, then measures; vocal staves only if the name contains 'v') and saves it as `crops/<name>.png`.
 
 Project: pdf → MuseScore
 Status: active

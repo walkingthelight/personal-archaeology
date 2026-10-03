@@ -1,5 +1,5 @@
 """
-(No description yet.)
+Stage 1 repair of Audiveris's MusicXML for Chandelier: strips invented articulations, tuplets and dynamics, restores dropped notes (tied whole notes, clap noteheads, triplets), rebuilds lyrics and chord symbols from the PDF text layer, and writes `stage1.musicxml` with a change log.
 
 Project: pdf → MuseScore
 Status: active

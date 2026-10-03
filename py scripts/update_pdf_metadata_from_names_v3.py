@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-(No description yet.)
+Third version: no longer writes any metadata; reads each PDF's existing Title/Author/Keywords with exiftool and writes a CSV of suggested metadata inferred from filenames and folders (`--csv`).
 
 Project: PDF / sheet-music utilities (2025)
 Status: dormant

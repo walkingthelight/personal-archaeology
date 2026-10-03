@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-(No description yet.)
+Second version of the scanned-PDF downsampler: same logic with the test limit raised to 1,500 files and counters that also run during a dry run.
 
 Project: PDF / sheet-music utilities (2025)
 Status: dormant

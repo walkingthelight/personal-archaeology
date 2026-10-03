@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-(No description yet.)
+Cleans PDF filenames under a folder (hyphens become spaces, whitespace collapsed, Title Case); dry run unless `--rename`, and name collisions get (1), (2) suffixes.
 
 Project: PDF / sheet-music utilities (2025)
 Status: dormant

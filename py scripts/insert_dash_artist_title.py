@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-(No description yet.)
+Renames PDFs named like 'Queen We Are the Champions' to 'Queen - We Are the Champions' by guessing where the artist ends; skips names that already have a dash; dry run unless `--rename`.
 
 Project: PDF / sheet-music utilities (2025)
 Status: dormant

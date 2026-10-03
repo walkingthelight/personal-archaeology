@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-(No description yet.)
+Lists likely duplicate PDFs using only metadata (normalized name plus file size) without opening any file; report only, deletes nothing.
 
 Project: PDF / sheet-music utilities (2025)
 Status: dormant
