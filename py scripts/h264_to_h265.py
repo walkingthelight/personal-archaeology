@@ -47,6 +47,9 @@ Usage examples:
 2) Software encode (x265) instead:
    python3 h264_to_h265.py --root "/Volumes/NewSpare/Videos" --overwrite --sw --crf 25 --preset fast
 
+Project: Photo/video library utilities (Jan–Feb 2026)
+Status: dormant
+Needs: programs: ffmpeg, ffprobe
 """
 
 from __future__ import annotations

@@ -24,6 +24,10 @@ Usage:
     ./source_word_count_backfill.py --report-only   # full-archive dry pass, no writes
     ./source_word_count_backfill.py --dry-run        # per-card preview, no writes
     ./source_word_count_backfill.py                  # write live
+
+Project: Personal Archaeology — identity/registry infra
+Status: active
+Needs: stdlib only
 """
 
 import argparse

@@ -17,6 +17,9 @@ different copy of `_Claude Working Folder` (e.g. a scratch copy for testing). Un
 defaults to the real folder.
 
 Status: active
+
+Project: Personal Archaeology shared layer (pa/)
+Needs: stdlib only
 """
 import os
 from pathlib import Path

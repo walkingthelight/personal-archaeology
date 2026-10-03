@@ -53,6 +53,10 @@ Cleanup spec, once Carlos gives the go-ahead to execute).
 
 Usage:
     ./dayone_facebook_duplicates_rebuild.py
+
+Project: Personal Archaeology — one-shot corrections
+Status: done (one-shot, executed)
+Needs: stdlib only
 """
 
 import json

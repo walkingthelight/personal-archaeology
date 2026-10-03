@@ -32,6 +32,10 @@ a real premise; blind length cuts risk losing exactly that).
 
 Usage:
     ./treasuremap_mailbox_build_pruned.py
+
+Project: Personal Archaeology — Phase A batch passes
+Status: done (re-runnable)
+Needs: stdlib only
 """
 
 import json

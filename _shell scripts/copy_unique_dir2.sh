@@ -1,4 +1,8 @@
 #!/usr/bin/env bash
+# Dedup-copies audio files by normalized filename between two vlog directories (copies only those not already in the other).
+# Project: vlogs/audio (MediaChub)
+# Status: dormant
+# Needs: external drive: MediaChub; standard macOS tools only (find, cp)
 set -euo pipefail
 
 DIR1="/Users/carlosdeleon/_whisper working dir"

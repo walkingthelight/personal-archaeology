@@ -20,6 +20,10 @@ Output: Archive Index/facebook_pre_pruning.jsonl
   {uid, reason}
 
 Dry-run by default; --execute to write.
+
+Project: Personal Archaeology — Facebook
+Status: done (re-runnable)
+Needs: stdlib only
 """
 
 import argparse

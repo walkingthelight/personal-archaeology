@@ -1,5 +1,9 @@
 """
 fs.py — File walking, text I/O, path helpers.
+
+Project: Shared library (lib/)
+Status: dormant (no active script imports lib/; seed of the shared library)
+Needs: stdlib only
 """
 from __future__ import annotations
 

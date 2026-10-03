@@ -8,6 +8,10 @@ Files without it get "Category: <Label>\n\n" prepended.
 Usage:
     python3 jti_add_category_headers.py            # dry run, prints planned changes
     python3 jti_add_category_headers.py --apply     # actually writes the files
+
+Project: Personal Archaeology — one-shot corrections
+Status: done (one-shot, executed)
+Needs: stdlib only
 """
 
 import argparse

@@ -8,6 +8,10 @@ facebook_tagging_build_requests.py works unchanged against either file.
 
 Output: Excavation Tools/facebook_tagging/facebook_tagging_full_population.jsonl
   {uid, corpus, bucket, word_count, date, text}
+
+Project: Personal Archaeology — Facebook classification passes
+Status: done (re-runnable)
+Needs: stdlib only
 """
 
 import json

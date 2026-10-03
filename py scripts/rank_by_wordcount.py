@@ -4,6 +4,10 @@
 Strips HTML tags/entities before counting so markup and embedded images don't
 inflate the count, and so near-zero-prose posts (photo dumps, Twitter/LoudTwitter
 auto-posts) surface at the bottom of the ranking.
+
+Project: ProseClean
+Status: paused
+Needs: stdlib only
 """
 
 import csv

@@ -10,7 +10,7 @@ to verify against instead of a prompt instruction.
 
 READ-ONLY on cards. Writes resonance_links_registry.jsonl (full rebuild, each row
 and target carrying card_uid / target_uid from card_uid_index.jsonl).
-Status: active. Re-run after any write-back.
+Status: active (re-run after any write-back)
 
 --- corrections applied vs. the spec (Code review, 2026-09-06) ---
 
@@ -50,6 +50,9 @@ Usage:
     python3 build_resonance_registry.py --dry-run
     python3 build_resonance_registry.py
     python3 build_resonance_registry.py --spot-check 10
+
+Project: Personal Archaeology — identity/registry infra
+Needs: stdlib only
 """
 
 import argparse

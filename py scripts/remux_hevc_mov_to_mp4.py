@@ -31,6 +31,10 @@ Defaults:
 Example:
   python3 remux_hevc_mov_to_mp4.py --root "/Volumes/NewSpare/Videos" --overwrite --delete-original-mov \
     --temp-root "/Volumes/M2_01/_processingtemp" --batch-size 5
+
+Project: Photo/video library utilities (Jan–Feb 2026)
+Status: dormant
+Needs: programs: ffmpeg, ffprobe; external drive: M2_01
 """
 
 from __future__ import annotations

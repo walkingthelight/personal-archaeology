@@ -39,6 +39,10 @@ Usage:
     python3 vlog_step1_dedup_check.py --embed
     python3 vlog_step1_dedup_check.py --check --threshold 0.75
     python3 vlog_step1_dedup_check.py --embed --check --threshold 0.75
+
+Project: Personal Archaeology — Writings/Vlog extraction
+Status: blocked (waits on the 18 pending Vlog dedup flags)
+Needs: pip: numpy; Ollama (qwen3-embedding:4b)
 """
 
 import argparse

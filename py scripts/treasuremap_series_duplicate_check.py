@@ -40,6 +40,10 @@ the treasure_map/ folder alongside the other pipeline deliverables.
 
 Usage:
     ./treasuremap_series_duplicate_check.py [--bucket vignette]
+
+Project: Personal Archaeology — Phase A support
+Status: done (one-shot, executed)
+Needs: stdlib only
 """
 
 import argparse

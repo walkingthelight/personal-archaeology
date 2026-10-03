@@ -59,6 +59,10 @@ Usage:
     python3 writings_step1b_title_overlap_check.py --dry-run
     python3 writings_step1b_title_overlap_check.py
     python3 writings_step1b_title_overlap_check.py --near-miss-low 0.65
+
+Project: Personal Archaeology — Writings/Vlog extraction
+Status: done
+Needs: stdlib only
 """
 
 import argparse

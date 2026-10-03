@@ -18,6 +18,10 @@ anywhere in the current story_idea_inventory.md.
 Usage:
     ./essay_draft_build_population.py             # build, write output
     ./essay_draft_build_population.py --dry-run    # report counts only
+
+Project: Personal Archaeology — Phase A batch passes
+Status: done (re-runnable)
+Needs: stdlib only
 """
 
 import argparse

@@ -51,6 +51,10 @@ Builds the tagging population from two sources:
 Usage:
     ./tag_build_population.py             # build, write output
     ./tag_build_population.py --dry-run    # report counts only
+
+Project: Personal Archaeology — Phase A batch passes
+Status: done (re-runnable)
+Needs: stdlib only
 """
 
 import argparse

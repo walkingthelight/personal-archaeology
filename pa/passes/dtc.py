@@ -16,6 +16,9 @@ from and is injected in dtc_build_index.py.
 Request-building (the prompt) stays in py scripts/dtc_build_requests.py.
 
 Status: active
+
+Project: Personal Archaeology shared layer (pa/)
+Needs: ANTHROPIC_API_KEY
 """
 import re
 

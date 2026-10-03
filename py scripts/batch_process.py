@@ -20,6 +20,10 @@ Usage:
     ./venv/bin/python batch_process.py status
     ./venv/bin/python batch_process.py retrieve
     ./venv/bin/python batch_process.py submit           # full archive
+
+Project: ProseClean
+Status: paused
+Needs: pip: anthropic; ANTHROPIC_API_KEY
 """
 
 import argparse

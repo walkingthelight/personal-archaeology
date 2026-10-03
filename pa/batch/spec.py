@@ -6,6 +6,9 @@ runner's job (runner.py). Prompts and request-building stay in the pass's own
 `*_build_requests` script: they are the Reasoning step and are reviewed separately.
 
 Status: active
+
+Project: Personal Archaeology shared layer (pa/)
+Needs: stdlib only
 """
 from dataclasses import dataclass
 from pathlib import Path

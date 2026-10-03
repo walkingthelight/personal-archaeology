@@ -22,6 +22,9 @@ variants, not merged, because merging would silently change what counts as a pro
 If these are ever reconciled, that is a decision about the review rules, not a cleanup.
 
 Status: active
+
+Project: Personal Archaeology shared layer (pa/)
+Needs: ANTHROPIC_API_KEY
 """
 import re
 

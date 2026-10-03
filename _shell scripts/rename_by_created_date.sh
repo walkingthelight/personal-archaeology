@@ -1,4 +1,8 @@
 #!/bin/bash
+# ffprobe-based renamer: renames vlog files in _toberenamed by their creation date.
+# Project: vlogs/audio (MediaChub)
+# Status: dormant
+# Needs: programs: ffprobe; external drive: MediaChub
 set -euo pipefail
 
 DIR="/Volumes/MediaChub/_Myself/_vlogs/_toberenamed"

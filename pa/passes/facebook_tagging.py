@@ -23,6 +23,9 @@ The default files are the FULL run; the prototype run's files are reachable with
 Request-building (the prompt) stays in py scripts/facebook_tagging_build_requests.py.
 
 Status: active
+
+Project: Personal Archaeology shared layer (pa/)
+Needs: ANTHROPIC_API_KEY
 """
 import json
 import re

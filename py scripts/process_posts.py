@@ -12,6 +12,10 @@ flag sentence (Section 12) is treated as flagged, everything else is clean_text.
 Usage:
     ./venv/bin/python process_posts.py --dry-run 1148892.json 779668.json ...
     ./venv/bin/python process_posts.py 1148892.json 779668.json ...
+
+Project: ProseClean
+Status: paused
+Needs: pip: anthropic; ANTHROPIC_API_KEY
 """
 
 import argparse

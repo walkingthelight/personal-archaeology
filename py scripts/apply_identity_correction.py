@@ -14,6 +14,10 @@ and re-embeds using the same description format as the original scripts.
 Usage:
     python3 apply_identity_correction.py "<folder>" "Facebook user" "Richard Gilley" --dry-run
     python3 apply_identity_correction.py "<folder>" "Facebook user" "Richard Gilley" --run
+
+Project: Personal Archaeology — one-shot corrections
+Status: done (one-shot, executed)
+Needs: programs: exiftool
 """
 import argparse
 import glob

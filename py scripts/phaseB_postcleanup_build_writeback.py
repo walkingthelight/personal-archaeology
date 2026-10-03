@@ -33,6 +33,10 @@ source custom_id for determinism), duplicates reported explicitly.
 Usage:
     python3 phaseB_postcleanup_build_writeback.py --dry-run
     python3 phaseB_postcleanup_build_writeback.py
+
+Project: Personal Archaeology — resonance (Phase B)
+Status: active
+Needs: stdlib only
 """
 
 import argparse

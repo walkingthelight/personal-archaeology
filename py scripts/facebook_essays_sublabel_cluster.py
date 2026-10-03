@@ -32,6 +32,10 @@ picked cold) -- printed for the record before the cluster cutoff is applied.
 
 Usage:
     ./facebook_essays_sublabel_cluster.py
+
+Project: Personal Archaeology — Facebook classification passes
+Status: done (re-runnable)
+Needs: Ollama (qwen3-embedding:4b)
 """
 
 import json

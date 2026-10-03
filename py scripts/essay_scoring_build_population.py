@@ -12,6 +12,10 @@ inventory files (current + two dated snapshots).
 Usage:
     ./essay_scoring_build_population.py             # build, write output
     ./essay_scoring_build_population.py --dry-run    # report counts only
+
+Project: Personal Archaeology — Phase A batch passes
+Status: done (re-runnable)
+Needs: stdlib only
 """
 
 import argparse

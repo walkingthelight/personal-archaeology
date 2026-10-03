@@ -1,5 +1,9 @@
 """
 transcode.py — FFmpeg encode / remux operations, progress display.
+
+Project: Shared library (lib/)
+Status: dormant (no active script imports lib/; seed of the shared library)
+Needs: programs: ffmpeg
 """
 from __future__ import annotations
 

@@ -25,6 +25,10 @@ Buckets:
 Usage:
     ./venv/bin/python classify_corpus.py
     ./venv/bin/python classify_corpus.py --min-essay-words 30 --max-tag-density 0.15
+
+Project: ProseClean
+Status: paused
+Needs: stdlib only
 """
 
 import argparse

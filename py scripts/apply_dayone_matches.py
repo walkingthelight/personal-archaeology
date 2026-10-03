@@ -14,6 +14,10 @@ positive: its top match is an unrelated "won a billion dollars" entry).
 Usage:
     python3 apply_dayone_matches.py --dry-run
     python3 apply_dayone_matches.py
+
+Project: Personal Archaeology — one-shot corrections
+Status: done (one-shot, executed)
+Needs: stdlib only
 """
 
 import argparse

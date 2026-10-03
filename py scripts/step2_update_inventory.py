@@ -34,6 +34,10 @@ Expected JSONL record shape (one per line):
   "target_subfolder": "Self & Psychology",
   "category": "Essays"
 }
+
+Project: Personal Archaeology — identity/registry infra
+Status: active
+Needs: stdlib only
 """
 
 import argparse

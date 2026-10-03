@@ -10,6 +10,9 @@ Request-building (the prompt) stays in py scripts/phaseB_large_unit_production_b
 ..._scaffold_test_build_requests.py.
 
 Status: active
+
+Project: Personal Archaeology shared layer (pa/)
+Needs: ANTHROPIC_API_KEY
 """
 import json
 

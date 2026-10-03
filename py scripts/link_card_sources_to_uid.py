@@ -32,6 +32,10 @@ worse than leaving it alone):
 Usage:
     python3 link_card_sources_to_uid.py            # dry run, prints a coverage report
     python3 link_card_sources_to_uid.py --apply    # writes source-uid: onto resolvable lines
+
+Project: Personal Archaeology — identity/registry infra
+Status: active
+Needs: stdlib only
 """
 
 import argparse

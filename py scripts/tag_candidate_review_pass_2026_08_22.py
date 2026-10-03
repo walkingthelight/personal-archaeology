@@ -26,6 +26,10 @@ more careful disambiguation pass.
 Writes backups of all three JSON files (timestamped) before overwriting in place.
 Idempotent guard: exits early if it detects it has already been run (checks for
 one of the new motif terms already present).
+
+Project: Personal Archaeology — Phase A support
+Status: done (one-shot, executed)
+Needs: stdlib only
 """
 import json
 import re

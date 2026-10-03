@@ -10,6 +10,9 @@ budgeted visible output, confirmed as the root cause for 6 of 10 failures in the
 Request-building (the prompt) stays in py scripts/treasuremap_build_requests.py.
 
 Status: active
+
+Project: Personal Archaeology shared layer (pa/)
+Needs: ANTHROPIC_API_KEY
 """
 import json
 import re

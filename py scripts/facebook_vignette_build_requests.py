@@ -14,6 +14,10 @@ not two.
 Usage:
     ./facebook_vignette_build_requests.py                          # prototype population
     ./facebook_vignette_build_requests.py --population X --requests-out Y --manifest-out Z
+
+Project: Personal Archaeology — Facebook classification passes
+Status: done (re-runnable)
+Needs: stdlib only
 """
 
 import argparse

@@ -5,6 +5,10 @@ Covers the patterns used across:
   rename_by_recorded_date.sh / _v2.sh  (mediainfo Recorded_Date)
   rename_by_created_date.sh            (ffprobe creation_time)
   move_photo_archive_v1.sh             (xattr original filename preservation)
+
+Project: Shared library (lib/)
+Status: dormant (no active script imports lib/; seed of the shared library)
+Needs: programs: ffprobe, mediainfo, xattr
 """
 from __future__ import annotations
 

@@ -23,6 +23,10 @@ Usage:
     ./facebook_essays_subfolder_build_requests.py                    # test wave (default)
     ./facebook_essays_subfolder_build_requests.py --dry-run           # report counts, write nothing
     ./facebook_essays_subfolder_build_requests.py --call-a-population X --call-b-population Y  # full run
+
+Project: Personal Archaeology — Facebook classification passes
+Status: done (re-runnable)
+Needs: stdlib only
 """
 
 import argparse

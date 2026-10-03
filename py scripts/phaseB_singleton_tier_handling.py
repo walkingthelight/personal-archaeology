@@ -47,6 +47,10 @@ themes.
 Usage:
     python3 phaseB_singleton_tier_handling.py
     python3 phaseB_singleton_tier_handling.py --dry-run
+
+Project: Personal Archaeology — resonance experiments
+Status: done (finished experiment)
+Needs: pip: numpy
 """
 
 import argparse

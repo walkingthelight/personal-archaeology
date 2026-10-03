@@ -37,6 +37,10 @@ Usage:
     python3 phaseB_find_candidates.py --stats
     python3 phaseB_find_candidates.py --top-k 15 --threshold 0.75 --dry-run
     python3 phaseB_find_candidates.py --top-k 15 --threshold 0.75
+
+Project: Personal Archaeology — resonance (Phase B)
+Status: active
+Needs: pip: numpy
 """
 
 import argparse

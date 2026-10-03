@@ -36,6 +36,10 @@ Usage:
     python3 add_provenance_dates.py --dry-run
     python3 add_provenance_dates.py --dry-run --spot-check 20
     python3 add_provenance_dates.py
+
+Project: Personal Archaeology — identity/registry infra
+Status: active
+Needs: stdlib only
 """
 
 import argparse

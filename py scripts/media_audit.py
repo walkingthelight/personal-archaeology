@@ -23,6 +23,10 @@ Filename, File Path, Video Stream Count, Video Codec, Width, Height, Rotation,
 Effective Width, Effective Height, Orientation, Resolution Class, Resolution Label,
 Recorded Date (YYYY.MM.DD HHMM), Recorded Date Source, File Modified,
 Status, Notes
+
+Project: Photo/video library utilities (Jan–Feb 2026)
+Status: dormant
+Needs: programs: ffprobe, mediainfo
 """
 
 from __future__ import annotations

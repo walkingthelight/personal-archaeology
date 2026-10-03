@@ -10,6 +10,10 @@ insert or delete block exceeds the threshold for human review.
 Usage:
     ./venv/bin/python diff_audit.py
     ./venv/bin/python diff_audit.py --insert-threshold 10 --delete-threshold 15
+
+Project: ProseClean
+Status: paused
+Needs: stdlib only
 """
 
 import argparse

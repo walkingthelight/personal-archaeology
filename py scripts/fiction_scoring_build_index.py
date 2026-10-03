@@ -30,6 +30,10 @@ becomes a lookup keyed on the record's source, not free text.
 Usage:
     ./fiction_scoring_build_index.py             # build and write both files
     ./fiction_scoring_build_index.py --dry-run   # report counts, write nothing
+
+Project: Personal Archaeology — Phase A batch passes
+Status: done (re-runnable)
+Needs: stdlib only
 """
 
 import argparse

@@ -1,3 +1,10 @@
+"""
+(No description yet.)
+
+Project: pdf → MuseScore
+Status: active
+Needs: stdlib only
+"""
 import xml.etree.ElementTree as ET, json, glob
 out={}
 offset=0

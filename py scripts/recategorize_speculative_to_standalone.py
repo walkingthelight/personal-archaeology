@@ -33,6 +33,10 @@ untouched — they are point-in-time records.
 Usage:
     python3 recategorize_speculative_to_standalone.py --dry-run
     python3 recategorize_speculative_to_standalone.py
+
+Project: Personal Archaeology — one-shot corrections
+Status: done (one-shot, executed)
+Needs: stdlib only
 """
 
 import argparse

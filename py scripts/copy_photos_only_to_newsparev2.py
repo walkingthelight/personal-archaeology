@@ -1,4 +1,11 @@
 #!/usr/bin/env python3
+"""
+(No description yet.)
+
+Project: Photo/video library utilities (Jan–Feb 2026)
+Status: dormant
+Needs: pip: openpyxl; programs: ditto
+"""
 from __future__ import annotations
 
 import argparse

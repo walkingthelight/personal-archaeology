@@ -1,4 +1,8 @@
 #!/bin/bash
+# Renames media files by recorded date across subfolders, storing the original filename in an extended attribute.
+# Project: M2_01 Photos → NewSpare
+# Status: paused
+# Needs: programs: mediainfo (not installed on this Mac), xattr; external drive: NewSpare
 set -euo pipefail
 
 ROOT_DIR="/Volumes/NewSpare/_FromPhotos_Missing"

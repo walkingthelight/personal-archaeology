@@ -1,4 +1,8 @@
 #!/bin/bash
+# Renames media files in a folder by their recorded date (read with mediainfo).
+# Project: M2_01 Photos → NewSpare
+# Status: paused
+# Needs: programs: mediainfo (not installed on this Mac); external drive: NewSpare
 set -euo pipefail
 
 DIR="/Volumes/NewSpare/_FromPhotos_Missing/C"

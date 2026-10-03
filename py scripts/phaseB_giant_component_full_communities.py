@@ -25,6 +25,10 @@ Pure graph math, no model calls, no content reads beyond title/archive-key.
 Usage:
     python3 phaseB_giant_component_full_communities.py
     python3 phaseB_giant_component_full_communities.py --dry-run
+
+Project: Personal Archaeology — resonance experiments
+Status: done (finished experiment)
+Needs: pip: igraph, leidenalg
 """
 
 import argparse

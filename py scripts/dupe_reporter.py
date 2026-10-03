@@ -7,6 +7,10 @@ Features:
 - Interactive prompts for scan root + output file path
 - Numbered backup behavior for existing reports
 - Progress bar for hashing (tqdm)
+
+Project: PDF / sheet-music utilities (2025)
+Status: dormant
+Needs: pip: openpyxl, tqdm
 """
 
 from __future__ import annotations

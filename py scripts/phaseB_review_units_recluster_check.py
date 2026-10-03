@@ -38,6 +38,10 @@ rather than overwriting the original in place.
 
 Usage:
     ./phaseB_review_units_recluster_check.py
+
+Project: Personal Archaeology — resonance (Phase B)
+Status: active
+Needs: pip: numpy
 """
 
 import json

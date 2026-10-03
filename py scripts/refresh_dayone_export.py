@@ -36,6 +36,10 @@ Usage:
     python3 refresh_dayone_export.py /path/to/new_export.zip --apply
     python3 refresh_dayone_export.py /path/to/new_export.zip --apply --date 12-25-2026
     python3 refresh_dayone_export.py /path/to/new_export.zip --apply --force
+
+Project: Personal Archaeology — identity/registry infra
+Status: active
+Needs: stdlib only
 """
 
 import argparse

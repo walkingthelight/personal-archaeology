@@ -6,6 +6,9 @@ in py scripts/essay_scoring_build_requests.py; this module only says where the f
 how to read the answer.
 
 Status: active
+
+Project: Personal Archaeology shared layer (pa/)
+Needs: ANTHROPIC_API_KEY
 """
 import re
 

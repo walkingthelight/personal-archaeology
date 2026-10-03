@@ -1,4 +1,9 @@
-"""Helpers shared by several pass modules."""
+"""Helpers shared by several pass modules.
+
+Project: Personal Archaeology shared layer (pa/)
+Status: active
+Needs: stdlib only
+"""
 import json
 
 from pa import paths

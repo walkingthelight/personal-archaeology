@@ -3,6 +3,9 @@ resonance_large_unit but with the counted parser and per-unit detail output. Kep
 resonance_large_unit_scaffold_test fetch` still works; the experiment is finished.
 
 Status: active (finished experiment)
+
+Project: Personal Archaeology shared layer (pa/)
+Needs: ANTHROPIC_API_KEY
 """
 from pa.passes.resonance_large_unit import SCAFFOLD_SPEC, fetch_scaffold_test
 

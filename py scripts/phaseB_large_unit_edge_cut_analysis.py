@@ -37,6 +37,10 @@ edge.
 
 Usage:
     ./phaseB_large_unit_edge_cut_analysis.py
+
+Project: Personal Archaeology — resonance experiments
+Status: done (finished experiment)
+Needs: pip: igraph, leidenalg, numpy
 """
 
 import json

@@ -2,7 +2,12 @@
 """Retroactive scan: find already-written output/flagged files where a Carlos
 comment present in the source has neither clean_text nor clean_flag in the
 output - the silent-truncation signature found in 570660.json. This checks
-files written before validate_sections() existed."""
+files written before validate_sections() existed.
+
+Project: ProseClean
+Status: paused
+Needs: stdlib only
+"""
 
 import json
 from pathlib import Path

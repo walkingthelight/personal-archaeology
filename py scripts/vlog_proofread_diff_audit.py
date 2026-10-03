@@ -33,6 +33,10 @@ pair at that key — see `content_similarity()`.
 
 Usage:
     ./vlog_proofread_diff_audit.py
+
+Project: ProseClean
+Status: paused
+Needs: stdlib only
 """
 
 import difflib

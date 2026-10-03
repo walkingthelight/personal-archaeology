@@ -1,4 +1,8 @@
 #!/usr/bin/env bash
+# Hash-index based dedup mover for Photo A libraries into the archive, with a persistent SHA-256 index; excludes video.
+# Project: Photo A archive dedup
+# Status: dormant
+# Needs: external drive: Photo A; standard macOS tools (shasum, find, mv)
 set -euo pipefail
 
 # ================== CONFIG ==================

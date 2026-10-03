@@ -12,6 +12,9 @@ is deliberately NOT here: the resonance passes evolved different rules for the s
 those rules live, named, in pa/passes/resonance.py.
 
 Status: active
+
+Project: Personal Archaeology shared layer (pa/)
+Needs: stdlib only
 """
 import re
 

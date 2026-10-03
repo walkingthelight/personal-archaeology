@@ -44,6 +44,10 @@ Usage:
     python3 phaseB_connected_components_experiment.py
     python3 phaseB_connected_components_experiment.py --hub-cap 5
     python3 phaseB_connected_components_experiment.py --dry-run
+
+Project: Personal Archaeology — resonance experiments
+Status: done (finished experiment)
+Needs: pip: numpy
 """
 
 import argparse

@@ -9,6 +9,9 @@ py scripts/fiction_scoring_build_requests.py. (development/wit as standalone axe
 retired in favour of the SDW triad — this pass records what was actually asked.)
 
 Status: active
+
+Project: Personal Archaeology shared layer (pa/)
+Needs: ANTHROPIC_API_KEY
 """
 import re
 

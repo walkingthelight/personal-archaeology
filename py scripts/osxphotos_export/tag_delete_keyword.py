@@ -11,6 +11,10 @@ appends "delete_these" if not already present.
 Usage:
     python3 tag_delete_keyword.py           # apply the tag
     python3 tag_delete_keyword.py --dry-run # just print counts, no changes
+
+Project: M2_01 Photos → NewSpare
+Status: paused
+Needs: pip: photoscript; Photos.app library
 """
 
 import argparse

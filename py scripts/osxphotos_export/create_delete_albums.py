@@ -15,6 +15,10 @@ Safe-to-delete = every image in export_data, MINUS:
 Usage:
     python3 create_delete_albums.py           # create the albums
     python3 create_delete_albums.py --dry-run # just print counts, no albums created
+
+Project: M2_01 Photos → NewSpare
+Status: superseded
+Needs: pip: photoscript; Photos.app library
 """
 
 import argparse

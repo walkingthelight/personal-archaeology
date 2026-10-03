@@ -20,6 +20,8 @@ FULL run's files; use --requests/--state/--manifest/--parsed for the prototype/t
 
 Needs: pip anthropic; ANTHROPIC_API_KEY (only for --apply / fetch).
 Status: active
+
+Project: Shared batch runner
 """
 import argparse
 import sys

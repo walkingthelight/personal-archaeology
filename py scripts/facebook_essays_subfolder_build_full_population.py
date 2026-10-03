@@ -21,6 +21,10 @@ Output:
 
 Usage:
     ./facebook_essays_subfolder_build_full_population.py
+
+Project: Personal Archaeology — Facebook classification passes
+Status: done (re-runnable)
+Needs: stdlib only
 """
 
 import json

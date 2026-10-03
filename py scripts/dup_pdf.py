@@ -11,6 +11,10 @@ Usage examples:
 
   # Faster hashing (md5) and include a loose "name+size" suspicion flag
   python dupe_reporter.py ~/Docs --algo md5 --loose-name-flag
+
+Project: PDF / sheet-music utilities (2025)
+Status: dormant
+Needs: pip: openpyxl
 """
 
 import argparse

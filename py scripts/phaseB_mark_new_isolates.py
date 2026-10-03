@@ -16,6 +16,10 @@ covers, not a general isolate-tracking system.
 
 Usage:
     ./phaseB_mark_new_isolates.py
+
+Project: Personal Archaeology — resonance (Phase B)
+Status: active
+Needs: stdlib only
 """
 
 import json

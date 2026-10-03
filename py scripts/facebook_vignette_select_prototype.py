@@ -8,6 +8,10 @@ Fixed random seed for reproducibility.
 
 Output: Excavation Tools/facebook_vignette_subcategory/vignette_prototype.jsonl
   {uid, corpus, title, summary, detailed_description}
+
+Project: Personal Archaeology — Facebook classification passes
+Status: done (re-runnable)
+Needs: stdlib only
 """
 
 import argparse

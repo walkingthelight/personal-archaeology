@@ -22,6 +22,10 @@ guessing at a corrupted score risks the in-house pass trusting a wrong number.
 Usage:
     ./essay_scoring_build_queue.py             # build and write both files
     ./essay_scoring_build_queue.py --dry-run   # report counts, write nothing
+
+Project: Personal Archaeology — Phase A batch passes
+Status: done (re-runnable)
+Needs: stdlib only
 """
 
 import argparse

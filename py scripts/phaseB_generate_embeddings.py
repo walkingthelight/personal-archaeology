@@ -44,6 +44,10 @@ Usage:
     python3 phaseB_generate_embeddings.py --dry-run
     python3 phaseB_generate_embeddings.py
     python3 phaseB_generate_embeddings.py --limit 20 --dry-run   # smoke test
+
+Project: Personal Archaeology — resonance (Phase B)
+Status: active
+Needs: Ollama (qwen3-embedding:4b)
 """
 
 import argparse

@@ -19,6 +19,10 @@ filename-rename sweep: an internal identifier isn't card content.
 Usage:
     python3 mint_card_uids.py            # dry run, prints what would change
     python3 mint_card_uids.py --apply    # writes the header line + index
+
+Project: Personal Archaeology — identity/registry infra
+Status: active
+Needs: stdlib only
 """
 
 import argparse

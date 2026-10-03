@@ -1,4 +1,8 @@
 #!/bin/bash
+# Same dedup-copy as copy_unique_dir2.sh, written for bash 3.2 (macOS default).
+# Project: vlogs/audio (MediaChub)
+# Status: dormant
+# Needs: external drive: MediaChub; bash 3.2-compatible variant of copy_unique_dir2.sh (awk, comm, sed, sort)
 set -euo pipefail
 
 DIR1="/Users/carlosdeleon/_whisper working dir"

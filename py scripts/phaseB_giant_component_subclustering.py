@@ -39,6 +39,10 @@ Usage:
     python3 phaseB_giant_component_subclustering.py
     python3 phaseB_giant_component_subclustering.py --resolutions 0.3 0.5 1.0 2.0
     python3 phaseB_giant_component_subclustering.py --dry-run
+
+Project: Personal Archaeology — resonance experiments
+Status: done (finished experiment)
+Needs: pip: igraph, leidenalg, numpy
 """
 
 import argparse

@@ -10,6 +10,10 @@ risk (lowest similarity first), for use by the review interface.
 
 Usage:
     ./venv/bin/python full_similarity_scan.py
+
+Project: ProseClean
+Status: paused
+Needs: stdlib only
 """
 
 import difflib

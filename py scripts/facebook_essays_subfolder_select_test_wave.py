@@ -52,6 +52,10 @@ Output:
 
 Usage:
     ./facebook_essays_subfolder_select_test_wave.py
+
+Project: Personal Archaeology — Facebook classification passes
+Status: done (re-runnable)
+Needs: stdlib only
 """
 
 import json

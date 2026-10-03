@@ -43,6 +43,10 @@ Usage:
     python3 writings_step1_dedup_check.py --embed
     python3 writings_step1_dedup_check.py --check --threshold 0.75
     python3 writings_step1_dedup_check.py --embed --check --threshold 0.75
+
+Project: Personal Archaeology — Writings/Vlog extraction
+Status: done
+Needs: pip: numpy; Ollama (qwen3-embedding:4b)
 """
 
 import argparse

@@ -34,6 +34,10 @@ Follows the exact precedent and conventions of
 Usage:
     ./facebook_essays_recategorize_misfiled.py --dry-run
     ./facebook_essays_recategorize_misfiled.py
+
+Project: Personal Archaeology — Facebook classification passes
+Status: done (re-runnable)
+Needs: ANTHROPIC_API_KEY
 """
 
 import argparse

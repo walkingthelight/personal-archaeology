@@ -1,4 +1,11 @@
 #!/usr/bin/env python3
+"""
+(No description yet.)
+
+Project: PDF / sheet-music utilities (2025)
+Status: dormant
+Needs: programs: exiftool
+"""
 import argparse
 import subprocess
 from pathlib import Path

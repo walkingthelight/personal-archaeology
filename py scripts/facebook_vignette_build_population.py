@@ -25,6 +25,10 @@ Output:
 
 Usage:
     ./facebook_vignette_build_population.py
+
+Project: Personal Archaeology — Facebook classification passes
+Status: done (re-runnable)
+Needs: stdlib only
 """
 
 import json

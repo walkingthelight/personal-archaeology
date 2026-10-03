@@ -42,6 +42,10 @@ different cause and needs separately-labeled review):
 
 Usage:
     ./facebook_same_batch_dedup_dryrun.py
+
+Project: Personal Archaeology — Facebook
+Status: done (re-runnable)
+Needs: pip: numpy
 """
 
 import json

@@ -30,6 +30,10 @@ actually applied until now).
 
 Usage:
     ./facebook_card_structuring_build.py
+
+Project: Personal Archaeology — Facebook
+Status: done (re-runnable)
+Needs: stdlib only
 """
 
 import json

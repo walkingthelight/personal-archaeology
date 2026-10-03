@@ -60,6 +60,10 @@ Pure graph math / file combination -- no model calls, no new embeddings.
 Usage:
     python3 phaseB_build_candidates.py
     python3 phaseB_build_candidates.py --dry-run
+
+Project: Personal Archaeology — resonance (Phase B)
+Status: active
+Needs: pip: numpy
 """
 
 import argparse

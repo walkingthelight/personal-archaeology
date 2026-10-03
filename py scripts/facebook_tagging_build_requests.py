@@ -17,6 +17,10 @@ script builds requests for the eventual full run against facebook_tags
 Usage:
     ./facebook_tagging_build_requests.py             # build from the prototype population
     ./facebook_tagging_build_requests.py --dry-run    # report counts, write nothing
+
+Project: Personal Archaeology — Facebook classification passes
+Status: done (re-runnable)
+Needs: stdlib only
 """
 
 import argparse

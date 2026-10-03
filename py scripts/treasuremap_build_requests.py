@@ -25,6 +25,10 @@ Usage:
     ./treasuremap_build_requests.py            # build the full corpus
     ./treasuremap_build_requests.py --dry-run  # report counts, write nothing
     ./treasuremap_build_requests.py --sample 25417.json 1321047.json
+
+Project: Personal Archaeology — Phase A batch passes
+Status: done (re-runnable)
+Needs: stdlib only
 """
 
 import argparse

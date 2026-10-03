@@ -30,6 +30,10 @@ Usage:
     python3 phaseB_resonance_build_requests.py --dry-run
     python3 phaseB_resonance_build_requests.py --sample 5
     python3 phaseB_resonance_build_requests.py
+
+Project: Personal Archaeology — resonance batch runs
+Status: done (re-runnable)
+Needs: stdlib only
 """
 
 import argparse

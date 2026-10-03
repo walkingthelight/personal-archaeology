@@ -1,3 +1,10 @@
+"""
+(No description yet.)
+
+Project: pdf → MuseScore
+Status: active
+Needs: stdlib only
+"""
 import json, re, collections
 import xml.etree.ElementTree as ET
 geo=json.load(open('omrgeo.json')); tm=json.load(open('textmap.json'))

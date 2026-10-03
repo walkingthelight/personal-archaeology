@@ -1,4 +1,8 @@
 #!/bin/zsh
+# Exports the full Photos library to NewSpare with osxphotos, keeping the export database on the internal SSD.
+# Project: M2_01 Photos → NewSpare
+# Status: paused
+# Needs: programs: osxphotos CLI (not installed on this Mac); Photos.app library; external drive: NewSpare
 
 # Destination for exported photos (HDD)
 DEST="/Volumes/NewSpare/Photos"

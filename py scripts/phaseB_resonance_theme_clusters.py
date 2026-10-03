@@ -28,6 +28,10 @@ already used for the write-back -- not a fresh derivation.
 Usage:
     python3 phaseB_resonance_theme_clusters.py --dry-run
     python3 phaseB_resonance_theme_clusters.py
+
+Project: Personal Archaeology — resonance (Phase B)
+Status: active
+Needs: pip: igraph, leidenalg, numpy; Ollama (qwen3-embedding:4b)
 """
 
 import argparse

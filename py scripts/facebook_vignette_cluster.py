@@ -25,6 +25,10 @@ house convention as every threshold decision in this pipeline.
 
 Usage:
     ./facebook_vignette_cluster.py
+
+Project: Personal Archaeology — Facebook classification passes
+Status: done (re-runnable)
+Needs: pip: numpy, scipy; Ollama (qwen3-embedding:4b)
 """
 
 import json

@@ -37,6 +37,10 @@ Usage:
     python3 backfill_source_files.py --dry-run
     python3 backfill_source_files.py --dry-run --spot-check 20
     python3 backfill_source_files.py
+
+Project: Personal Archaeology — identity/registry infra
+Status: active
+Needs: stdlib only
 """
 
 import argparse

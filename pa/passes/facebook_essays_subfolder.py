@@ -12,6 +12,9 @@ The default files are the FULL run (`full_*`); the test wave's are reachable wit
 Request-building (the prompts) stays in py scripts/facebook_essays_subfolder_build_requests.py.
 
 Status: active
+
+Project: Personal Archaeology shared layer (pa/)
+Needs: ANTHROPIC_API_KEY
 """
 import json
 import re

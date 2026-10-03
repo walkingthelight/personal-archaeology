@@ -14,6 +14,10 @@ call scores exactly one entry.
 Usage:
     ./treasuremap_dayone_build_requests.py            # build the full corpus
     ./treasuremap_dayone_build_requests.py --dry-run  # report counts, write nothing
+
+Project: Personal Archaeology — Phase A batch passes
+Status: done (re-runnable)
+Needs: stdlib only
 """
 
 import argparse

@@ -42,6 +42,10 @@ section removed cleanly, changelog entry appended before the file's closing
 Usage:
     python3 phaseA_fiction_tbd_reclassify.py --dry-run
     python3 phaseA_fiction_tbd_reclassify.py --apply
+
+Project: Personal Archaeology — Phase A
+Status: done (one-shot, executed)
+Needs: stdlib only
 """
 import argparse
 import json

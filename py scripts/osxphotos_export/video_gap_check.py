@@ -9,6 +9,10 @@ Read-only - does not modify the library or NewSpare in any way.
 
 Usage:
     python3 video_gap_check.py
+
+Project: M2_01 Photos → NewSpare
+Status: unfinished
+Needs: pip: osxphotos; external drive: M2_01, NewSpare; Photos.app library
 """
 
 import csv

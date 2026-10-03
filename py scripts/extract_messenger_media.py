@@ -13,6 +13,10 @@ Usage:
 
 Recommended for the full run (long-running):
     caffeinate -is python3 "extract_messenger_media.py" --run
+
+Project: Personal Archaeology — one-shot corrections
+Status: done (one-shot, executed)
+Needs: programs: exiftool
 """
 import argparse
 import glob

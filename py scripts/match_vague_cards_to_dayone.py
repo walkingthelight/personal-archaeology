@@ -16,6 +16,10 @@ Usage:
     python3 match_vague_cards_to_dayone.py --embed
     python3 match_vague_cards_to_dayone.py --match --threshold 0.72
     python3 match_vague_cards_to_dayone.py --embed --match
+
+Project: Personal Archaeology — one-shot corrections
+Status: done (one-shot, executed)
+Needs: pip: numpy; Ollama (qwen3-embedding:4b)
 """
 
 import argparse

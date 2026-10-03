@@ -157,3 +157,5 @@ Open items worth a future session: (1) which resonance rule to use going forward
 
 ## Follow-up (2026-10-03): environment documented
 Desktop noted that the environment was undocumented (no `requirements.txt`, no working `.venv`, no `models.py`). That was step 6 of this review, listed above as not done. Done now: `requirements.txt` + `requirements-optional.txt`, a corrected `setup_env.sh`, `pa/models.py` (adopted by 18 live scripts), an environment section in the README, and `tests/test_environment.py` to stop it drifting. Verified in a fresh venv: 64 tests pass. Still open from step 6: `Needs:` headers and a generated `INVENTORY.md`. See `CHANGELOG.md` (2026-10-03).
+
+**Step 6 completed (2026-10-03):** `Project:`/`Status:`/`Needs:` headers on every script, `py scripts/gen_inventory.py` generating `INVENTORY.md`, and `tests/test_headers.py` keeping both honest (67 tests). All steps of this review are now done except the later decisions listed above.

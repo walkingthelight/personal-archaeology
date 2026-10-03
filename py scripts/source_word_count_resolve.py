@@ -45,6 +45,10 @@ Usage (as a library):
     r = WordCountResolver()
     r.build()
     value = r.resolve_source_line(source_files_line_text)
+
+Project: Personal Archaeology — identity/registry infra
+Status: active
+Needs: stdlib only
 """
 
 import html

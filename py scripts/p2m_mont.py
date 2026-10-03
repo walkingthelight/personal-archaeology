@@ -1,3 +1,10 @@
+"""
+(No description yet.)
+
+Project: pdf → MuseScore
+Status: active
+Needs: pip: Pillow
+"""
 import json, sys
 from PIL import Image, ImageDraw
 geo=json.load(open('omrgeo.json'))

@@ -26,6 +26,10 @@ silently absorb.
 Usage:
     python3 phaseB_resonance_build_writeback.py --dry-run
     python3 phaseB_resonance_build_writeback.py
+
+Project: Personal Archaeology — resonance (Phase B)
+Status: active
+Needs: stdlib only
 """
 
 import argparse

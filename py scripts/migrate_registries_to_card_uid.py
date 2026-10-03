@@ -25,6 +25,10 @@ since renamed or deleted.
 Usage:
     python3 migrate_registries_to_card_uid.py            # dry run, report only
     python3 migrate_registries_to_card_uid.py --apply    # writes card_uid fields
+
+Project: Personal Archaeology — identity/registry infra
+Status: active
+Needs: stdlib only
 """
 
 import argparse

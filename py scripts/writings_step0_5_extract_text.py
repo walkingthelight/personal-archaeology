@@ -54,6 +54,10 @@ Usage:
     python3 writings_step0_5_extract_text.py --dry-run
     python3 writings_step0_5_extract_text.py
     python3 writings_step0_5_extract_text.py --limit 10 --dry-run   # smoke test
+
+Project: Personal Archaeology — Writings/Vlog extraction
+Status: done
+Needs: pip: pdfplumber; programs: textutil
 """
 
 import argparse

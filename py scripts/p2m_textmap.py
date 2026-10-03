@@ -1,3 +1,10 @@
+"""
+(No description yet.)
+
+Project: pdf → MuseScore
+Status: active
+Needs: pip: pdfplumber
+"""
 import pdfplumber, json, re
 geo=json.load(open('omrgeo.json')); pdf=pdfplumber.open('chand.pdf'); K=300/72
 CHORD=re.compile(r'^[A-G][#b♯♭]?(m|maj|min|dim|aug|sus|add)?\d*(/[A-G][#b]?)?$')

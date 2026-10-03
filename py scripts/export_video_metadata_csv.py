@@ -12,6 +12,10 @@ Goal:
 Notes:
 - This is "metadata first" so you can later remux MOV -> MP4 and drop data tracks confidently.
 - ffprobe is the source of truth for what's inside the file.
+
+Project: Photo/video library utilities (Jan–Feb 2026)
+Status: dormant
+Needs: pip: tqdm; programs: ffprobe; external drive: NewSpare
 """
 
 from __future__ import annotations

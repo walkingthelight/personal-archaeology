@@ -13,6 +13,9 @@ Functions take an optional `client` so tests can pass a fake; by default they bu
 `anthropic.Anthropic()` (key from ANTHROPIC_API_KEY).
 
 Status: active
+
+Project: Personal Archaeology shared layer (pa/)
+Needs: pip: anthropic; ANTHROPIC_API_KEY
 """
 import json
 import time

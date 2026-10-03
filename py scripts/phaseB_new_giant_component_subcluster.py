@@ -17,6 +17,10 @@ edge weights than the stricter 0.60 candidate threshold alone would give it.
 
 Usage:
     ./phaseB_new_giant_component_subcluster.py --resolutions 0.5 1.0 2.0 3.0 4.0 6.0
+
+Project: Personal Archaeology — resonance (Phase B)
+Status: active
+Needs: pip: igraph, leidenalg, numpy
 """
 
 import argparse

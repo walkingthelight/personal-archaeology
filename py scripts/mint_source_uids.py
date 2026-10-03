@@ -102,6 +102,9 @@ Usage:
     python3 mint_source_uids.py --link-lineage OLD_UID NEW_UID   # manual link (e.g. renamed copy)
 
 Status: active
+
+Project: Personal Archaeology — identity/registry infra
+Needs: stdlib only
 """
 
 import argparse

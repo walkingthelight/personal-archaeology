@@ -44,6 +44,10 @@ review before any Batch API call is made.
 Usage:
     ./phaseB_smallmed_production_build_requests.py --dry-run
     ./phaseB_smallmed_production_build_requests.py
+
+Project: Personal Archaeology — resonance batch runs
+Status: done (re-runnable)
+Needs: stdlib only
 """
 
 import argparse

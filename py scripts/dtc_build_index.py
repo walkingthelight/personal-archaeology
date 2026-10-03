@@ -23,6 +23,10 @@ already known from dtc_population.json), never model-derived.
 Usage:
     ./dtc_build_index.py             # build and write all outputs
     ./dtc_build_index.py --dry-run   # report counts, write nothing
+
+Project: Personal Archaeology — Phase A batch passes
+Status: done (re-runnable)
+Needs: stdlib only
 """
 
 import argparse

@@ -10,6 +10,10 @@ and total reclaimable size for review.
 Usage:
     python3 list_confirmed_duplicates.py --a m2_01_hashes.csv --b newspare_hashes.csv \\
         --out confirmed_duplicates.csv
+
+Project: M2_01 Photos → NewSpare
+Status: paused
+Needs: stdlib only
 """
 
 import argparse

@@ -15,6 +15,10 @@ files have already been physically reorganized.
 Usage:
     python3 apply_alias_names.py "Mack Rob" "Rob B Mac" --dry-run
     python3 apply_alias_names.py "Mack Rob" "Rob B Mac" --run
+
+Project: Personal Archaeology — one-shot corrections
+Status: done (one-shot, executed)
+Needs: programs: exiftool
 """
 import argparse
 import json

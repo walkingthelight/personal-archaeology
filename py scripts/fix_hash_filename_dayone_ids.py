@@ -19,6 +19,10 @@ upgrades ~12 date-only Day One lines to exact UUIDs.
 Usage:
     python3 fix_hash_filename_dayone_ids.py --dry-run
     python3 fix_hash_filename_dayone_ids.py
+
+Project: Personal Archaeology — one-shot corrections
+Status: done (one-shot, executed)
+Needs: stdlib only
 """
 
 import argparse

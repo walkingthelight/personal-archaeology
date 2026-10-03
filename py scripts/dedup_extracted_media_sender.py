@@ -11,6 +11,10 @@ copies to Trash.
 Usage:
     python3 dedup_extracted_media_sender.py "Carlos Deleon" --dry-run   # default
     python3 dedup_extracted_media_sender.py "Carlos Deleon" --run
+
+Project: Personal Archaeology — one-shot corrections
+Status: done (one-shot, executed)
+Needs: programs: exiftool, trash
 """
 import argparse
 import hashlib

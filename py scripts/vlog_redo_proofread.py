@@ -13,6 +13,10 @@ everything else is the cleaned transcript.
 Usage:
     ./venv/bin/python vlog_redo_proofread.py --dry-run
     ./venv/bin/python vlog_redo_proofread.py
+
+Project: ProseClean
+Status: paused
+Needs: pip: anthropic; ANTHROPIC_API_KEY
 """
 
 import argparse

@@ -13,6 +13,10 @@ Usage:
     text = extract_text(path)
     text = extract_text(path, max_pages=3)
     text = extract_text(path, max_chars=4000)
+
+Project: Shared library (lib/)
+Status: dormant (no active script imports lib/; seed of the shared library)
+Needs: pip: pdfplumber, python-docx
 """
 from __future__ import annotations
 

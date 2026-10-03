@@ -18,6 +18,10 @@ full corpus.
 
 Output: Excavation Tools/facebook_tagging/facebook_tagging_prototype_population.jsonl
   {uid, corpus, bucket, word_count, date, text, hashtag_sample}
+
+Project: Personal Archaeology — Facebook classification passes
+Status: done (re-runnable)
+Needs: stdlib only
 """
 
 import argparse

@@ -23,6 +23,10 @@ live.
 
 Usage:
     ./facebook_dedup_autosort.py
+
+Project: Personal Archaeology — Facebook
+Status: done (re-runnable)
+Needs: stdlib only
 """
 
 import json

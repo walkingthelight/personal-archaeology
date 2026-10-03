@@ -1,4 +1,8 @@
 #!/bin/bash
+# Flags .txt files whose last line doesn't end in sentence punctuation (possibly truncated transcripts).
+# Project: text/transcript tools
+# Status: dormant
+# Needs: standard macOS tools only (awk, find, sed)
 set -euo pipefail
 
 # Usage:

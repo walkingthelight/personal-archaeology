@@ -30,6 +30,10 @@ Rules applied:
 Usage:
     python3 writings_merge_write.py            # dry run, full report
     python3 writings_merge_write.py --apply    # write the cards
+
+Project: Personal Archaeology — one-shot corrections
+Status: done (one-shot, executed)
+Needs: stdlib only
 """
 
 import argparse

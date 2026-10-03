@@ -1,3 +1,10 @@
+"""
+(No description yet.)
+
+Project: pdf → MuseScore
+Status: active
+Needs: stdlib only
+"""
 import json, collections
 import xml.etree.ElementTree as ET
 tree=ET.parse('stage2.musicxml'); root=tree.getroot()

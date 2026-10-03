@@ -41,6 +41,10 @@ flagged, not silently kept.
 Usage:
     ./tag_build_index.py             # build and write all three files
     ./tag_build_index.py --dry-run   # report counts, write nothing
+
+Project: Personal Archaeology — Phase A batch passes
+Status: done (re-runnable)
+Needs: stdlib only
 """
 
 import argparse

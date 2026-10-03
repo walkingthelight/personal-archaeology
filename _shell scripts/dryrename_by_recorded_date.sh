@@ -1,4 +1,8 @@
 #!/bin/bash
+# Dry run of rename_by_recorded_date.sh: shows the renames by recorded date it would make, changing nothing.
+# Project: M2_01 Photos → NewSpare
+# Status: paused
+# Needs: programs: mediainfo (not installed on this Mac); external drive: NewSpare; dry run of rename_by_recorded_date.sh
 set -euo pipefail
 
 DIR="/Volumes/NewSpare/_FromPhotos_Missing/test"

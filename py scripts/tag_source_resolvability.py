@@ -43,6 +43,10 @@ Usage:
     python3 tag_source_resolvability.py --dry-run
     python3 tag_source_resolvability.py --dry-run --spot-check 10
     python3 tag_source_resolvability.py
+
+Project: Personal Archaeology — Phase A support
+Status: done (one-shot, executed)
+Needs: stdlib only
 """
 
 import argparse

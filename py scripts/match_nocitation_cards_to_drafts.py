@@ -22,6 +22,10 @@ Usage:
     python3 match_nocitation_cards_to_drafts.py
     python3 match_nocitation_cards_to_drafts.py --all-601   # not just no-citation
     python3 match_nocitation_cards_to_drafts.py --report
+
+Project: Personal Archaeology — one-shot corrections
+Status: done (one-shot, executed)
+Needs: stdlib only
 """
 
 import argparse

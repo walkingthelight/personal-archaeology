@@ -31,6 +31,10 @@ review queue.
 
 Usage:
     ./facebook_card_structuring_dedup_full.py
+
+Project: Personal Archaeology — Facebook
+Status: done (re-runnable)
+Needs: pip: numpy; Ollama (qwen3-embedding:4b)
 """
 
 import json

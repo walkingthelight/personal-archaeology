@@ -8,6 +8,9 @@ so labels are located anywhere in the text and each value is the slice up to the
 label, rather than one anchored regex per line.
 
 Status: active
+
+Project: Personal Archaeology shared layer (pa/)
+Needs: stdlib only
 """
 import re
 from functools import lru_cache

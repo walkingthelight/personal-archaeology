@@ -15,6 +15,10 @@ Read-only.
 
 Usage:
     python3 video_gap_check_datematch.py
+
+Project: M2_01 Photos → NewSpare
+Status: unfinished
+Needs: pip: osxphotos; external drive: M2_01, NewSpare; Photos.app library
 """
 
 import csv

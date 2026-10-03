@@ -27,6 +27,10 @@ Usage:
         --dst "/Volumes/MamaCub/NewSpare Rescue/_FromPhotos_Missing" \\
         --skip-dir 0 \\
         --skip-file newspare_rescue_skip.txt
+
+Project: M2_01 Photos → NewSpare
+Status: paused
+Needs: stdlib only
 """
 
 import argparse

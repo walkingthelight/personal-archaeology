@@ -21,6 +21,10 @@ phaseB_giant_component_subclustering.py, scoped to this smaller population.
 Usage:
     python3 phaseB_tier2_blob_subclustering.py --dry-run
     python3 phaseB_tier2_blob_subclustering.py
+
+Project: Personal Archaeology — resonance experiments
+Status: done (finished experiment)
+Needs: pip: igraph, leidenalg, numpy
 """
 
 import argparse

@@ -55,6 +55,10 @@ a standing sidecar artifact, not a throwaway intermediate (per spec).
 Usage:
     python3 phaseB_tags_reconcile.py --dry-run
     python3 phaseB_tags_reconcile.py
+
+Project: Personal Archaeology — resonance (Phase B)
+Status: active
+Needs: stdlib only
 """
 
 import argparse

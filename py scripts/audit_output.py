@@ -17,6 +17,10 @@ Checks:
 Usage:
     ./venv/bin/python audit_output.py
     ./venv/bin/python audit_output.py --low-compression-threshold 0.5
+
+Project: ProseClean
+Status: paused
+Needs: stdlib only
 """
 
 import argparse

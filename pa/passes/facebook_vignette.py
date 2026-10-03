@@ -7,6 +7,9 @@ The default files are the FULL run (`vignette_full_*`). Request-building (the pr
 py scripts/facebook_vignette_build_requests.py.
 
 Status: active
+
+Project: Personal Archaeology shared layer (pa/)
+Needs: ANTHROPIC_API_KEY
 """
 import json
 import re

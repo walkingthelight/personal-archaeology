@@ -29,6 +29,10 @@ Usage:
 
   Defaults to the MakeMusic project paths below; override with --input/
   --vocals-out/--others-out if needed.
+
+Project: MakeMusic vocal stems
+Status: active
+Needs: pip: torch; programs: demucs
 """
 
 from __future__ import annotations

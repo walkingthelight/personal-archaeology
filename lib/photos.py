@@ -1,5 +1,9 @@
 """
 photos.py — Apple Photos library helpers and photo-file copy utilities.
+
+Project: Shared library (lib/)
+Status: dormant (no active script imports lib/; seed of the shared library)
+Needs: stdlib only
 """
 from __future__ import annotations
 

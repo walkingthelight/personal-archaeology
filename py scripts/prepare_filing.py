@@ -15,6 +15,10 @@ to avoid output disappearing in GUI environments.
 Usage in other scripts:
     from prepare_filing import ensure_venv
     ensure_venv(project_name="dupe_report", force_rebuild=True)
+
+Project: Environment
+Status: dormant
+Needs: stdlib only
 """
 
 from __future__ import annotations

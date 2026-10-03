@@ -16,7 +16,7 @@ Scripts operate on data that lives elsewhere (e.g. `_Claude Working Folder/_Pers
 | `_deprecated/` | Retired scripts/experiments, kept for history (each has a header or `DEPRECATED.md` saying why) — currently `ljaparse_attempt/` |
 | `docs/decisions/` | Decision records (ADRs) — why non-obvious choices were made |
 | `docs/CONVENTIONS.md` | How scripts are written, documented, deprecated |
-| `INVENTORY.md` | Hand-kept catalogue of scripts by project (to be generated from script headers) |
+| `INVENTORY.md` | **Generated** catalogue of every script by project (status, what it does, needs, path style) — from each script's header; `py scripts/gen_inventory.py` rewrites it, `--check` verifies it. The old hand-written one is in `docs/history/` |
 | `CHANGELOG.md` | Code-only change log (newest first) |
 
 ## Working rules

@@ -28,6 +28,10 @@ are also left untouched.
 Usage:
     python3 rename_kebab_card_filenames.py --dry-run
     python3 rename_kebab_card_filenames.py
+
+Project: Personal Archaeology — one-shot corrections
+Status: done (one-shot, executed)
+Needs: stdlib only
 """
 
 import argparse

@@ -30,6 +30,10 @@ Dry-run by default; --execute to actually delete files and write indices.
 Usage:
     ./facebook_dedup_batch3_execute.py            # dry run, report only
     ./facebook_dedup_batch3_execute.py --execute  # do it for real
+
+Project: Personal Archaeology — Facebook dedup
+Status: done (one-shot, executed)
+Needs: stdlib only
 """
 
 import argparse

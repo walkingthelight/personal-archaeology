@@ -40,6 +40,10 @@ Steps:
 Usage:
     python3 phaseB_tag_motif_edges.py --dry-run
     python3 phaseB_tag_motif_edges.py
+
+Project: Personal Archaeology — resonance (Phase B)
+Status: active
+Needs: stdlib only
 """
 
 import argparse

@@ -59,6 +59,10 @@ during the 2026-08-26 fiction Phase A run.
 
 Usage:
     python3 dtc_step2_prepare.py
+
+Project: Personal Archaeology — Phase A support
+Status: done (one-shot, executed)
+Needs: stdlib only
 """
 import json
 import re

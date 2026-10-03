@@ -26,6 +26,10 @@ Usage:
     python3 writings_fuller_draft_rewrite.py --dry-run
     python3 writings_fuller_draft_rewrite.py --run
     python3 writings_fuller_draft_rewrite.py --apply "BigFrat"
+
+Project: Personal Archaeology — one-shot corrections
+Status: done (one-shot, executed)
+Needs: pip: anthropic; ANTHROPIC_API_KEY
 """
 
 import argparse

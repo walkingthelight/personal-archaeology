@@ -6,6 +6,9 @@ Every quoted span in detailed_description is verified verbatim against the sourc
 py scripts/essay_draft_build_requests.py.
 
 Status: active
+
+Project: Personal Archaeology shared layer (pa/)
+Needs: ANTHROPIC_API_KEY
 """
 from pa import paths
 from pa.batch.parsing import missing_fields, scan_fields

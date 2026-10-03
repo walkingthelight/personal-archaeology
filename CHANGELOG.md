@@ -2,7 +2,13 @@
 Code-only. Newest first. See `docs/CONVENTIONS.md`.
 
 ## 2026-10-03
-### Added — environment documented (review step 6, partly)
+### Added — headers on every script; INVENTORY.md generated (review step 6 completed)
+- **`Project:` / `Status:` / `Needs:` header lines on all 179 scripts, 36 `pa/`+`lib/` modules and 11 shell scripts** (Python: end of the module docstring; shell: comments after the shebang). Project and Status come from the 2026-09-30 review's classification (mapped to a closed word list, CONVENTIONS #1 — the statuses are proposals Carlos can adjust); `Needs:` is derived from the code (third-party imports, external programs, API key, Ollama, drives). Applied with a proof per file: the docstring equals the old one plus the appended lines and the rest of the AST is identical. 25 scripts had no docstring: they got a placeholder `(No description yet.)` line plus the header — not an invented description. Shell scripts got a one-line description each, written from reading them.
+- **`py scripts/gen_inventory.py`** generates `INVENTORY.md` (227 scripts/modules grouped by project: status, what it does, needs, `pa.paths` vs hardcoded paths, retired folders) and has `--check`. It also re-derives each Python script's needs and flags a `Needs:` that lags the code.
+- **`tests/test_headers.py`** (3 tests): headers valid and `Needs:` truthful for every script; `INVENTORY.md` equals the generator's output. **67 tests** pass.
+- The old hand-written inventory moved to `docs/history/INVENTORY-hand-written-until-2026-09-30.md` with a note (its project-by-project notes are still useful; its paths predate the move). `docs/review/script-inventory-2026-09-30.md` stays as the review's dated snapshot.
+- Findings: 25 scripts still need a real one-line description; 129 of 227 still hardcode absolute paths (the inventory's **Paths** column is the migration to-do list); the generator exempts itself from the Needs check (its program table would read as usage).
+### Added — environment documented (review step 6, part 1)
 - `requirements.txt` (core: anthropic, numpy, scipy, igraph, leidenalg, openpyxl, pdfplumber, Pillow, tqdm — exactly what live code imports) and `requirements-optional.txt` (osxphotos, photoscript, torch, python-docx for the paused/occasional tooling).
 - `_shell scripts/setup_env.sh` rewritten: it already pointed at a `requirements.txt` and `.venv` that did not exist; now derives the repo path from its own location, adds `--all` / `--fresh`, and installs into the gitignored `./.venv`.
 - **`pa/models.py`**: the one place Claude model IDs live (`SONNET = "claude-sonnet-5"`, `OPUS = "claude-opus-5-5"`, `OPUS_5 = "claude-opus-5"` — the values already in use; not bumped). 20 literals in 18 live scripts now reference it; each file's AST is identical to the original once the constants are substituted back.
@@ -11,7 +17,6 @@ Code-only. Newest first. See `docs/CONVENTIONS.md`.
 ### Changed
 - 33 scripts' shebang `#!/usr/bin/python3` (Apple's Python 3.9, no packages) → `#!/usr/bin/env python3`, matching the other 130. **Correction to my own earlier framing:** none of those 33 are executable (only 7 of 179 scripts are, all already on `env python3`), so this is consistency, not a live fix — direct `./script.py` launches never worked for them.
 ### Known issues
-- Not done from step 6: `Needs:` header lines in each script and a generated `INVENTORY.md` (the generated per-script inventory in `docs/review/` already carries Needs).
 - `mediainfo` and `demucs` are not installed here (see README); `py scripts/fix_hash_filename_dayone_ids.py` has a docstring with an invalid escape (`\``) that Python 3.14 only warns about.
 - The core pip packages were checked against the Python this Mac uses; `osxphotos` / `photoscript` / `torch` / `python-docx` were checked only as declared dependencies, not installed.
 

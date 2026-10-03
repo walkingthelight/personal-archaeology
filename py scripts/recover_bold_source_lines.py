@@ -28,6 +28,10 @@ Adds `Last Modified: 2026-09-07`. Reports the residual.
 Usage:
     python3 recover_bold_source_lines.py --dry-run
     python3 recover_bold_source_lines.py
+
+Project: Personal Archaeology — one-shot corrections
+Status: done (one-shot, executed)
+Needs: stdlib only
 """
 
 import argparse

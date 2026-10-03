@@ -38,6 +38,10 @@ to need resumability).
 Usage:
     python3 writings_step0_inventory.py --dry-run
     python3 writings_step0_inventory.py
+
+Project: Personal Archaeology — Writings/Vlog extraction
+Status: done
+Needs: stdlib only
 """
 
 import argparse

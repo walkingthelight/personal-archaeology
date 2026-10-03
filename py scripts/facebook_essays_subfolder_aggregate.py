@@ -32,6 +32,10 @@ Output (this pass's own Excavation Tools dir):
 
 Usage:
     ./facebook_essays_subfolder_aggregate.py
+
+Project: Personal Archaeology — Facebook classification passes
+Status: done (re-runnable)
+Needs: ANTHROPIC_API_KEY
 """
 
 import json

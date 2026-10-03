@@ -1,5 +1,10 @@
 #!/usr/bin/env python3
-"""Generate the review artifact HTML by embedding review_subset.json into the template."""
+"""Generate the review artifact HTML by embedding review_subset.json into the template.
+
+Project: ProseClean
+Status: paused
+Needs: stdlib only
+"""
 
 import json
 

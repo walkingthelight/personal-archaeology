@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# Project: Environment
 # setup_env.sh — create or update the repo's Python virtual environment (./.venv, gitignored).
 #
 # Usage (from anywhere):

@@ -15,6 +15,10 @@ was resolved from *this* source. A card with multiple sources whose Idea Date
 came from a different source is left untouched and reported, not guessed at.
 
 Dry-run by default; --execute to write.
+
+Project: Personal Archaeology — one-shot corrections
+Status: done (one-shot, executed)
+Needs: stdlib only
 """
 import argparse
 import json

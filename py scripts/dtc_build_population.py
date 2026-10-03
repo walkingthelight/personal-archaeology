@@ -39,6 +39,10 @@ poetry-lyrics is excluded entirely, on both sources.
 Usage:
     ./dtc_build_population.py             # build, write output
     ./dtc_build_population.py --dry-run   # report counts only
+
+Project: Personal Archaeology — Phase A batch passes
+Status: done (re-runnable)
+Needs: stdlib only
 """
 
 import argparse

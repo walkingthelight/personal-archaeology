@@ -1,5 +1,9 @@
 """
 pdf_ops.py — PDF scanning, downsampling, filename parsing, metadata helpers.
+
+Project: Shared library (lib/)
+Status: dormant (no active script imports lib/; seed of the shared library)
+Needs: programs: exiftool, pdfinfo
 """
 from __future__ import annotations
 

@@ -1,6 +1,10 @@
 # Conventions
 
-1. **Docstring = current behaviour.** Purpose, inputs, outputs, usage, `Status:` line (`active | deprecated | superseded-by <script>`). Never a stack of dated "corrections" — rewrite it so it is true now.
+1. **Docstring = current behaviour, plus three header lines.** Purpose (first sentence), inputs, outputs, usage — and at the end of the module docstring (shell: comments right after the shebang):
+   - `Project:` which project/group it belongs to;
+   - `Status:` starts with one of `active`, `blocked`, `done` (re-runnable / one-shot / finished experiment), `paused`, `dormant`, `superseded`, `unfinished`, `deprecated` (optional detail in parentheses);
+   - `Needs:` third-party packages, external programs, `ANTHROPIC_API_KEY`, Ollama, external drives, or `stdlib only`.
+   Never a stack of dated "corrections" — rewrite it so it is true now. **`INVENTORY.md` is generated from these lines** (`python3 "py scripts/gen_inventory.py"`); never edit it by hand. `tests/test_headers.py` fails if a header is missing, `Needs:` lags the code, or `INVENTORY.md` is stale.
 2. **History lives in git and `CHANGELOG.md`.** Code-only log, [Keep a Changelog](https://keepachangelog.com) style (Added / Changed / Deprecated / Removed / Fixed), newest first. Each entry names the script, the behaviour change, and anything else it affects. Project-level events (runs, data outcomes, archive decisions) stay in the Personal Archaeology `Project Log.md`.
 3. **Change behaviour, update the docstring in the same edit.** Re-read the header before finishing.
 4. **Deprecation:** move to `_deprecated/`, add a header stating why and what replaced it, add a `Deprecated`/`Removed` changelog entry. Not silent deletion.

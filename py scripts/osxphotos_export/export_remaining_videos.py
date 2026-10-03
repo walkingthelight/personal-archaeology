@@ -18,6 +18,10 @@ step.
 Usage:
     python3 export_remaining_videos.py --dry-run   # preview only, no copying
     python3 export_remaining_videos.py              # actually copy
+
+Project: M2_01 Photos → NewSpare
+Status: unfinished
+Needs: programs: ffprobe, mediainfo; external drive: NewSpare
 """
 
 import argparse

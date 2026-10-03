@@ -33,6 +33,10 @@ Desktop's decision once the real collision rate is known.
 Reads (never writes to) `source_uid_index.jsonl`, `facebook_text_extracted
 .jsonl`, `facebook_comments_text_extracted.jsonl`, `facebook_pre_pruning
 .jsonl`. Dry-run by default; --execute to write the sidecars.
+
+Project: Personal Archaeology — Facebook
+Status: done (re-runnable)
+Needs: stdlib only
 """
 
 import argparse

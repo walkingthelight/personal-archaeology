@@ -29,6 +29,10 @@ Expected JSONL record shape (one per line):
 
 "target_file" is relative to the archive's Ideas/ directory (i.e. the same
 root step2_print_cards.py writes new cards into).
+
+Project: Personal Archaeology — identity/registry infra
+Status: active
+Needs: stdlib only
 """
 
 import argparse

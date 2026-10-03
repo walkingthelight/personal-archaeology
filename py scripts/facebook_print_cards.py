@@ -48,6 +48,10 @@ exists on disk, matching `step2_print_cards.py`'s established convention.
 Usage:
     ./facebook_print_cards.py --dry-run
     ./facebook_print_cards.py
+
+Project: Personal Archaeology — Facebook
+Status: done (re-runnable)
+Needs: stdlib only
 """
 
 import argparse

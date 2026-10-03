@@ -6,6 +6,9 @@ scripts used before this file existed; changing one changes the model for every 
 which affects output and cost, so do it deliberately (see `docs/CONVENTIONS.md`).
 
 Status: active
+
+Project: Personal Archaeology shared layer (pa/)
+Needs: stdlib only
 """
 
 # Every Batch pass (tagging, drafting, scoring, treasure-map triage, Facebook passes, resonance

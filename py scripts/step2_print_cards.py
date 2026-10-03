@@ -36,6 +36,10 @@ Expected JSONL record shape (one per line):
 Archive root is hardcoded below to match this project's established
 folder structure post-migration (Personal_Archaeology_Self_Contained_Brief.md).
 Adjust ARCHIVE_ROOT if the archive ever moves again.
+
+Project: Personal Archaeology — identity/registry infra
+Status: active
+Needs: stdlib only
 """
 
 import argparse

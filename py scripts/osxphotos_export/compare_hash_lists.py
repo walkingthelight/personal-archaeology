@@ -7,6 +7,10 @@ both, what's only in A, and what's only in B.
 Usage:
     python3 compare_hash_lists.py --a m2_01_hashes.csv --a-label M2_01 \\
         --b newspare_hashes.csv --b-label NewSpare --out compare_result.csv
+
+Project: M2_01 Photos → NewSpare
+Status: paused
+Needs: stdlib only
 """
 
 import argparse

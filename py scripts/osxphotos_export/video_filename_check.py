@@ -9,6 +9,10 @@ Read-only. Writes a refined "still truly unmatched" list.
 
 Usage:
     python3 video_filename_check.py
+
+Project: M2_01 Photos → NewSpare
+Status: unfinished
+Needs: external drive: NewSpare
 """
 
 import csv

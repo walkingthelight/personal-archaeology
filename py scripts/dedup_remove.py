@@ -19,6 +19,10 @@ removed are reported as not-found rather than erroring.
 Usage:
     python3 dedup_remove.py --dry-run
     python3 dedup_remove.py --apply
+
+Project: Personal Archaeology — one-shot corrections
+Status: done (one-shot, executed)
+Needs: programs: trash
 """
 import argparse
 import json

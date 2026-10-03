@@ -10,6 +10,10 @@ along for the human reviewer (see the design discussion in treasure_map/README.m
 
 Usage:
     ./treasuremap_dayone_build_index.py
+
+Project: Personal Archaeology — Phase A batch passes
+Status: done (re-runnable)
+Needs: stdlib only
 """
 
 import json

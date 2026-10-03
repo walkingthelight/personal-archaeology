@@ -1,5 +1,9 @@
 """
 ffprobe.py — Video probing via ffprobe (JSON output), stream parsing, metadata extraction.
+
+Project: Shared library (lib/)
+Status: dormant (no active script imports lib/; seed of the shared library)
+Needs: programs: ffprobe
 """
 from __future__ import annotations
 

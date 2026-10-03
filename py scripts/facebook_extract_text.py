@@ -22,6 +22,10 @@ Output: Archive Index/facebook_text_extracted.jsonl
   {uid, text_raw, text, mojibake_fixed}
 
 Dry-run by default; --execute to write.
+
+Project: Personal Archaeology — Facebook
+Status: done (re-runnable)
+Needs: stdlib only
 """
 
 import argparse

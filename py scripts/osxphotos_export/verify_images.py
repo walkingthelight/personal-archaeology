@@ -21,6 +21,10 @@ Fixes vs. the previous version:
 
 Usage:
     python3 verify_images.py
+
+Project: M2_01 Photos → NewSpare
+Status: paused
+Needs: pip: osxphotos; external drive: M2_01, NewSpare; Photos.app library
 """
 
 import csv

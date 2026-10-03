@@ -26,6 +26,10 @@ Only touches cards whose current SF line is unresolved
 Usage:
     python3 fix_body_lj_ids.py --dry-run
     python3 fix_body_lj_ids.py
+
+Project: Personal Archaeology — one-shot corrections
+Status: done (one-shot, executed)
+Needs: stdlib only
 """
 
 import argparse

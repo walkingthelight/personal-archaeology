@@ -18,6 +18,10 @@ None were -- all 24 are genuinely new canonical additions.
 
 Backs up all three JSON files before writing. Idempotent: exits early if
 already applied.
+
+Project: Personal Archaeology — Phase A support
+Status: done (one-shot, executed)
+Needs: stdlib only
 """
 import json
 import shutil

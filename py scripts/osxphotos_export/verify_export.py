@@ -9,6 +9,10 @@ Usage:
     python3 verify_export.py            # random sample of 300 files
     python3 verify_export.py 1000       # random sample of 1000 files
     python3 verify_export.py all        # full verification (slow, hours)
+
+Project: M2_01 Photos → NewSpare
+Status: superseded
+Needs: pip: osxphotos; external drive: M2_01, NewSpare; Photos.app library
 """
 
 import csv

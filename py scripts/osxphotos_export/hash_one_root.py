@@ -21,6 +21,10 @@ that's been implicated in the enclosure's kernel panics.
 Usage:
     python3 hash_one_root.py --root /Volumes/M2_01/Photos/Photos\\ Library.photoslibrary/originals --out m2_01_hashes.csv
     python3 hash_one_root.py --root /Volumes/NewSpare --out newspare_hashes.csv --timeout 180
+
+Project: M2_01 Photos → NewSpare
+Status: paused
+Needs: stdlib only
 """
 
 import argparse

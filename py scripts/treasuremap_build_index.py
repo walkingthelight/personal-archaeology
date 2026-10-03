@@ -15,6 +15,10 @@ LiveJournal files (see Making_Treasure_Maps.md discussion on this point).
 
 Usage:
     ./treasuremap_build_index.py
+
+Project: Personal Archaeology — Phase A batch passes
+Status: done (re-runnable)
+Needs: stdlib only
 """
 
 import json

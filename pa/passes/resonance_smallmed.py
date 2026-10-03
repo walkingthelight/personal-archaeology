@@ -6,6 +6,9 @@ must reference cards in the unit). Retry for this run was never needed.
 Request-building (the prompt) stays in py scripts/phaseB_smallmed_production_build_requests.py.
 
 Status: active
+
+Project: Personal Archaeology shared layer (pa/)
+Needs: ANTHROPIC_API_KEY
 """
 import json
 

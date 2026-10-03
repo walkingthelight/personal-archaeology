@@ -26,6 +26,10 @@ review lists, not blockers, matching the prototype's own established
 
 Usage:
     ./facebook_tagging_aggregate.py
+
+Project: Personal Archaeology — Facebook classification passes
+Status: done (re-runnable)
+Needs: stdlib only
 """
 
 import json

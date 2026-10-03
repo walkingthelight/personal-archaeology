@@ -37,6 +37,10 @@ Usage:
     python3 model_selection_test.py --dry-run
     python3 model_selection_test.py --sample 3     # first 3 anchors only, both models
     python3 model_selection_test.py                # full 36-anchor run, both models
+
+Project: Personal Archaeology — Phase A support
+Status: done (one-shot, executed)
+Needs: pip: anthropic; ANTHROPIC_API_KEY
 """
 
 import argparse

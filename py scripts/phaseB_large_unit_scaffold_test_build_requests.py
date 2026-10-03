@@ -34,6 +34,10 @@ original production pass's live files) -- writes to new
 Usage:
     ./phaseB_large_unit_scaffold_test_build_requests.py --dry-run
     ./phaseB_large_unit_scaffold_test_build_requests.py
+
+Project: Personal Archaeology — resonance experiments
+Status: done (finished experiment)
+Needs: stdlib only
 """
 
 import argparse

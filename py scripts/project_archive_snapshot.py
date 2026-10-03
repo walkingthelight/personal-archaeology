@@ -50,6 +50,10 @@ describes the snapshot series, not any one snapshot).
 Usage:
     ./project_archive_snapshot.py            # today's snapshot
     ./project_archive_snapshot.py --level 19  # zstd compression level (default 19)
+
+Project: Personal Archaeology — identity/registry infra
+Status: active
+Needs: stdlib only
 """
 
 import argparse

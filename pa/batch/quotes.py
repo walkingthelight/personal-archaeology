@@ -26,6 +26,9 @@ isn't the kind of factual claim this check exists to catch, and short phrases oc
 collide with unrelated source text by coincidence.
 
 Status: active
+
+Project: Personal Archaeology shared layer (pa/)
+Needs: stdlib only
 """
 import re
 

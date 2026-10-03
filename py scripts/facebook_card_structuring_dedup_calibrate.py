@@ -19,6 +19,10 @@ procedure rather than guessing a round number:
 
 Usage:
     ./facebook_card_structuring_dedup_calibrate.py
+
+Project: Personal Archaeology — Facebook
+Status: done (re-runnable)
+Needs: pip: numpy; Ollama (qwen3-embedding:4b)
 """
 
 import json

@@ -11,6 +11,9 @@ Request-building (the prompt) stays in py scripts/phaseB_resonance_build_request
 also uses to rebuild each unit's request from the candidates file.
 
 Status: active
+
+Project: Personal Archaeology shared layer (pa/)
+Needs: pip: anthropic; ANTHROPIC_API_KEY
 """
 import json
 import sys

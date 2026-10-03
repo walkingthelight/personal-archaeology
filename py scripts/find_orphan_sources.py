@@ -29,6 +29,10 @@ not deduped, not flagged.
 Usage:
     python3 find_orphan_sources.py
     python3 find_orphan_sources.py --report   # also writes orphan_sources_report.json
+
+Project: Personal Archaeology — identity/registry infra
+Status: active
+Needs: stdlib only
 """
 
 import argparse

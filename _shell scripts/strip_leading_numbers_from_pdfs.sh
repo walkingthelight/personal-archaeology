@@ -1,4 +1,8 @@
 #!/bin/zsh
+# Strips leading numbers from PDF filenames in the iCloud Sheet Music folder.
+# Project: PDF / sheet-music utilities (2025)
+# Status: dormant
+# Needs: iCloud Drive 'Sheet Music' folder; standard macOS tools only (find, mv, sed)
 
 find "/Users/carlosdeleon/Library/Mobile Documents/com~apple~CloudDocs/Sheet Music" \
   -type f -name '[0-9]*.pdf' -print0 | \

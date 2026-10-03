@@ -47,6 +47,10 @@ full-inventory rebuild rather than incremental patching.
 Usage:
     ./facebook_vignette_recategorize.py --dry-run
     ./facebook_vignette_recategorize.py
+
+Project: Personal Archaeology — Facebook classification passes
+Status: done (re-runnable)
+Needs: stdlib only
 """
 
 import argparse

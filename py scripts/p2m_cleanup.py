@@ -1,3 +1,10 @@
+"""
+(No description yet.)
+
+Project: pdf → MuseScore
+Status: active
+Needs: pip: pdfplumber; programs: Audiveris
+"""
 import json, re, collections, copy, sys
 import xml.etree.ElementTree as ET
 import pdfplumber

@@ -29,6 +29,10 @@ Usage:
     ./essay_draft_build_requests.py             # build the full population
     ./essay_draft_build_requests.py --dry-run    # report counts, write nothing
     ./essay_draft_build_requests.py --sample 5   # only the first 5 unique posts
+
+Project: Personal Archaeology — Phase A batch passes
+Status: done (re-runnable)
+Needs: stdlib only
 """
 
 import argparse

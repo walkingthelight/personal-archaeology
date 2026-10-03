@@ -1,3 +1,10 @@
+"""
+(No description yet.)
+
+Project: pdf → MuseScore
+Status: active
+Needs: pip: pdfplumber
+"""
 import pdfplumber, json, collections, sys
 import xml.etree.ElementTree as ET
 geo=json.load(open('omrgeo.json')); pdf=pdfplumber.open('chand.pdf'); K=300/72

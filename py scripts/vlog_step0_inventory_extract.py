@@ -51,6 +51,10 @@ Usage:
     python3 vlog_step0_inventory_extract.py --dry-run
     python3 vlog_step0_inventory_extract.py
     python3 vlog_step0_inventory_extract.py --limit 10 --dry-run   # smoke test
+
+Project: Personal Archaeology — Writings/Vlog extraction
+Status: blocked (waits on the 18 pending Vlog dedup flags)
+Needs: stdlib only
 """
 
 import argparse
