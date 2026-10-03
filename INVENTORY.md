@@ -4,7 +4,7 @@
 
 Status values: `active`, `blocked`, `done` (re-runnable / one-shot / finished experiment), `paused`, `dormant`, `superseded`, `unfinished`. Statuses were assigned in the 2026-09-30 script review (see `docs/review/`) and are the owner's to adjust. **Paths:** `pa.paths` = reads locations from `pa/paths.py` (enforced by `tests/test_no_hardcoded_paths.py`); `hardcoded` would mean absolute paths in the code. `Needs:` is derived from the code (third-party imports, external programs, API key, Ollama, drives) and checked against the header.
 
-**228 scripts and modules** — 92 done, 66 active, 39 dormant, 21 paused, 4 unfinished, 3 blocked, 3 superseded.
+**229 scripts and modules** — 92 done, 67 active, 39 dormant, 21 paused, 4 unfinished, 3 blocked, 3 superseded.
 
 ## Environment
 
@@ -152,6 +152,7 @@ Status values: `active`, `blocked`, `done` (re-runnable / one-shot / finished ex
 | `py scripts/essay_draft_build_population.py` | done (re-runnable) | Step 1 of the Essay Draft pass. | stdlib only | pa.paths |
 | `py scripts/essay_draft_build_print.py` | active | Turns an essay-draft round's index (essay_drafts_<tag>.json, from essay_draft_build_index.py) into the JSONL that step2_print_cards.py prints into the live Catalog. | stdlib only | pa.paths |
 | `py scripts/essay_draft_build_requests.py` | done (re-runnable) | Step 2 of the Essay Draft pass. | stdlib only | pa.paths |
+| `py scripts/essay_draft_stamp_cards.py` | active | Adds the date block and `## Source Files` to the cards just printed from an essay-draft round (essay_draft_build_print.py -> step2_print_cards.py), from the draft records | stdlib only | pa.paths |
 | `py scripts/essay_scoring_build_population.py` | done (re-runnable) | Step 1 of the Essay-Worthy Backlog Scoring project (Part C — see Essay_Scoring_Backlog_Brief.md, JSON Work/JSON Work folder, section 11). | stdlib only | pa.paths |
 | `py scripts/essay_scoring_build_queue.py` | done (re-runnable) | Step 5 (final) of the Essay-Worthy Backlog Scoring project (Part C — see Essay_Scoring_Backlog_Brief.md section 11). | stdlib only | pa.paths |
 | `py scripts/essay_scoring_build_requests.py` | done (re-runnable) | Step 2 of the Essay-Worthy Backlog Scoring project (Part C — see Essay_Scoring_Backlog_Brief.md section 11). | stdlib only | pa.paths |

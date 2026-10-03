@@ -2,6 +2,9 @@
 Code-only. Newest first. See `docs/CONVENTIONS.md`.
 
 ## 2026-10-03
+### Added — `essay_draft_stamp_cards.py` (date block + Source Files for a fresh essay round)
+- Adds the date block and `## Source Files` to cards printed from an essay-draft round, from the draft records' exact ids (post, comment, and the comment ids bundled into the model's source text) and the source UID index — no title/date guessing, unlike `backfill_source_files.py` (which reported "needs a human pick" for these). Comment-origin cards get the comment line plus a parent-post line, because the draft was written from both. Idempotent, `--apply` required to write, unresolvable cards reported and left alone. Run it before `mint_card_uids.py` (that anchors on `Idea Date:`).
+- **Orphan round applied (2026-10-03):** 75 cards stamped (11 post, 39 post + bundled comments, 25 comment-origin), 0 problems; then `mint_card_uids.py --apply` (index backed up as `card_uid_index.pre-orphan-essays-2026-10-03.jsonl.bak`): 11,128 → 11,203 rows, every old uid and path unchanged, all new header/section shapes verified.
 ### Added — orphan essay round: merge, index, print file (no live archive writes yet)
 - **`essay_draft_build_index.py --include-flagged`** accepts drafts the quote check flagged (Carlos, 2026-10-03: the remaining flags were judged non-substantive, so the 45 are taken as-is); they are marked `quote_flags_accepted` with the flag text in the output. Default behaviour unchanged.
 - **New `essay_draft_build_print.py`**: `essay_drafts_<tag>.json` → `essay_print_<tag>.jsonl` for `step2_print_cards.py`. Subfolder = the draft's `suggested_category`, filename = title with `/` → `⁄` (the same rule as `facebook_print_cards.py`; quotes/colons/`?` are in hundreds of live filenames). It holds back, rather than guessing, any card with a missing subfolder, a control character, or a filename collision with a live card or within the round. Never overwrites its output.
