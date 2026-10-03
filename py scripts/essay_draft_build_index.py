@@ -27,6 +27,7 @@ Usage:
     ./essay_draft_build_index.py             # build and write both files
     ./essay_draft_build_index.py --dry-run   # report counts, write nothing
     ./essay_draft_build_index.py --population essay_draft_queue_orphans.json --tag orphans_2026-10-03
+        # (add --include-flagged to accept drafts the quote check flagged)
         # follow-up round: reads essay_draft_parsed_<tag>.json, writes essay_drafts_<tag>.json and
         # essay_draft_pending_<tag>.json (never overwritten when --tag is given)
 
@@ -72,6 +73,9 @@ def main():
     ap.add_argument("--dry-run", action="store_true", help="report counts, write nothing")
     ap.add_argument("--population", type=Path, default=POPULATION_PATH,
                     help="population file (default essay_draft_population.json; a bare name is read from Archive Index/)")
+    ap.add_argument("--include-flagged", action="store_true",
+                    help="treat drafts flagged by the quote check as clean (a human decision, e.g. the flags were judged "
+                         "non-substantive); they are marked quote_flags_accepted in the output")
     ap.add_argument("--tag", help="read essay_draft_parsed_<tag>.json; write essay_drafts_<tag>.json and "
                                   "essay_draft_pending_<tag>.json instead of the originals (never overwritten)")
     args = ap.parse_args()
@@ -86,7 +90,8 @@ def main():
     population = json.loads(population_path.read_text(encoding="utf-8"))
     parsed_data = json.loads(parsed_path.read_text(encoding="utf-8"))
     parsed = parsed_data["parsed"]
-    flagged_ids = set(parsed_data["flagged"].keys())
+    flagged_ids = set() if args.include_flagged else set(parsed_data["flagged"].keys())
+    accepted_flags = parsed_data["flagged"] if args.include_flagged else {}
 
     drafts = []
     pending = []
@@ -124,6 +129,8 @@ def main():
             "suggested_category": rec["suggested_category"],
             "scoring_summary": rec["summary"],
         }
+        if custom_id in accepted_flags:
+            entry["quote_flags_accepted"] = accepted_flags[custom_id]
         for f in OPEN_QUESTION_FIELDS:
             entry[f] = draft[f]
         drafts.append(entry)

@@ -2,6 +2,10 @@
 Code-only. Newest first. See `docs/CONVENTIONS.md`.
 
 ## 2026-10-03
+### Added — orphan essay round: merge, index, print file (no live archive writes yet)
+- **`essay_draft_build_index.py --include-flagged`** accepts drafts the quote check flagged (Carlos, 2026-10-03: the remaining flags were judged non-substantive, so the 45 are taken as-is); they are marked `quote_flags_accepted` with the flag text in the output. Default behaviour unchanged.
+- **New `essay_draft_build_print.py`**: `essay_drafts_<tag>.json` → `essay_print_<tag>.jsonl` for `step2_print_cards.py`. Subfolder = the draft's `suggested_category`, filename = title with `/` → `⁄` (the same rule as `facebook_print_cards.py`; quotes/colons/`?` are in hundreds of live filenames). It holds back, rather than guessing, any card with a missing subfolder, a control character, or a filename collision with a live card or within the round. Never overwrites its output.
+- **Orphan round state:** sample (5) + rest (70) merged into `essay_draft_parsed_orphans_2026-10-03.json` (75 parsed, 0 errors/missing); index `essay_drafts_orphans_2026-10-03.json` (75); print dry run: 75 printable, 0 held.
 ### Fixed — quote checker no longer misreads inch marks (shared `pa/batch/quotes.py`)
 - **Cause (not apostrophes, as first assumed):** quoted source material containing an inch mark (`32" waist`, or the model's escaped `32\" waist`) put a bare `"` inside a span and flipped every later pairing, so the checker tested the model's own prose as if it were a quote — 28 false flags on one orphan draft alone.
 - **Fix:** only when the plain pairing finds problems, a span may stretch across inner `"` marks that directly follow a digit or a backslash; fewest unmatched segments wins, then most verified text, then the plain pairing. `normalize_for_match` also drops a backslash before a quote mark. Stretching across ordinary quote marks is deliberately not allowed.
