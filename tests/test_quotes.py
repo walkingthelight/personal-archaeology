@@ -44,6 +44,27 @@ class Quotes(unittest.TestCase):
         self.assertEqual(check("id1", {"detailed_description": 'x "a long enough quote"'}, {}),
                          ["source text not found for detailed_description quote verification"])
 
+    # A bare double quote inside the quoted source (an inch mark) used to flip every later pairing,
+    # so the model's own prose got checked as if it were a quote.
+    INCH_SRC = "The rule: 6'1 170lb guys with 32\" waists can not have a fat ass. Then he moved on to other things entirely."
+
+    def test_inch_mark_inside_a_quote_does_not_misalign_pairing(self):
+        text = 'He opens with "6\'1 170lb guys with 32" waists can not have a \'fat ass\'" and then moves on to a big list of other things.'
+        self.assertEqual(verify_quotes(text, self.INCH_SRC), [])
+
+    def test_a_real_misquote_next_to_an_inch_mark_is_still_flagged(self):
+        text = 'He opens with "6\'1 170lb guys with 32" waists can not have a \'fat ass\'" and says "he moved on to unrelated things entirely".'
+        problems = verify_quotes(text, self.INCH_SRC)
+        self.assertEqual(len(problems), 1)
+        self.assertIn("unrelated things entirely", problems[0])
+
+    def test_realignment_never_adds_flags_on_clean_or_misquoted_text(self):
+        src = "the Parade book bought for Jeff and a candle and a frame"
+        clean = 'the "Parade" book bought "for Jeff, not for me" and "a candle"'
+        problems = verify_quotes(clean, src)
+        self.assertEqual(len(problems), 1)   # not stretched across ordinary quote marks, so not hidden
+        self.assertIn("for Jeff, not for me", problems[0])
+
 
 if __name__ == "__main__":
     unittest.main()
