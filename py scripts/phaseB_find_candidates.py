@@ -30,7 +30,7 @@ Two modes:
             neighbor pairs (both cards rank each other in their own top-K --
             a stronger signal than one-directional similarity alone), filter
             by --threshold, and write every surviving pair once (deduped,
-            card_a < card_b) to phaseB_candidates.jsonl, sorted by
+            card_a < card_b) to --out (default phaseB_candidate_pairs.jsonl), sorted by
             similarity descending.
 
 Usage:
@@ -54,7 +54,11 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))  # repo root, for `
 from pa import paths  # noqa: E402
 
 EMBEDDINGS_PATH = paths.ARCHIVE_INDEX / "phaseB_embeddings.jsonl"
-OUTPUT_PATH = paths.ARCHIVE_INDEX / "phaseB_candidates.jsonl"
+# NOT "phaseB_candidates.jsonl": that name belongs to the review-UNIT file written by
+# phaseB_build_candidates.py (consumed by the resonance retry). This script writes PAIRS, and writing
+# them under that name overwrote the original unit file on 2026-09-22. Default output is distinct and
+# an existing file is never overwritten without --overwrite.
+DEFAULT_OUTPUT = paths.ARCHIVE_INDEX / "phaseB_candidate_pairs.jsonl"
 def load_embeddings():
     keys, vectors = [], []
     with EMBEDDINGS_PATH.open(encoding="utf-8") as f:
@@ -123,7 +127,7 @@ def run_stats(keys, sim, sample_n=8):
             print(f"      {sim[i, j]:.4f}  {keys[j]}")
 
 
-def run_candidates(keys, sim, top_k, threshold, dry_run):
+def run_candidates(keys, sim, top_k, threshold, dry_run, output_path, overwrite=False):
     n = sim.shape[0]
     neighbors = top_k_indices(sim, top_k)  # shape (n, top_k)
     neighbor_sets = [set(row.tolist()) for row in neighbors]
@@ -159,11 +163,13 @@ def run_candidates(keys, sim, top_k, threshold, dry_run):
             print(f"  {r['similarity']:.4f}{flag}  {r['card_a']}  <->  {r['card_b']}")
         return
 
-    OUTPUT_PATH.parent.mkdir(parents=True, exist_ok=True)
-    with OUTPUT_PATH.open("w", encoding="utf-8") as f:
+    if output_path.exists() and not overwrite:
+        raise SystemExit(f"Refusing to overwrite {output_path} (pass --overwrite, or choose another --out).")
+    output_path.parent.mkdir(parents=True, exist_ok=True)
+    with output_path.open("w", encoding="utf-8") as f:
         for r in results:
             f.write(json.dumps(r, ensure_ascii=False) + "\n")
-    print(f"\nWrote {len(results)} candidate pairs to {OUTPUT_PATH}")
+    print(f"\nWrote {len(results)} candidate pairs to {output_path}")
     print("This is a recall/triage list only -- every pair still needs a reasoning")
     print("pass against the sec6a.1 rubric before any cross-reference note is written.")
 
@@ -174,6 +180,10 @@ def main():
     parser.add_argument("--top-k", type=int, default=15, help="neighbors considered per card (default 15)")
     parser.add_argument("--threshold", type=float, default=None, help="minimum cosine similarity to keep a pair")
     parser.add_argument("--dry-run", action="store_true", help="report candidates without writing output")
+    parser.add_argument("--out", type=Path, default=DEFAULT_OUTPUT,
+                        help="output file for the pairs (default: Archive Index/phaseB_candidate_pairs.jsonl; "
+                             "a bare name goes in Archive Index/)")
+    parser.add_argument("--overwrite", action="store_true", help="allow replacing an existing output file")
     args = parser.parse_args()
 
     if not EMBEDDINGS_PATH.exists():
@@ -189,7 +199,8 @@ def main():
     if args.threshold is None:
         raise SystemExit("--threshold is required unless --stats is passed. Run --stats first to pick one.")
 
-    run_candidates(keys, sim, args.top_k, args.threshold, args.dry_run)
+    out = args.out if args.out.is_absolute() else paths.ARCHIVE_INDEX / args.out
+    run_candidates(keys, sim, args.top_k, args.threshold, args.dry_run, out, args.overwrite)
 
 
 if __name__ == "__main__":

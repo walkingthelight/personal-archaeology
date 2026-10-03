@@ -161,7 +161,12 @@ def retry(spec=SPEC, custom_ids=None, client=None, out=print, dry_run=False, max
 
     for p in (candidates_path, spec.manifest_path, spec.parsed_path):
         if not p.exists():
-            raise SystemExit(f"Required input not found: {p}")
+            hint = ""
+            if p == candidates_path:
+                hint = (" (this is the review-UNIT file; the original was overwritten 2026-09-22 and cannot be rebuilt"
+                        " mechanically. Pass the unit file explicitly, e.g. Archive Index/phaseB_new_review_units_*.json."
+                        " phaseB_find_candidates.py writes PAIRS, not units)")
+            raise SystemExit(f"Required input not found: {p}{hint}")
 
     t0 = time.time()
     units_by_id = _load_units_by_id(candidates_path)

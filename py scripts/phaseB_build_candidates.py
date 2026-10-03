@@ -62,7 +62,7 @@ Usage:
     python3 phaseB_build_candidates.py --dry-run
 
 Project: Personal Archaeology — resonance (Phase B)
-Status: active
+Status: blocked (reads Sept 4 experiment artifacts with stale paths; hand-tuned for the old card population; cannot run on the current catalog)
 Needs: pip: numpy
 """
 

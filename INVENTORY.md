@@ -4,7 +4,7 @@
 
 Status values: `active`, `blocked`, `done` (re-runnable / one-shot / finished experiment), `paused`, `dormant`, `superseded`, `unfinished`. Statuses were assigned in the 2026-09-30 script review (see `docs/review/`) and are the owner's to adjust. **Paths:** `pa.paths` = reads locations from `pa/paths.py` (enforced by `tests/test_no_hardcoded_paths.py`); `hardcoded` would mean absolute paths in the code. `Needs:` is derived from the code (third-party imports, external programs, API key, Ollama, drives) and checked against the header.
 
-**227 scripts and modules** — 92 done, 66 active, 39 dormant, 21 paused, 4 unfinished, 3 superseded, 2 blocked.
+**227 scripts and modules** — 92 done, 65 active, 39 dormant, 21 paused, 4 unfinished, 3 blocked, 3 superseded.
 
 ## Environment
 
@@ -237,7 +237,7 @@ Status values: `active`, `blocked`, `done` (re-runnable / one-shot / finished ex
 
 | Script | Status | What it does | Needs | Paths |
 |---|---|---|---|---:|
-| `py scripts/phaseB_build_candidates.py` | active | Regenerates `phaseB_candidates.jsonl` as the single, final combination of every population the resonance-review clustering project has now resolved, per the "Once this co | pip: numpy | pa.paths |
+| `py scripts/phaseB_build_candidates.py` | blocked (reads Sept 4 experiment artifacts with stale paths; hand-tuned for the old card population; cannot run on the current catalog) | Regenerates `phaseB_candidates.jsonl` as the single, final combination of every population the resonance-review clustering project has now resolved, per the "Once this co | pip: numpy | pa.paths |
 | `py scripts/phaseB_find_candidates.py` | active | Phase B, step 2: turn phaseB_embeddings.jsonl (one 2560-dim vector per live JTI catalog card, from phaseB_generate_embeddings.py) into a shortlist of candidate cross-refe | pip: numpy | pa.paths |
 | `py scripts/phaseB_generate_embeddings.py` | active | Phase B, step 1: generate one embedding vector per live JTI catalog card, via a local Ollama server running qwen3-embedding:4b (see Finalized JTI_Batch_Drafting_Pipeline_ | Ollama (qwen3-embedding:4b) | pa.paths |
 | `py scripts/phaseB_mark_new_isolates.py` | active | Mechanically marks the 5 new isolate cards surfaced by the 2026-09-24 post-cleanup review-unit re-cluster (`phaseB_review_units_recluster_check.py`) as reviewed with zero | stdlib only | pa.paths |
