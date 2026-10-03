@@ -1,4 +1,4 @@
-#!/usr/bin/python3
+#!/usr/bin/env python3
 """Audits the OpenAI-based proofreading/structuring pass that was run over
 vlog transcripts, by diffing each `_Proofread/<year>/P_*.txt` file (still at
 `projects in work/Just_The_Ideas/Sources/vlog transcripts/_Proofread/` — not

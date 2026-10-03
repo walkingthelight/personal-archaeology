@@ -1,4 +1,4 @@
-#!/usr/bin/python3
+#!/usr/bin/env python3
 """Batch (async, 50% off) version of the prose-clean pipeline for the full archive.
 
 Reuses all the validated logic from process_posts.py (comment filter, hard-skip

@@ -21,3 +21,10 @@ Scripts operate on data that lives elsewhere (e.g. `_Claude Working Folder/_Pers
 
 ## Working rules
 See `docs/CONVENTIONS.md`. In short: docstring = current behaviour only; history lives in git + `CHANGELOG.md`; one shared path config; deprecate by moving to `_deprecated/`, never silent deletion; commit only when asked.
+
+## Environment
+- **Python 3.14** (python.org framework build). Create the repo's venv with `_shell scripts/setup_env.sh` (`--all` adds `requirements-optional.txt`: photos, torch, python-docx; `--fresh` rebuilds). `requirements.txt` lists exactly what live code imports; `tests/test_environment.py` fails if the two drift apart. Run scripts with `python3 "py scripts/<name>.py"` (or the venv's python) — scripts are not executable.
+- **API:** `ANTHROPIC_API_KEY` (environment variable; read by the SDK). Model IDs live only in `pa/models.py`.
+- **Local models (Ollama):** `qwen3-embedding:4b` (embeddings: resonance, dedup passes; server on `127.0.0.1:11434`) and `qwen2.5vl:7b` (`smi_extract_works.py` ToC extraction).
+- **External programs** (not pip packages). Present on this Mac as of 2026-10-03: `ffprobe`/`ffmpeg` (photo/video tooling, also at `/Applications/ffmpegstuff/`), `exiftool`, poppler (`pdftoppm`, `pdftotext`, `pdfinfo`), Audiveris and MuseScore 4 (pdf-to-musescore `p2m_*`), `ollama`, macOS built-ins `textutil`/`trash`/`xattr`. **Not installed:** `mediainfo` (video metadata scripts), `demucs` (`extract_makemusic_vocals.py`).
+- **Data locations** are in `pa/paths.py`; scripts write run output to the archive's own folders or the gitignored `_local_data/`.

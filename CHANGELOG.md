@@ -1,6 +1,21 @@
 # Changelog
 Code-only. Newest first. See `docs/CONVENTIONS.md`.
 
+## 2026-10-03
+### Added — environment documented (review step 6, partly)
+- `requirements.txt` (core: anthropic, numpy, scipy, igraph, leidenalg, openpyxl, pdfplumber, Pillow, tqdm — exactly what live code imports) and `requirements-optional.txt` (osxphotos, photoscript, torch, python-docx for the paused/occasional tooling).
+- `_shell scripts/setup_env.sh` rewritten: it already pointed at a `requirements.txt` and `.venv` that did not exist; now derives the repo path from its own location, adds `--all` / `--fresh`, and installs into the gitignored `./.venv`.
+- **`pa/models.py`**: the one place Claude model IDs live (`SONNET = "claude-sonnet-5"`, `OPUS = "claude-opus-5-5"`, `OPUS_5 = "claude-opus-5"` — the values already in use; not bumped). 20 literals in 18 live scripts now reference it; each file's AST is identical to the original once the constants are substituted back.
+- `tests/test_environment.py` (5 tests): every third-party import is declared, every core requirement is used, no model-ID literal outside `pa/models.py`, pinned model values unchanged, `setup_env.sh` points at real files. README gained an "Environment" section (Python, API key, Ollama models, external programs present/missing); CONVENTIONS #12.
+- **Verified:** `pip install --dry-run -r requirements.txt` resolves; a fresh venv built from `requirements.txt` (Python 3.14, wheels for igraph/leidenalg available, ~19 s) runs all **64 tests** green, including under `anthropic` 1.11.0 (the system has 0.111.0 — the minimums in `requirements.txt` hold for both).
+### Changed
+- 33 scripts' shebang `#!/usr/bin/python3` (Apple's Python 3.9, no packages) → `#!/usr/bin/env python3`, matching the other 130. **Correction to my own earlier framing:** none of those 33 are executable (only 7 of 179 scripts are, all already on `env python3`), so this is consistency, not a live fix — direct `./script.py` launches never worked for them.
+### Known issues
+- Not done from step 6: `Needs:` header lines in each script and a generated `INVENTORY.md` (the generated per-script inventory in `docs/review/` already carries Needs).
+- `mediainfo` and `demucs` are not installed here (see README); `py scripts/fix_hash_filename_dayone_ids.py` has a docstring with an invalid escape (`\``) that Python 3.14 only warns about.
+- The core pip packages were checked against the Python this Mac uses; `osxphotos` / `photoscript` / `torch` / `python-docx` were checked only as declared dependencies, not installed.
+
+
 ## 2026-09-30
 Baseline commit `8ce18e1`; deprecations, review docs and this changelog committed after it. Git identity set to Carlos Deleon <carlosdeleon@users.noreply.github.com> (baseline commit keeps the auto-generated author).
 ### Added — every remaining batch pass ported; post-review baseline

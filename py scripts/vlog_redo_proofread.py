@@ -1,4 +1,4 @@
-#!/usr/bin/python3
+#!/usr/bin/env python3
 """Redo prose-cleaning for the 18 vlog transcripts where the prior (non-Claude,
 OpenAI-based) proofreading pass silently truncated the output — see
 projects in work/ProseClean/README.md and vlog_proofread_diff_audit.py.
@@ -21,6 +21,9 @@ from pathlib import Path
 
 import anthropic
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))  # repo root, for `pa`
+from pa import models  # noqa: E402
+
 PROSECLEAN_DIR = Path(
     "/Users/carlosdeleon/_Claude Working Folder/projects in work/ProseClean"
 )
@@ -32,7 +35,7 @@ OUTPUT_DIR = PROSECLEAN_DIR / "Redone"
 FLAGGED_DIR = PROSECLEAN_DIR / "Redone_flagged"
 PARTIAL_DIR = PROSECLEAN_DIR / "Redone_partial"
 
-MODEL = "claude-sonnet-5"
+MODEL = models.SONNET
 FLAG_SENTINEL = "I don't know what to do with this."
 FLAG_SENTINEL_CORE = "I don't know what to do with this"  # match regardless of trailing punctuation (":" vs ".")
 CALL_TIMEOUT_SECONDS = 180  # guardrail: abort a single call if it runs this long (likely runaway thinking)

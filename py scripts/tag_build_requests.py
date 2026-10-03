@@ -1,4 +1,4 @@
-#!/usr/bin/python3
+#!/usr/bin/env python3
 """Step 2 of the JTI Entry Tagging pass (catalog cards only).
 
 Reads tag_population.json (built by tag_build_population.py) and builds one
@@ -47,6 +47,10 @@ import argparse
 import hashlib
 import json
 from pathlib import Path
+import sys
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))  # repo root, for `pa`
+from pa import models  # noqa: E402
 
 WORKING_FOLDER = Path("/Users/carlosdeleon/_Claude Working Folder")
 ARCHIVE_DIR = WORKING_FOLDER / "_Personal Archaeology" / "Archive"
@@ -57,7 +61,7 @@ POPULATION_PATH = OUT_DIR / "tag_population.json"
 REQUESTS_PATH = OUT_DIR / "tag_requests.json"
 MANIFEST_PATH = OUT_DIR / "tag_manifest.json"
 
-MODEL = "claude-sonnet-5"
+MODEL = models.SONNET
 
 # Working motif vocabulary as of this batch's submission — a snapshot, per
 # the brief's gated-growth design (§5.1: "current reference lists"). The

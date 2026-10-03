@@ -1,4 +1,4 @@
-#!/usr/bin/python3
+#!/usr/bin/env python3
 """Step 1 of the Fiction Scoring pass (vignette + character-concept buckets).
 
 Mirrors essay_scoring_build_population.py's pattern, applied to the two

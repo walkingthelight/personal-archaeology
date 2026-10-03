@@ -44,6 +44,9 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).parent))
 from model_selection_test import IDEAS_BASE, load_clean_card  # noqa: E402
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))  # repo root, for `pa`
+from pa import models  # noqa: E402
+
 ARCHIVE_INDEX = Path("/Users/carlosdeleon/_Claude Working Folder/_Personal Archaeology/Archive/Archive Index")
 REVIEW_UNITS_PATH = ARCHIVE_INDEX / "phaseB_new_review_units_2026-09-22.json"
 CANDIDATES_PATH = ARCHIVE_INDEX / "phaseB_candidates_new_cards_2026-09-22.jsonl"
@@ -51,7 +54,7 @@ REQUESTS_PATH = ARCHIVE_INDEX / "large_unit_scaffold_test_requests.json"
 MANIFEST_PATH = ARCHIVE_INDEX / "large_unit_scaffold_test_manifest.json"
 
 TEST_UNIT_INDICES = [481, 449]
-MODELS = {"opus": "claude-opus-5-5", "sonnet": "claude-sonnet-5"}
+MODELS = {"opus": models.OPUS, "sonnet": models.SONNET}
 MAX_TOKENS = 64000
 
 SHAPE_C_SYSTEM_PROMPT = """You are reviewing a set of pre-identified candidate pairs from Carlos's personal creative archive, "Just The Ideas," for genuine resonance.

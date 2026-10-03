@@ -1,4 +1,4 @@
-#!/usr/bin/python3
+#!/usr/bin/env python3
 """Step 2 of the Draft+Tag Combined (DTC) pass.
 
 Merges drafting + scoring + tagging into ONE call per entry — same "don't
@@ -63,6 +63,10 @@ import argparse
 import hashlib
 import json
 from pathlib import Path
+import sys
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))  # repo root, for `pa`
+from pa import models  # noqa: E402
 
 WORKING_FOLDER = Path("/Users/carlosdeleon/_Claude Working Folder")
 ARCHIVE_DIR = WORKING_FOLDER / "_Personal Archaeology" / "Archive"
@@ -75,7 +79,7 @@ MANIFEST_PATH = BATCHING_DIR / "dtc_manifest.json"
 TAGS_INDEX_PATH = BATCHING_DIR / "tags_index.json"
 PERSONS_INDEX_PATH = BATCHING_DIR / "persons_index.json"
 
-MODEL = "claude-sonnet-5"
+MODEL = models.SONNET
 MAX_TOKENS = 12000
 
 STATUS_VALUES = ["standalone", "superseded-by:<filename>", "flagged-for-review", "cross-ref-pending"]

@@ -11,3 +11,4 @@
 9. **Commits only when Carlos asks.** Messages say what changed and why.
 10. **Raw Source Data is read-only.** Scripts never write into it, and originals are never opened for editing; to revise a source, edit a copy elsewhere and add it as a new file (see `Phase 1 - Extraction.md`, immutable-original rule). Editing in place changes a hash-anchored file's UID.
 11. **Shared code is tested.** Anything in `pa/` or `lib/` that other scripts rely on gets a test in `tests/` (stdlib `unittest`, no API calls — use `tests/fakes.py`). When replacing a script with shared code, prove equivalence with golden files generated from the old script *before* retiring it.
+12. **Model IDs only via `pa/models.py`.** No `claude-…` string literal in live code; changing a constant changes the model for every pass that uses it, so do it deliberately. `requirements.txt` must list every third-party import of live code (both are checked by `tests/test_environment.py`).

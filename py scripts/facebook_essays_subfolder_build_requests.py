@@ -28,6 +28,10 @@ Usage:
 import argparse
 import json
 from pathlib import Path
+import sys
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))  # repo root, for `pa`
+from pa import models  # noqa: E402
 
 ARCHAEOLOGY = Path("/Users/carlosdeleon/_Claude Working Folder/_Personal Archaeology")
 OUT_DIR = ARCHAEOLOGY / "Archive" / "Excavation Tools" / "facebook_essays_subfolder"
@@ -37,7 +41,7 @@ DEFAULT_CALL_B_POPULATION = OUT_DIR / "test_wave_callB.jsonl"
 DEFAULT_REQUESTS_PATH = OUT_DIR / "test_wave_requests.json"
 DEFAULT_MANIFEST_PATH = OUT_DIR / "test_wave_manifest.json"
 
-MODEL = "claude-sonnet-5"
+MODEL = models.SONNET
 MAX_TOKENS = 2000  # generous for thinking + a one-sentence rationale; no draft body in this pass
 
 SUBFOLDER_LIST_BLOCK = """- Family, Grief & Memory: death, mourning, family relationships, nostalgia, looking back at the past.

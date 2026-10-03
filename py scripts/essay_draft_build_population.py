@@ -1,4 +1,4 @@
-#!/usr/bin/python3
+#!/usr/bin/env python3
 """Step 1 of the Essay Draft pass.
 
 Unlike vignette/character-concept (fiction_scoring_*), essays already have a

@@ -1,4 +1,4 @@
-#!/usr/bin/python3
+#!/usr/bin/env python3
 """
 Series & duplicate detector for the LiveJournal Treasure Map backlog.
 

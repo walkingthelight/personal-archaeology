@@ -1,4 +1,4 @@
-#!/usr/bin/python3
+#!/usr/bin/env python3
 """Full-corpus similarity scoring: compute a sequence-similarity ratio between
 every original and clean_text pair (posts and Carlos's own comments), not just
 the ones that tripped the block-size heuristic in diff_audit.py. A low ratio

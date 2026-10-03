@@ -1,4 +1,4 @@
-#!/usr/bin/python3
+#!/usr/bin/env python3
 """Audit cleaned/flagged output against source — corpus-wide QA pass.
 
 Leverages the fact everything is structured JSON: for every processed file,

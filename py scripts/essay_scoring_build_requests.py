@@ -1,4 +1,4 @@
-#!/usr/bin/python3
+#!/usr/bin/env python3
 """Step 2 of the Essay-Worthy Backlog Scoring project (Part C — see
 Essay_Scoring_Backlog_Brief.md section 11).
 
@@ -24,6 +24,10 @@ Usage:
 import argparse
 import json
 from pathlib import Path
+import sys
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))  # repo root, for `pa`
+from pa import models  # noqa: E402
 
 OUT_DIR = Path(
     "/Users/carlosdeleon/_Claude Working Folder/_Personal Archaeology/Archive/Excavation Tools/treasure_map"
@@ -33,7 +37,7 @@ TREASUREMAP_REQUESTS_PATH = OUT_DIR / "treasuremap_requests.json"
 REQUESTS_PATH = OUT_DIR / "essay_scoring_requests.json"
 MANIFEST_PATH = OUT_DIR / "essay_scoring_manifest.json"
 
-MODEL = "claude-sonnet-5"
+MODEL = models.SONNET
 
 CATEGORIES = [
     "Media & Pop Culture Criticism",

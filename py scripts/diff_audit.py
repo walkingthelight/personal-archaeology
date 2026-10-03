@@ -1,4 +1,4 @@
-#!/usr/bin/python3
+#!/usr/bin/env python3
 """Word-level diff audit: find large contiguous insertions (possible fabricated
 content) or deletions across every processed post/comment in the corpus.
 

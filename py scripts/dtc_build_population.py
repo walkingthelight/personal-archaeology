@@ -1,4 +1,4 @@
-#!/usr/bin/python3
+#!/usr/bin/env python3
 """Step 1 of the Draft+Tag Combined (DTC) pass.
 
 Scope, per Carlos's 2026-08-22 decisions (reframing the original

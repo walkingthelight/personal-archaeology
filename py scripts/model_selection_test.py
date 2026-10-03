@@ -50,6 +50,9 @@ from pathlib import Path
 
 import anthropic
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))  # repo root, for `pa`
+from pa import models  # noqa: E402
+
 MAX_WORKERS = 6
 
 WORKING_FOLDER = Path("/Users/carlosdeleon/_Claude Working Folder")
@@ -62,8 +65,8 @@ PAIRS_PATH = JTI / "phaseB_candidates_pairs_v1_deprecated.jsonl"
 RESULTS_OUT_PATH = JTI / "model_selection_test_results.json"
 
 MODELS = {
-    "sonnet": {"model": "claude-sonnet-5", "output_config": {"effort": "medium"}},
-    "opus": {"model": "claude-opus-5", "output_config": None},
+    "sonnet": {"model": models.SONNET, "output_config": {"effort": "medium"}},
+    "opus": {"model": models.OPUS_5, "output_config": None},
 }
 MAX_TOKENS = 16000
 CALL_TIMEOUT_SECONDS = 300

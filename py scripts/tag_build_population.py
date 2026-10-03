@@ -1,4 +1,4 @@
-#!/usr/bin/python3
+#!/usr/bin/env python3
 """Step 1 of the JTI Entry Tagging pass (catalog cards only — see
 JTI_Entry_Tagging_Project_Brief.md in _Personal Archaeology/Briefs and
 Documentation/). Raw-source (Raw_Source_Data/) tagging is a separate,

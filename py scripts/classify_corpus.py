@@ -1,4 +1,4 @@
-#!/usr/bin/python3
+#!/usr/bin/env python3
 """Corpus triage: classify every post as worth sending to the API for prose-
 cleaning, or not - to cut cost and noise before rebuilding the pipeline.
 

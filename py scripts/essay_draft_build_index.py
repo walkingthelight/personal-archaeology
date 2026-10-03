@@ -1,4 +1,4 @@
-#!/usr/bin/python3
+#!/usr/bin/env python3
 """Step 5 (final) of the Essay Draft pass.
 
 Joins essay_draft_population.json (one record per essay_worthy_summaries.json

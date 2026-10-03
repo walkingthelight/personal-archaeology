@@ -1,4 +1,4 @@
-#!/usr/bin/python3
+#!/usr/bin/env python3
 """Stage 1 of the Day One treasure-map pipeline (second source under the same
 project as the LiveJournal treasure-map pipeline — see
 projects in work/JSON Work/Making_Treasure_Maps.md and treasure_map/README.md).
@@ -20,6 +20,10 @@ import argparse
 import json
 import re
 from pathlib import Path
+import sys
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))  # repo root, for `pa`
+from pa import models  # noqa: E402
 
 SOURCE_PATH = Path(
     "/Users/carlosdeleon/_Claude Working Folder/_Personal Archaeology/"
@@ -31,7 +35,7 @@ OUT_DIR = Path(
 REQUESTS_PATH = OUT_DIR / "dayone_requests.json"
 MANIFEST_PATH = OUT_DIR / "dayone_manifest.json"
 
-MODEL = "claude-sonnet-5"
+MODEL = models.SONNET
 MEDIA_RE = re.compile(r"!\[\]\(dayone-moment://[0-9A-Fa-f]+\)")
 
 SYSTEM_PROMPT = """You are triaging Carlos's own Day One journal entries to find buried creative material worth a human going back to read in full. This is a wide, mechanical-but-judgment-based first pass across thousands of entries. You are not editing, rewriting, or improving anything. You are answering one question per entry: does this contain something already shaped into a distinct creative form, or is it just ordinary day-to-day journaling?

@@ -35,6 +35,9 @@ import re
 import sys
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))  # repo root, for `pa`
+from pa import models  # noqa: E402
+
 BASE = Path("/Users/carlosdeleon/_Claude Working Folder/_Personal Archaeology"
             "/Archive")
 IDEAS = BASE / "Catalog"
@@ -43,7 +46,7 @@ SRC_JSONL = JTI / "writings_step0_5_candidates.jsonl"
 REGISTRY = JTI / "resonance_links_registry.jsonl"
 REPORT = JTI / "writings_fuller_draft_rewrite_report.json"
 
-MODEL = "claude-sonnet-5"
+MODEL = models.SONNET
 MAX_TOKENS = 16000
 CALL_TIMEOUT_SECONDS = 240
 TODAY = "2026-09-08"

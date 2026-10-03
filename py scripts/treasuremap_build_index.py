@@ -1,4 +1,4 @@
-#!/usr/bin/python3
+#!/usr/bin/env python3
 """Stage 4 (final) of the LiveJournal "treasure map" pipeline.
 
 Builds the final ranked treasure-map index from treasuremap_parsed.json +

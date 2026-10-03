@@ -1,4 +1,4 @@
-#!/usr/bin/python3
+#!/usr/bin/env python3
 """Generate the review artifact HTML by embedding review_subset.json into the template."""
 
 import json

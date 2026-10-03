@@ -1,42 +1,55 @@
 #!/usr/bin/env bash
-# setup_env.sh — Create or update the shared Python virtual environment.
+# setup_env.sh — create or update the repo's Python virtual environment (./.venv, gitignored).
 #
-# Usage:
-#   ./setup_env.sh          # create venv if missing, then install/upgrade all deps
-#   ./setup_env.sh --fresh  # delete and recreate the venv from scratch
+# Usage (from anywhere):
+#   _shell scripts/setup_env.sh            # create .venv if missing, install/upgrade requirements.txt
+#   _shell scripts/setup_env.sh --all      # also install requirements-optional.txt (photos, torch, python-docx)
+#   _shell scripts/setup_env.sh --fresh    # delete and recreate .venv first (combine with --all if wanted)
+#
+# Needs: python3 (3.14, python.org build) on PATH. External programs and services (ffprobe, Ollama, Audiveris, ...)
+# are not pip packages — see "Environment" in README.md.
+# Status: active
 
 set -euo pipefail
 
-VENV_DIR="/Users/carlosdeleon/_Python Working Folder/.venv"
-REQUIREMENTS="/Users/carlosdeleon/_Python Working Folder/requirements.txt"
+REPO_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+VENV_DIR="$REPO_DIR/.venv"
+INSTALL_OPTIONAL=0
+FRESH=0
 
-# --fresh flag: nuke and recreate
-if [[ "${1:-}" == "--fresh" ]]; then
+for arg in "$@"; do
+    case "$arg" in
+        --all) INSTALL_OPTIONAL=1 ;;
+        --fresh) FRESH=1 ;;
+        *) echo "Unknown option: $arg" >&2; exit 2 ;;
+    esac
+done
+
+if [[ "$FRESH" == 1 ]]; then
     echo "Removing existing venv at $VENV_DIR ..."
     rm -rf "$VENV_DIR"
 fi
 
-# Create venv if it doesn't exist
 if [[ ! -d "$VENV_DIR" ]]; then
     echo "Creating virtual environment at $VENV_DIR ..."
     python3 -m venv "$VENV_DIR"
-    echo "Virtual environment created."
 else
     echo "Virtual environment already exists at $VENV_DIR."
 fi
 
-# Activate and upgrade pip
 echo ""
 echo "Upgrading pip ..."
 "$VENV_DIR/bin/pip" install --quiet --upgrade pip
 
-# Install / upgrade all requirements
 echo "Installing/upgrading packages from requirements.txt ..."
-"$VENV_DIR/bin/pip" install --upgrade -r "$REQUIREMENTS"
+"$VENV_DIR/bin/pip" install --upgrade -r "$REPO_DIR/requirements.txt"
+
+if [[ "$INSTALL_OPTIONAL" == 1 ]]; then
+    echo "Installing optional packages from requirements-optional.txt ..."
+    "$VENV_DIR/bin/pip" install --upgrade -r "$REPO_DIR/requirements-optional.txt"
+fi
 
 echo ""
-echo "Done. To activate manually:"
-echo "  source \"$VENV_DIR/bin/activate\""
-echo ""
-echo "To run a script directly without activating:"
-echo "  \"$VENV_DIR/bin/python\" Scripts/your_script.py"
+echo "Done. Activate with:   source \"$VENV_DIR/bin/activate\""
+echo "Or run a script directly:   \"$VENV_DIR/bin/python\" \"$REPO_DIR/py scripts/<script>.py\""
+echo "Check it with:   \"$VENV_DIR/bin/python\" -m unittest discover -s \"$REPO_DIR/tests\""

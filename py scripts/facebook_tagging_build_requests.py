@@ -22,6 +22,10 @@ Usage:
 import argparse
 import json
 from pathlib import Path
+import sys
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))  # repo root, for `pa`
+from pa import models  # noqa: E402
 
 ARCHAEOLOGY = Path("/Users/carlosdeleon/_Claude Working Folder/_Personal Archaeology")
 OUT_DIR = ARCHAEOLOGY / "Archive" / "Excavation Tools" / "facebook_tagging"
@@ -29,7 +33,7 @@ DEFAULT_POPULATION = OUT_DIR / "facebook_tagging_prototype_population.jsonl"
 REQUESTS_PATH = OUT_DIR / "facebook_tagging_prototype_requests.json"
 MANIFEST_PATH = OUT_DIR / "facebook_tagging_prototype_manifest.json"
 
-MODEL = "claude-sonnet-5"
+MODEL = models.SONNET
 MAX_TOKENS = 8000  # generous: thinking budget + a long detailed_description, per spec §7
 
 SYSTEM_PROMPT = """You are triaging Carlos's own Facebook posts and comments to find buried creative and reflective material worth cataloguing into his personal archive, and drafting a catalog-card entry for anything that clears the bar. This is a wide, mechanical-but-judgment-based classification pass across thousands of short units. You are not editing, rewriting, or improving the source text itself — only classifying it and, where warranted, writing new descriptive content about it.

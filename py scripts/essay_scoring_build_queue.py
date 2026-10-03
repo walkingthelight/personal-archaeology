@@ -1,4 +1,4 @@
-#!/usr/bin/python3
+#!/usr/bin/env python3
 """Step 5 (final) of the Essay-Worthy Backlog Scoring project (Part C — see
 Essay_Scoring_Backlog_Brief.md section 11).
 

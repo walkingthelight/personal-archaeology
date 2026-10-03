@@ -1,4 +1,4 @@
-#!/usr/bin/python3
+#!/usr/bin/env python3
 """Rank LiveJournal posts by actual post.body prose word count (not file size).
 
 Strips HTML tags/entities before counting so markup and embedded images don't

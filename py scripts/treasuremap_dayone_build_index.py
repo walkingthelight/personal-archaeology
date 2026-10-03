@@ -1,4 +1,4 @@
-#!/usr/bin/python3
+#!/usr/bin/env python3
 """Stage 4 (final) of the Day One treasure-map pipeline.
 
 Builds the final ranked treasure-map index from dayone_parsed.json +

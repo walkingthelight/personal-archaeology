@@ -1,4 +1,4 @@
-#!/usr/bin/python3
+#!/usr/bin/env python3
 """Stage 1 of the LiveJournal "treasure map" pipeline (see Making_Treasure_Maps.md
 and treasure_map/RUBRIC.md for the full design).
 
@@ -30,6 +30,10 @@ Usage:
 import argparse
 import json
 from pathlib import Path
+import sys
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))  # repo root, for `pa`
+from pa import models  # noqa: E402
 
 SOURCE_DIR = Path(
     "/Users/carlosdeleon/_Claude Working Folder/_Personal Archaeology/"
@@ -42,7 +46,7 @@ REQUESTS_PATH = OUT_DIR / "treasuremap_requests.json"
 MANIFEST_PATH = OUT_DIR / "treasuremap_manifest.json"
 
 AUTHOR = "paladincub21"
-MODEL = "claude-sonnet-5"
+MODEL = models.SONNET
 
 SYSTEM_PROMPT = """You are triaging Carlos's own LiveJournal writing — posts and his own comments — to find buried creative material worth a human going back to read in full. This is a wide, mechanical-but-judgment-based first pass across thousands of entries. You are not editing, rewriting, or improving anything. You are answering one question per entry: does this contain something already shaped into a distinct creative form, or is it just ordinary day-to-day journaling?
 

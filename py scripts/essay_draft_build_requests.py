@@ -1,4 +1,4 @@
-#!/usr/bin/python3
+#!/usr/bin/env python3
 """Step 2 of the Essay Draft pass.
 
 Reads essay_draft_population.json (built by essay_draft_build_population.py)
@@ -34,6 +34,10 @@ Usage:
 import argparse
 import json
 from pathlib import Path
+import sys
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))  # repo root, for `pa`
+from pa import models  # noqa: E402
 
 WORKING_FOLDER = Path("/Users/carlosdeleon/_Claude Working Folder")
 ARCHIVE_DIR = WORKING_FOLDER / "_Personal Archaeology" / "Archive"
@@ -44,7 +48,7 @@ POPULATION_PATH = OUT_DIR / "essay_draft_population.json"
 REQUESTS_PATH = OUT_DIR / "essay_draft_requests.json"
 MANIFEST_PATH = OUT_DIR / "essay_draft_manifest.json"
 
-MODEL = "claude-sonnet-5"
+MODEL = models.SONNET
 
 SYSTEM_PROMPT = """You are drafting catalogue entries for Carlos's personal creative archive, "Just The Ideas," from his own LiveJournal writing — posts and his own comments, already confirmed to belong to the "essay-worthy" category from an earlier classification pass.
 

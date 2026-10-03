@@ -1,4 +1,4 @@
-#!/usr/bin/python3
+#!/usr/bin/env python3
 """Step 5 (final) of the JTI Entry Tagging pass (catalog cards only).
 
 Joins tag_population.json + tag_manifest.json + tag_parsed.json into the

@@ -1,4 +1,4 @@
-#!/usr/bin/python3
+#!/usr/bin/env python3
 """Retroactive scan: find already-written output/flagged files where a Carlos
 comment present in the source has neither clean_text nor clean_flag in the
 output - the silent-truncation signature found in 570660.json. This checks

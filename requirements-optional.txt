@@ -1,0 +1,12 @@
+# Optional dependencies — only for paused or occasional tooling. Install with:
+#   _shell scripts/setup_env.sh --all
+#
+# Photos / M2_01 project (paused 2026-09-30): py scripts/osxphotos_export/ and the photo scripts
+osxphotos             # reads the Photos library
+photoscript           # drives Photos.app via AppleScript (create_delete_albums, tag_delete_keyword)
+
+# MakeMusic vocal stems: py scripts/extract_makemusic_vocals.py (also needs the `demucs` CLI)
+torch
+
+# lib/text_extract.py (shared-library seed; not used by active scripts)
+python-docx

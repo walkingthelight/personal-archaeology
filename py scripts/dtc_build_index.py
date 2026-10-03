@@ -1,4 +1,4 @@
-#!/usr/bin/python3
+#!/usr/bin/env python3
 """Step 5 (final) of the Draft+Tag Combined (DTC) pass.
 
 Writes two kinds of output from one merged draft+score+tag pass:

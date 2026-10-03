@@ -1,4 +1,4 @@
-#!/usr/bin/python3
+#!/usr/bin/env python3
 """Prose-clean LiveJournal posts (and Carlos's own embedded comments) via the Claude API.
 
 Privacy boundary (do not loosen): only the post body and comment nodes where
@@ -24,6 +24,9 @@ from pathlib import Path
 
 import anthropic
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))  # repo root, for `pa`
+from pa import models  # noqa: E402
+
 CARLOS_USERNAME = "paladincub21"
 CARLOS_POSTERID = 397963
 
@@ -33,7 +36,7 @@ STYLE_GUIDE_PATH = Path("/Users/carlosdeleon/_Claude Working Folder/style guides
 OUTPUT_DIR = PROJECT_ROOT / "prose_clean" / "output"
 FLAGGED_DIR = PROJECT_ROOT / "prose_clean" / "flagged"
 
-MODEL = "claude-sonnet-5"
+MODEL = models.SONNET
 FLAG_SENTINEL = "I don't know what to do with this."
 CALL_TIMEOUT_SECONDS = 180  # guardrail: abort a single call if it runs this long (likely runaway thinking)
 

@@ -19,6 +19,10 @@ Usage:
 import argparse
 import json
 from pathlib import Path
+import sys
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))  # repo root, for `pa`
+from pa import models  # noqa: E402
 
 OUT_DIR = Path(
     "/Users/carlosdeleon/_Claude Working Folder/_Personal Archaeology/Archive/Excavation Tools/facebook_vignette_subcategory"
@@ -27,7 +31,7 @@ DEFAULT_POPULATION = OUT_DIR / "vignette_prototype.jsonl"
 DEFAULT_REQUESTS_PATH = OUT_DIR / "vignette_prototype_requests.json"
 DEFAULT_MANIFEST_PATH = OUT_DIR / "vignette_prototype_manifest.json"
 
-MODEL = "claude-sonnet-5"
+MODEL = models.SONNET
 MAX_TOKENS = 1500  # generous for thinking + a one-sentence rationale; no draft body
 
 SEED_VOCAB_BLOCK = """- named-pet-vignette — a named pet (often a dog) is a central figure.

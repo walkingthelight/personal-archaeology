@@ -40,6 +40,9 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).parent))
 from model_selection_test import IDEAS_BASE, load_clean_card  # noqa: E402
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))  # repo root, for `pa`
+from pa import models  # noqa: E402
+
 BASE = Path(
     "/Users/carlosdeleon/_Claude Working Folder/_Personal Archaeology/"
     "Archive"
@@ -49,7 +52,7 @@ CANDIDATES_PATH = JTI / "phaseB_candidates.jsonl"
 REQUESTS_PATH = JTI / "resonance_requests.json"
 MANIFEST_PATH = JTI / "resonance_manifest.json"
 
-MODEL = "claude-sonnet-5"
+MODEL = models.SONNET
 SHAPE_A_TYPES = {
     "main_partition_cluster", "giant_subcluster_small_medium",
     "giant_residual_theme_batch", "tier2_secondary_cluster", "tag_motif_cluster",

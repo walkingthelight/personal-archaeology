@@ -1,4 +1,4 @@
-#!/usr/bin/python3
+#!/usr/bin/env python3
 """Step 5 (final) of the Fiction Scoring pass (vignette + character-concept
 buckets).
 

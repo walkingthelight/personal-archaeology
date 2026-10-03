@@ -1,0 +1,13 @@
+# Core dependencies for the live Personal Archaeology / media scripts (Python 3.14, python.org build).
+# Minimums are the versions the scripts were last run and tested with (2026-10-03).
+# Install with:  _shell scripts/setup_env.sh        (creates ./.venv, gitignored)
+
+anthropic>=0.111      # Claude Batch API + messages; key from ANTHROPIC_API_KEY
+numpy>=2.3            # embeddings / similarity / clustering
+scipy>=1.18           # vignette sub-label clustering
+igraph>=1.0           # graph clustering (resonance Phase B)
+leidenalg>=0.12       # Leiden community detection (needs igraph)
+openpyxl>=3.1         # spreadsheet reads/writes (photo + dedup tooling)
+pdfplumber>=0.11      # PDF text/geometry (pdf-to-musescore p2m_*, text extraction)
+Pillow>=12.3          # image handling (p2m_mont.py)
+tqdm>=4.67            # progress bars (dupe_reporter, export_video_metadata_csv)

@@ -1,4 +1,4 @@
-#!/usr/bin/python3
+#!/usr/bin/env python3
 """Pruning/cleaning step for the Mailbox treasure-map pipeline (third source
 under the same project as the LiveJournal and Day One treasure-map pipelines
 — see projects in work/JSON Work/Making_Treasure_Maps.md).
