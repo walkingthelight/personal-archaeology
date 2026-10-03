@@ -29,6 +29,13 @@ Usage:
     ./essay_draft_build_requests.py             # build the full population
     ./essay_draft_build_requests.py --dry-run    # report counts, write nothing
     ./essay_draft_build_requests.py --sample 5   # only the first 5 unique posts
+    ./essay_draft_build_requests.py --population essay_draft_queue_orphans.json --tag orphans_2026-10-03
+        # a follow-up round: build from another population file and write
+        # essay_draft_{requests,manifest}_<tag>.json instead of the originals (never overwritten
+        # when --tag is given). Run it with the runner's file overrides:
+        #   pa_batch.py essay_draft submit --requests essay_draft_requests_<tag>.json
+        #       --state essay_draft_batch_state_<tag>.json --manifest essay_draft_manifest_<tag>.json
+        #       --parsed essay_draft_parsed_<tag>.json
 
 Project: Personal Archaeology — Phase A batch passes
 Status: done (re-runnable)
@@ -101,8 +108,8 @@ open_question_5: "1984" vs "Brave New World" as competing surveillance models: t
 Now produce ===ENTRY:<post_id>=== for the actual post_id given to you below, following this exact format and depth."""
 
 
-def load_population():
-    population = json.loads(POPULATION_PATH.read_text(encoding="utf-8"))
+def load_population(population_path=POPULATION_PATH):
+    population = json.loads(population_path.read_text(encoding="utf-8"))
     by_post = {}
     for r in population:
         by_post.setdefault(r["post_id"], []).append(r)
@@ -113,9 +120,18 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--dry-run", action="store_true", help="report counts, write nothing")
     ap.add_argument("--sample", type=int, default=None, help="only build the first N unique posts")
+    ap.add_argument("--population", type=Path, default=POPULATION_PATH,
+                    help="population file (default essay_draft_population.json; a bare name is read from Archive Index/)")
+    ap.add_argument("--tag", help="write essay_draft_requests_<tag>.json / essay_draft_manifest_<tag>.json "
+                                  "instead of the originals, and refuse to overwrite them")
     args = ap.parse_args()
 
-    by_post = load_population()
+    population_path = args.population if args.population.is_absolute() else OUT_DIR / args.population
+    requests_path, manifest_path = REQUESTS_PATH, MANIFEST_PATH
+    if args.tag:
+        requests_path = OUT_DIR / f"essay_draft_requests_{args.tag}.json"
+        manifest_path = OUT_DIR / f"essay_draft_manifest_{args.tag}.json"
+    by_post = load_population(population_path)
     unique_post_ids = sorted(by_post.keys())
     if args.sample:
         unique_post_ids = unique_post_ids[: args.sample]
@@ -161,11 +177,15 @@ def main():
         print("(dry run — nothing written)")
         return
 
+    if args.tag:
+        for p in (requests_path, manifest_path):
+            if p.exists():
+                raise SystemExit(f"Refusing to overwrite {p} (choose another --tag).")
     OUT_DIR.mkdir(parents=True, exist_ok=True)
-    REQUESTS_PATH.write_text(json.dumps(requests, ensure_ascii=False, indent=2), encoding="utf-8")
-    MANIFEST_PATH.write_text(json.dumps(manifest, ensure_ascii=False, indent=2), encoding="utf-8")
-    print(f"Wrote {REQUESTS_PATH}")
-    print(f"Wrote {MANIFEST_PATH}")
+    requests_path.write_text(json.dumps(requests, ensure_ascii=False, indent=2), encoding="utf-8")
+    manifest_path.write_text(json.dumps(manifest, ensure_ascii=False, indent=2), encoding="utf-8")
+    print(f"Wrote {requests_path}")
+    print(f"Wrote {manifest_path}")
 
 
 if __name__ == "__main__":

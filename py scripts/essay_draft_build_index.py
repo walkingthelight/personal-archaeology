@@ -26,6 +26,9 @@ through as `scoring_summary`, distinct from this pass's new one-line
 Usage:
     ./essay_draft_build_index.py             # build and write both files
     ./essay_draft_build_index.py --dry-run   # report counts, write nothing
+    ./essay_draft_build_index.py --population essay_draft_queue_orphans.json --tag orphans_2026-10-03
+        # follow-up round: reads essay_draft_parsed_<tag>.json, writes essay_drafts_<tag>.json and
+        # essay_draft_pending_<tag>.json (never overwritten when --tag is given)
 
 Project: Personal Archaeology — Phase A batch passes
 Status: done (re-runnable)
@@ -67,10 +70,21 @@ def with_provenance(detailed_description, raw_date):
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--dry-run", action="store_true", help="report counts, write nothing")
+    ap.add_argument("--population", type=Path, default=POPULATION_PATH,
+                    help="population file (default essay_draft_population.json; a bare name is read from Archive Index/)")
+    ap.add_argument("--tag", help="read essay_draft_parsed_<tag>.json; write essay_drafts_<tag>.json and "
+                                  "essay_draft_pending_<tag>.json instead of the originals (never overwritten)")
     args = ap.parse_args()
 
-    population = json.loads(POPULATION_PATH.read_text(encoding="utf-8"))
-    parsed_data = json.loads(PARSED_PATH.read_text(encoding="utf-8"))
+    population_path = args.population if args.population.is_absolute() else OUT_DIR / args.population
+    parsed_path, summaries_path, pending_path = PARSED_PATH, SUMMARIES_PATH, PENDING_PATH
+    if args.tag:
+        parsed_path = OUT_DIR / f"essay_draft_parsed_{args.tag}.json"
+        summaries_path = OUT_DIR / f"essay_drafts_{args.tag}.json"
+        pending_path = OUT_DIR / f"essay_draft_pending_{args.tag}.json"
+
+    population = json.loads(population_path.read_text(encoding="utf-8"))
+    parsed_data = json.loads(parsed_path.read_text(encoding="utf-8"))
     parsed = parsed_data["parsed"]
     flagged_ids = set(parsed_data["flagged"].keys())
 
@@ -127,10 +141,14 @@ def main():
         print("(dry run — nothing written)")
         return
 
-    SUMMARIES_PATH.write_text(json.dumps(drafts, ensure_ascii=False, indent=2), encoding="utf-8")
-    PENDING_PATH.write_text(json.dumps(pending, ensure_ascii=False, indent=2), encoding="utf-8")
-    print(f"Wrote {SUMMARIES_PATH}")
-    print(f"Wrote {PENDING_PATH}")
+    if args.tag:
+        for p in (summaries_path, pending_path):
+            if p.exists():
+                raise SystemExit(f"Refusing to overwrite {p} (choose another --tag).")
+    summaries_path.write_text(json.dumps(drafts, ensure_ascii=False, indent=2), encoding="utf-8")
+    pending_path.write_text(json.dumps(pending, ensure_ascii=False, indent=2), encoding="utf-8")
+    print(f"Wrote {summaries_path}")
+    print(f"Wrote {pending_path}")
 
 
 if __name__ == "__main__":

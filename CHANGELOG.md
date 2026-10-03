@@ -2,6 +2,9 @@
 Code-only. Newest first. See `docs/CONVENTIONS.md`.
 
 ## 2026-10-03
+### Added — essay draft build scripts can run a follow-up round without touching the original run
+- **`essay_draft_build_requests.py` and `essay_draft_build_index.py`** take `--population <file>` and `--tag <suffix>`. With `--tag` they read/write `essay_draft_{requests,manifest,parsed}_<tag>.json`, `essay_drafts_<tag>.json`, `essay_draft_pending_<tag>.json` and refuse to overwrite an existing tagged file. Without them behaviour is unchanged (default dry run still builds 1,557 requests). The runner already takes `--requests/--state/--manifest/--parsed`, so no new pass module is needed.
+- **Purpose:** the 75 orphan essay ideas (`essay_draft_queue_orphans.json`; 29 of them were never in the drafting population). Dry run: 75 requests, 0 missing source text; the 46 that already had a request in the original run would be built byte-identical (system prompt, source text, model). Nothing written or submitted.
 ### Changed — resonance candidate pairs: safe output + rebuilt from current embeddings
 - **`phaseB_find_candidates.py`** gained `--out` and `--overwrite`. Default output is now `phaseB_candidate_pairs.jsonl`, **not** `phaseB_candidates.jsonl` (that name is the review-*unit* file; writing pairs under it overwrote the original on 2026-09-22). An existing output is refused unless `--overwrite` is given.
 - **Run:** current embeddings (11,128 rows = 11,128 live cards), top-k 15, threshold 0.60 → `Archive Index/phaseB_candidate_pairs_2026-10-03.jsonl`, 17,478 pairs (12,870 mutual-NN). All card paths exist in the live Catalog; all 17,380 pairs of the Sept 22 file are still present path-exact. Local numpy only, no API. Historical artifacts untouched.
