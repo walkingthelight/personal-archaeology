@@ -1,6 +1,25 @@
 # Changelog
 Code-only. Newest first. See `docs/CONVENTIONS.md`.
 
+## 2026-10-05
+### Added — tagging/resonance prep, Addendum 1 and 2 (no API calls; read-only on live cards and indexes)
+- **`resonance_new75_widen_pairs.py`**: candidate pairs for the 75 at a 0.50 floor (top-15 cap, same rule as `phaseB_find_candidates.py`; first reproduces the existing 334 pairs and their mutual flags exactly). 1,462 pairs at 0.50 (885 at 0.55), under the 1,500 guardrail. New pairs file only; no existing candidate file touched.
+- **`resonance_new75_same_source_flag.py`**: flags pairs whose cards share a `source-uid` (22 of the 334, 23 of the 1,462); heuristic first-field matches for cards without a source-uid are listed, never excluded.
+- **`resonance_shapeb_build_requests.py`**: new `--pairs-file` and `--exclude-same-source` options build the widened set (1,439 requests after removing flagged pairs), with a pair-count table by stage, similarity band per manifest row, and `_widened` output names. Default behaviour unchanged. Dry run and sample only.
+- **`motif_exemplars_repick.py`**: v2 exemplars ranked by centered cosine to each motif's centroid (substantial cards, source/subfolder spread, breadth card for N >= 50, coherence against a random baseline). v1 files untouched.
+### Changed
+- `resonance_spotcheck_build_sample.py` and `resonance_spotcheck_score.py`: Status `paused` (Part 5 dropped by Carlos 2026-10-04).
+
+## 2026-10-04
+### Added — tagging/resonance prep groundwork (no API calls; all read-only on live cards and indexes)
+- **`pa/cardtext.py`** (+ `tests/test_cardtext.py`): shared card parsing (Title, Summary, Detailed Description, numbered Open Questions, Card UID; older `## Description` / `## Questions` headings read as their modern equivalents) and the Fix 5 strip of Open Questions above 5. `strip_open_questions_beyond` is proven identical to `model_selection_test.strip_extra_open_questions` on every live card.
+- **`motif_exemplars_extract.py`**: 3 exemplar cards per motif (fewest motifs on the card, then spread across subfolder/provenance, then SHA-256 of `card_uid`; cards with no Summary/Description section rank last) for Desktop to write definitions from. Writes `motif_exemplars_index.json`, 5 chunk files (<= 232 KB), `motif_vocabulary_skeleton.json` (definitions null) and a motif-pair similarity note (mean-embedding cosine, centered).
+- **`motif_queue_promotion_report.py`**: evidence for promoting the 4 queued motif terms with 3+ proposers (proposers resolved to live cards, nearest in-use motifs by local qwen3-embedding:4b). Reconciles the brief's figures first and stops on a mismatch; promotes nothing.
+- **`tag_motif_yield_report.py`**: yield of the 2026-09-05 `tag_motif_cluster` units against the other unit types, and the current-embedding similarity of all 1,171 confirmed links. Unit type survives in `resonance_manifest.json`, so nothing is inferred; Sept 5 card paths are resolved to current paths (exact, unique filename, kebab slug, registry bridge) for the similarity half.
+- **`resonance_spotcheck_build_sample.py`** and **`resonance_spotcheck_score.py`** (+ `tests/test_spotcheck_score.py`): the blinded precision spot-check for the `cards_considered` rule. The builder reconciles the 478 / 31 / 213 figures, reports the disposition of the flagged links and the mismatch direction, then **stops: the size-matched sample is not feasible** (flagged units are mostly 20-49 cards; the unflagged pool has only 20 links, in 3 units, there). The scorer (Wilson and Newcombe intervals, no verdict on the rule) is tested and waits for a verdicts file.
+- **`resonance_shapeb_build_requests.py`** and **`pa/passes/resonance_new75.py`** (+ `tests/test_resonance_new75.py`): Shape B request build for the 75 new essay cards (334 pairs), dry-run and `--sample` only; nothing submitted. The pass module's fetch routes unparseable / truncated / mechanism-less answers to a `retry` list instead of defaulting to reject. `pa_batch.py` docstring lists the pass. 86 tests pass; `INVENTORY.md` regenerated.
+- Audit (no code change): nothing reads tag-index `quality`; storing `null` is safe (`quality_field_consumers_audit_2026-10-04.md`).
+
 ## 2026-10-03
 ### Added — `essay_draft_stamp_cards.py` (date block + Source Files for a fresh essay round)
 - Adds the date block and `## Source Files` to cards printed from an essay-draft round, from the draft records' exact ids (post, comment, and the comment ids bundled into the model's source text) and the source UID index — no title/date guessing, unlike `backfill_source_files.py` (which reported "needs a human pick" for these). Comment-origin cards get the comment line plus a parent-post line, because the draft was written from both. Idempotent, `--apply` required to write, unresolvable cards reported and left alone. Run it before `mint_card_uids.py` (that anchors on `Idea Date:`).

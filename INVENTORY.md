@@ -4,7 +4,7 @@
 
 Status values: `active`, `blocked`, `done` (re-runnable / one-shot / finished experiment), `paused`, `dormant`, `superseded`, `unfinished`. Statuses were assigned in the 2026-09-30 script review (see `docs/review/`) and are the owner's to adjust. **Paths:** `pa.paths` = reads locations from `pa/paths.py` (enforced by `tests/test_no_hardcoded_paths.py`); `hardcoded` would mean absolute paths in the code. `Needs:` is derived from the code (third-party imports, external programs, API key, Ollama, drives) and checked against the header.
 
-**229 scripts and modules** — 92 done, 67 active, 39 dormant, 21 paused, 4 unfinished, 3 blocked, 3 superseded.
+**240 scripts and modules** — 95 done, 73 active, 39 dormant, 23 paused, 4 unfinished, 3 blocked, 3 superseded.
 
 ## Environment
 
@@ -69,6 +69,7 @@ Status values: `active`, `blocked`, `done` (re-runnable / one-shot / finished ex
 | `pa/batch/quotes.py` | active | Anti-fabrication quote check: every quoted span in a model-written field must appear verbatim in the source text the model was shown. | stdlib only | — |
 | `pa/batch/runner.py` | active | Submit, poll, collect and retry a Claude Batch API pass described by a PassSpec. | pip: anthropic; ANTHROPIC_API_KEY | — |
 | `pa/batch/spec.py` | active | Description of one batch pass: where its files live and how to parse its output. | stdlib only | — |
+| `pa/cardtext.py` | active | Read the parts of a catalog card that downstream passes need: Title (H1), Summary, Detailed Description, the numbered Open Questions, and the Card UID. | stdlib only | — |
 | `pa/models.py` | active | Claude model IDs used by Personal Archaeology scripts — the one place to change them. | stdlib only | — |
 | `pa/passes/__init__.py` | active | One small module per batch pass, each exposing `SPEC` (a pa.batch.spec.PassSpec). | ANTHROPIC_API_KEY | — |
 | `pa/passes/common.py` | active | Helpers shared by several pass modules. | stdlib only | pa.paths |
@@ -82,6 +83,7 @@ Status values: `active`, `blocked`, `done` (re-runnable / one-shot / finished ex
 | `pa/passes/resonance.py` | active | Resonance review parsers: how the model's `===LINK===` / `===VERDICT:n===` answers are read. | ANTHROPIC_API_KEY | pa.paths |
 | `pa/passes/resonance_large_unit.py` | active | Resonance large-unit rerun (28 units of 50+ cards, Opus): each unit is sent as a list of candidate PAIRS and answered as numbered `===VERDICT:n===` blocks (Shape C), so a | ANTHROPIC_API_KEY | pa.paths |
 | `pa/passes/resonance_large_unit_scaffold_test.py` | active (finished experiment) | Large-unit scaffold TEST (4 requests, run before the production large-unit pass): same flow as resonance_large_unit but with the counted parser and per-unit detail output | ANTHROPIC_API_KEY | pa.paths |
+| `pa/passes/resonance_new75.py` | active | Resonance for the 75 new orphan-essay cards (prepared 2026-10-04, NOT YET RUN): one call per candidate pair, Shape B (the validated pair-review prompt), 334 calls. | ANTHROPIC_API_KEY | pa.paths |
 | `pa/passes/resonance_production.py` | active | Resonance-by-API production pass: each review unit (a cluster of cards, or one pre-identified pair) is sent as one call, and the answer parsed by the unit's shape (see pa | pip: anthropic; ANTHROPIC_API_KEY | pa.paths |
 | `pa/passes/resonance_smallmed.py` | active | Resonance small/medium rerun (2026-09-24, Sonnet): the cleaned archive's small and medium review units, one call per unit, Shape A (cluster → links) or Shape B (one pair  | ANTHROPIC_API_KEY | pa.paths |
 | `pa/passes/tag.py` | active | JTI Entry Tagging pass (catalog cards only): one call per card that tags it — category, quality scores, shape, motifs, provenance, lineage, status, persons — and proposes | ANTHROPIC_API_KEY | pa.paths |
@@ -258,6 +260,9 @@ Status values: `active`, `blocked`, `done` (re-runnable / one-shot / finished ex
 | `py scripts/phaseB_large_unit_production_build_requests.py` | done (re-runnable) | Builds the production Batch API requests for the full 28-unit large-unit resonance pass, per the design locked in `Facebook Cataloguing -- Resonance Review, Large-Unit Ha | stdlib only | pa.paths |
 | `py scripts/phaseB_resonance_build_requests.py` | done (re-runnable) | Stage 1 of the production Resonance-by-API pass (Briefs and Documentation/Resonance by API — Production Cluster Review Pass.md). | stdlib only | pa.paths |
 | `py scripts/phaseB_smallmed_production_build_requests.py` | done (re-runnable) | Builds the production Batch API requests for the ~500 non-large review units (2-49 cards each) against the FULLY-CLEANED post-cleanup review units file (`phaseB_new_revie | stdlib only | pa.paths |
+| `py scripts/resonance_new75_same_source_flag.py` | active | Flags candidate pairs for the 75 new orphan-essay cards whose two cards draw on the same source (Tagging and Resonance Prep — Spec for Code, Addendum 1, Part 8), so Carlo | stdlib only | pa.paths |
+| `py scripts/resonance_new75_widen_pairs.py` | active | Reports how many candidate pairs a lower similarity floor adds for the 75 new orphan-essay cards, and writes the widened pair set to a NEW file (Tagging and Resonance Pre | pip: numpy | pa.paths |
+| `py scripts/resonance_shapeb_build_requests.py` | active (build and dry-run only; submission awaits Carlos) | Builds the Shape B (one pair per call) resonance requests for the 75 new orphan-essay cards against their candidate neighbours (Tagging and Resonance Prep — Spec for Code | stdlib only | pa.paths |
 
 ## Personal Archaeology — resonance experiments
 
@@ -270,6 +275,17 @@ Status values: `active`, `blocked`, `done` (re-runnable / one-shot / finished ex
 | `py scripts/phaseB_large_unit_scaffold_test_build_requests.py` | done (finished experiment) | Builds the 4 Batch API requests for the §3 two-model comparison test (`Facebook Cataloguing -- Resonance Review, Large-Unit Handling -- Spec for Code.md`, §3 as finalized | stdlib only | pa.paths |
 | `py scripts/phaseB_singleton_tier_handling.py` | done (finished experiment) | Implements the spec in: _Personal Archaeology/Briefs and Documentation/Singleton Review — Three-Tier Near-Miss Handling.md | pip: numpy | pa.paths |
 | `py scripts/phaseB_tier2_blob_subclustering.py` | done (finished experiment) | Fixes a real defect found while estimating production cost from the regenerated phaseB_candidates.jsonl: Tier 2's own connected-components pass (Singleton Review — Three- | pip: igraph, leidenalg, numpy | pa.paths |
+
+## Personal Archaeology — tagging prep (2026-10)
+
+| Script | Status | What it does | Needs | Paths |
+|---|---|---|---|---:|
+| `py scripts/motif_exemplars_extract.py` | done (re-runnable) | Picks 2-3 representative already-tagged cards per motif so Desktop can write each motif's one-line definition from examples instead of from scratch (Tagging and Resonance | pip: numpy | pa.paths |
+| `py scripts/motif_exemplars_repick.py` | active | Re-picks motif exemplars (v2) so Desktop can write each motif's definition from cards that show where the motif's actual centre of use sits (Tagging and Resonance Prep —  | pip: numpy | pa.paths |
+| `py scripts/motif_queue_promotion_report.py` | done (re-runnable) | Evidence for Carlos's post-prototype decision on promoting queued motif terms (Tagging and Resonance Prep — Spec for Code, Part 2). | pip: numpy; Ollama (qwen3-embedding:4b) | pa.paths |
+| `py scripts/resonance_spotcheck_build_sample.py` | paused (Part 5 dropped by Carlos 2026-10-04; revisit the cards_considered rule when a Shape A run is next planned) | Builds the blinded precision spot-check for the `cards_considered` rule (Tagging and Resonance Prep — Spec for Code, Part 5; Decision 5). | stdlib only | pa.paths |
+| `py scripts/resonance_spotcheck_score.py` | paused (Part 5 dropped by Carlos 2026-10-04; revisit the cards_considered rule when a Shape A run is next planned) | Scores Desktop's verdicts on the blinded resonance spot-check (Tagging and Resonance Prep — Spec for Code, Part 5, Step 4). | stdlib only | pa.paths |
+| `py scripts/tag_motif_yield_report.py` | done (re-runnable) | Two questions about the 2026-09-05 production resonance run (Tagging and Resonance Prep — Spec for Code, Part 4). | pip: numpy | pa.paths |
 
 ## Photo A archive dedup
 
