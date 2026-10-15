@@ -1,6 +1,6 @@
 # _Python Working Folder
 
-Source of truth for all of Carlos's Python and shell scripts. A git repository, **local only — not in iCloud** (sync can corrupt `.git`).
+Source of truth for all of Carlos's Python and shell scripts. A git repository, **not in iCloud** (sync can corrupt `.git`). Remote: private GitHub repo `walkingthelight/Personal-Archaeology` (`origin`); back up with `git push`. The iCloud bundle backup in `_backup/Script_Repo_Backup/` was a one-time copy on 2026-10-14 — don't run `repo_backup.py --apply` routinely (it prunes older bundles).
 Scripts operate on data that lives elsewhere (e.g. `_Claude Working Folder/_Personal Archaeology/`). The only data here is untracked run output in `_local_data/`.
 
 ## Layout
@@ -18,6 +18,11 @@ Scripts operate on data that lives elsewhere (e.g. `_Claude Working Folder/_Pers
 | `docs/CONVENTIONS.md` | How scripts are written, documented, deprecated |
 | `INVENTORY.md` | **Generated** catalogue of every script by project (status, what it does, needs, path style) — from each script's header; `py scripts/gen_inventory.py` rewrites it, `--check` verifies it. The old hand-written one is in `docs/history/` |
 | `CHANGELOG.md` | Code-only change log (newest first) |
+
+## GitHub
+- Private repo; keep it private. The pushed history was rewritten on 2026-10-14 to remove real archive text and personal addresses. The pre-rewrite history is the local-only branch `pre-github-history` — **never push it**.
+- **Untracked on purpose:** `tests/fixtures/` (real archive text in the golden tests; gitignored, the 8 equivalence-test modules skip when it is absent; the only off-disk copy is `test_fixtures_private_2026-10-14.zip` in the iCloud backup folder) and `_local_data/` (run output and config such as `_local_data/treasuremap/own_addrs.json`, the mailbox script's own-address list). Put no archive text, API keys or personal addresses in tracked files.
+- Authentication: `gh auth login` (HTTPS, token in the macOS keychain).
 
 ## Working rules
 See `docs/CONVENTIONS.md`. In short: docstring = current behaviour only; history lives in git + `CHANGELOG.md`; one shared path config; deprecate by moving to `_deprecated/`, never silent deletion; commit only when asked.

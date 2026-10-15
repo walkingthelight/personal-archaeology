@@ -2,6 +2,11 @@
 Code-only. Newest first. See `docs/CONVENTIONS.md`.
 
 ## 2026-10-14
+### Changed — the repo moved to private GitHub; real-content fixtures and personal addresses removed from tracking (Carlos)
+- `origin` is now the private repo `walkingthelight/Personal-Archaeology`; main was pushed with history rewritten first (30 commits). `tests/fixtures/` (20 golden files holding real archive text) is gitignored and stripped from all history; `tests/scenarios.require_fixtures()` makes the 8 equivalence-test modules skip when it is absent (a fresh clone: 246 tests pass, 8 modules skipped; with fixtures: 289). `treasuremap_mailbox_build_pruned.py` now reads `OWN_ADDRS` from untracked `_local_data/treasuremap/own_addrs.json` and exits if it is missing (behaviour change: before, the addresses were hard-coded). Six addresses and an old machine name were redacted from history. Old history kept locally as branch `pre-github-history` (never push).
+- The iCloud git-bundle backup (entry below) was used once and is not recurring; do not run `repo_backup.py --apply` routinely.
+- Incident: a `--help` run of the mailbox script executed it and overwrote `mailbox_pruned.json` with `[]`; regenerated from the SQLite archive (391 survivors), not restored from a backup (none existed).
+
 ### Changed — the project snapshot now includes the cards; bulk card edits require a fresh snapshot (Carlos)
 - `project_archive_snapshot.py` adds `Catalog/` (about 48 MB) to the snapshot, writes a `.manifest.json` beside each snapshot, and its README text records the reversal of the earlier "no Catalog" decision. **Behaviour change:** snapshots are larger (523 MB today, because `Archive Index/` is now 2 GB) and take a few minutes.
 - New `pa/snapshot_gate.py`: `require_snapshot()` raises unless the newest snapshot includes `Catalog/`, is under 24 hours old, and is newer than every card change. `handle_correction_apply.py --apply` calls it (`--skip-snapshot-check` is for tests only). The resonance write-back tool, when written, must call it too. 265 tests pass.
