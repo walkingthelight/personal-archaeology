@@ -11,3 +11,4 @@ openpyxl>=3.1         # spreadsheet reads/writes (photo + dedup tooling)
 pdfplumber>=0.11      # PDF text/geometry (pdf-to-musescore p2m_*, text extraction)
 Pillow>=12.3          # image handling (p2m_mont.py)
 tqdm>=4.67            # progress bars (dupe_reporter, export_video_metadata_csv)
+send2trash>=1.8      # same-source merge apply: older cards go to the Trash, never a hard delete

@@ -250,6 +250,18 @@ def extract(exact_idx, norm_idx, path_to_uid):
     return rows, stats
 
 
+def merged_title_aliases():
+    """{normalized older title: normalized survivor title} from the same-source merge plans (the nine Addendum 6 pairs and the
+    Addendum 12 Covering pair), if they exist."""
+    out = {}
+    for name in ("same_source_merge_plan_2026-10.json", "covering_merge_plan_2026-10.json"):
+        plan = paths.ARCHIVE_INDEX / name
+        if plan.exists():
+            pairs = json.loads(plan.read_text(encoding="utf-8")).get("pairs", [])
+            out.update({norm_title(p["older"]["title"]): norm_title(p["survivor"]["title"]) for p in pairs if p.get("status") == "ready"})
+    return out
+
+
 def reconcile(rows):
     """Subset check: every resonance_writeback.jsonl (source card, target
     title) pair must be present in the registry.
@@ -263,8 +275,13 @@ def reconcile(rows):
     reported separately as `gone`, and only pairs whose source card IS live
     but whose note is absent count as genuinely `missing`.
 
+    A note whose target card was merged away (Addendum 6, the same-source essay merges)
+    now names the surviving card; the plan file `same_source_merge_plan_2026-10.json` and `covering_merge_plan_2026-10.json`
+    supply older-title -> survivor-title aliases so such a pair is not counted missing.
+
     Returns (writeback_records, missing, stats)."""
     wb = load_jsonl(WRITEBACK_PATH)
+    aliases = merged_title_aliases()
     reg = {}
     by_name = defaultdict(list)
     for r in rows:
@@ -296,7 +313,8 @@ def reconcile(rows):
                 gone.append({"source": src, "target": m.group(1) if m else w["note"][:60]})
                 continue
         stats[how] += 1
-        if live_src not in reg or (tgt_norm and tgt_norm not in reg[live_src]):
+        tgt_alt = aliases.get(tgt_norm) if tgt_norm else None
+        if live_src not in reg or (tgt_norm and tgt_norm not in reg[live_src] and tgt_alt not in reg[live_src]):
             stats["missing"] += 1
             missing.append({"source": src, "live_source": live_src,
                             "target": m.group(1) if m else w["note"][:60]})

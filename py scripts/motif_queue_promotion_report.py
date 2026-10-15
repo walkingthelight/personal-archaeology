@@ -26,7 +26,7 @@ Usage:
     python3 motif_queue_promotion_report.py --no-embed     # skip Ollama; omit nearest-motif lists
 
 Project: Personal Archaeology — tagging prep (2026-10)
-Status: done (re-runnable)
+Status: done (re-runnable; per-term heading also reports distinct source-uids, Addendum 5 E5)
 Needs: pip: numpy; Ollama (qwen3-embedding:4b)
 """
 import argparse
@@ -41,6 +41,7 @@ import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))  # repo root, for `pa`
 from pa import cardtext, paths  # noqa: E402
+from pa import motif_vocab  # noqa: E402
 
 AI = paths.ARCHIVE_INDEX
 QUEUE = AI / "tag_candidates_queue.json"
@@ -131,7 +132,14 @@ def main():
     for term in ge3_never:
         infos = [describe(k) for k in sorted(ge3[term])]
         live = {i["path"] for i in infos if i["path"]}
-        L += [f"### `{term}` — {len(ge3[term])} distinct proposing keys, {len(live)} distinct live cards", ""]
+        n_sources, n_unres = motif_vocab.distinct_sources(
+            [(i["uid"], cardtext.source_uids((paths.CATALOG / i["path"]).read_text(encoding="utf-8")))
+             for i in infos if i["path"] and (paths.CATALOG / i["path"]).exists()])
+        L += [f"### `{term}` — {len(ge3[term])} distinct proposing keys, {len(live)} distinct live cards, "
+              f"{n_sources} distinct source-uids", ""]
+        if n_sources != len(live):
+            L += [f"**Distinct sources differ from live cards:** {len(live)} cards share {n_sources} source-uids"
+                  + (f" ({n_unres} card(s) with an unresolved source count as their own)." if n_unres else "."), ""]
         L += ["| Queue key | card_uid | Path | Title | Subfolder |", "|---|---|---|---|---|"]
         for i in infos:
             if i["path"]:

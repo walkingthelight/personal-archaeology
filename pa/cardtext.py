@@ -108,3 +108,46 @@ def cut_at_sentence(text, limit):
         return head[: ends[-1]].rstrip() + " [...]"
     sp = head.rfind(" ")
     return (head[:sp] if sp > 0 else head).rstrip() + " [...]"
+
+
+SOURCE_SECTION_RE = re.compile(r"^## Source Files[ \t]*\n(.*?)(?=^## |\Z)", re.S | re.M)
+SOURCE_UID_RE = re.compile(r"\|\s*source-uid:\s*([0-9a-fA-F-]{36})\s*$")
+
+
+def source_lines(text):
+    """The `- ` lines of the card's `## Source Files` section ([] when there is none)."""
+    m = SOURCE_SECTION_RE.search(text)
+    return [l.rstrip() for l in m.group(1).splitlines() if l.strip().startswith("-")] if m else []
+
+
+def source_uids(text):
+    """source-uids on the card's Source Files lines, in order, duplicates kept. A line with no uid
+    (the 347 unresolved lines) contributes nothing; use `source_lines` to see those."""
+    out = []
+    for line in source_lines(text):
+        m = SOURCE_UID_RE.search(line)
+        if m:
+            out.append(m.group(1).lower())
+    return out
+
+
+def header_field(text, name):
+    """Value of a `Name: value` header line in the card's header block (before the H1), or None."""
+    head = text.split("\n# ", 1)[0]
+    m = re.search(rf"^{re.escape(name)}:[ \t]*(.*?)\s*$", head, re.M)
+    return m.group(1) if m else None
+
+
+def detailed_description(text):
+    """The card's Detailed Description (`## Description` on older cards), or None. The single extraction used both when a
+    resonance request is built and when a quote is verified, so the verifier checks exactly the text that was sent."""
+    return parse_card(text)["detail"]
+
+
+def quotable_text(text):
+    """Text a model may quote from: the Detailed Description, or, for a card with no Summary / Detailed Description
+    structure (sent as its whole body with Open Questions above 5 stripped), that body."""
+    parsed = parse_card(text)
+    if parsed["has_structure"] and parsed["title"]:
+        return parsed["detail"] or ""
+    return strip_open_questions_beyond(text, 5).strip()
