@@ -21,7 +21,7 @@ Outputs (Archive Index/):
   resonance_new75_same_source_pairs_<date>.jsonl   one row per flagged pair (and heuristic candidates)
   Sanity check: the first Part 6 example pair (Picard's Accent) is expected to be flagged.
 
-Usage:
+Usage (add `--post-merge` once the same-source essay merges are applied):
     python3 resonance_new75_same_source_flag.py --widened "<Archive Index>/phaseB_candidate_pairs_new75_floor050_<date>.jsonl"
 
 Project: Personal Archaeology — resonance batch runs
@@ -66,6 +66,10 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--widened", required=True, help="the widened pairs file from resonance_new75_widen_pairs.py")
     ap.add_argument("--dry-run", action="store_true")
+    ap.add_argument("--post-merge", action="store_true",
+                    help="after the Addendum 6 merges: base pairs naming a card that is no longer live are dropped and the "
+                         "334-pair count is not required (the widened set must still contain every remaining base pair)")
+    ap.add_argument("--suffix", default="", help="appended to the dated output file names (a same-day rebuild must not overwrite an earlier file)")
     args = ap.parse_args()
 
     new_paths = set()
@@ -83,7 +87,13 @@ def main():
         if line.strip():
             r = json.loads(line)
             wide[frozenset((r["card_a"], r["card_b"]))] = r
-    if len(new_paths) != 75 or len(base) != 334:
+    dropped = 0
+    if args.post_merge:
+        live_base = {k: r for k, r in base.items() if all((paths.CATALOG / c).exists() for c in k)}
+        dropped = len(base) - len(live_base)
+        print(f"post-merge: {dropped} of the 334 base pairs name a card that is no longer live; {len(live_base)} remain")
+        base = live_base
+    if len(new_paths) != 75 or (len(base) != 334 and not args.post_merge):
         raise SystemExit(f"STOP: expected 75 cards and 334 base pairs; got {len(new_paths)} / {len(base)}")
     if not set(base) <= set(wide):
         raise SystemExit(f"STOP: the widened set does not contain all base pairs ({len(set(base) - set(wide))} missing)")
@@ -180,8 +190,8 @@ def main():
     if args.dry_run:
         print("(dry run — nothing written)")
         return
-    (AI / f"resonance_new75_same_source_pairs_{today}.md").write_text("\n".join(L) + "\n", encoding="utf-8")
-    (AI / f"resonance_new75_same_source_pairs_{today}.jsonl").write_text(
+    (AI / f"resonance_new75_same_source_pairs_{today}{args.suffix}.md").write_text("\n".join(L) + "\n", encoding="utf-8")
+    (AI / f"resonance_new75_same_source_pairs_{today}{args.suffix}.jsonl").write_text(
         "\n".join(json.dumps(r, ensure_ascii=False) for r in flagged + heur) + "\n", encoding="utf-8")
     print(f"wrote same-source report and jsonl ({len(flagged)} flagged, {len(heur)} heuristic)")
 

@@ -51,9 +51,9 @@ BASE_FLOOR = 0.60
 MEDIAN_TOKENS_PER_PAIR = 2559  # Part 6 dry run
 
 
-def load_embeddings():
+def load_embeddings(path=None):
     keys, vecs = [], []
-    with paths.EMBEDDINGS.open(encoding="utf-8") as f:
+    with Path(path or paths.EMBEDDINGS).open(encoding="utf-8") as f:
         for line in f:
             r = json.loads(line)
             keys.append(r["key"])
@@ -115,6 +115,10 @@ def main():
     ap.add_argument("--top-k", type=int, default=15)
     ap.add_argument("--max-pairs", type=int, default=1500)
     ap.add_argument("--dry-run", action="store_true", help="print the tables, write nothing")
+    ap.add_argument("--baseline-embeddings", default=None,
+                    help="embeddings from before the same-source merges (the apply's backup): the 334-pair reproduction check "
+                         "runs on these, because the existing pairs file predates the merges; the widening itself uses the live embeddings")
+    ap.add_argument("--suffix", default="", help="appended to the dated output file names (so a same-day rebuild does not collide with an earlier file)")
     args = ap.parse_args()
 
     keys, m = load_embeddings()
@@ -137,21 +141,32 @@ def main():
 
     idx, sims = top_k_all(m, args.top_k)
 
-    # reproduction check at the existing floor
-    base = pairs_touching(new_idx, idx, sims, BASE_FLOOR)
-    existing = {}
-    for line in EXISTING_PAIRS.read_text(encoding="utf-8").splitlines():
-        r = json.loads(line)
-        if r["card_a"] in set(new_paths) or r["card_b"] in set(new_paths):
-            a, b = sorted((pos[r["card_a"]], pos[r["card_b"]]))
-            existing[(a, b)] = (r["similarity"], r["mutual_nn"])
-    same_keys = set(base) == set(existing)
-    same_mutual = same_keys and all(base[k][1] == existing[k][1] for k in base)
-    print(f"reproduction at floor {BASE_FLOOR}: {len(base)} pairs (existing {len(existing)}); same pairs {same_keys}; same mutual flags {same_mutual}")
-    if len(existing) != 334 or not (same_keys and same_mutual):
-        only_new = sorted(set(base) - set(existing))[:3]
-        only_old = sorted(set(existing) - set(base))[:3]
-        raise SystemExit(f"STOP: cannot reproduce the existing 334 pairs (extra {only_new}, missing {only_old}). Nothing written.")
+    # reproduction check at the existing floor (on the baseline embeddings when given: the existing file predates the merges)
+    def reproduce(pos_, idx_, sims_, new_idx_):
+        base_ = pairs_touching(new_idx_, idx_, sims_, BASE_FLOOR)
+        existing_ = {}
+        for line in EXISTING_PAIRS.read_text(encoding="utf-8").splitlines():
+            r = json.loads(line)
+            if r["card_a"] in set(new_paths) or r["card_b"] in set(new_paths):
+                a_, b_ = sorted((pos_[r["card_a"]], pos_[r["card_b"]]))
+                existing_[(a_, b_)] = (r["similarity"], r["mutual_nn"])
+        same_keys_ = set(base_) == set(existing_)
+        same_mutual_ = same_keys_ and all(base_[k][1] == existing_[k][1] for k in base_)
+        print(f"reproduction at floor {BASE_FLOOR}: {len(base_)} pairs (existing {len(existing_)}); same pairs {same_keys_}; same mutual flags {same_mutual_}")
+        if len(existing_) != 334 or not (same_keys_ and same_mutual_):
+            only_new = sorted(set(base_) - set(existing_))[:3]
+            only_old = sorted(set(existing_) - set(base_))[:3]
+            raise SystemExit(f"STOP: cannot reproduce the existing 334 pairs (extra {only_new}, missing {only_old}). Nothing written.")
+        return base_
+
+    if args.baseline_embeddings:
+        bkeys, bm = load_embeddings(args.baseline_embeddings)
+        bpos = {k: i for i, k in enumerate(bkeys)}
+        bidx, bsims = top_k_all(bm, args.top_k)
+        reproduce(bpos, bidx, bsims, [bpos[p] for p in new_paths])
+        print(f"(method check ran on the baseline embeddings: {len(bkeys):,} cards)")
+        del bm
+    base = pairs_touching(new_idx, idx, sims, BASE_FLOOR) if args.baseline_embeddings else reproduce(pos, idx, sims, new_idx)
 
     # tables
     stages = {}
@@ -178,7 +193,7 @@ def main():
     L = [f"# Widened candidate pairs for the 75 — report ({today})", "",
          "**By:** Claude Code (Tagging and Resonance Prep, Addendum 1, Part 7). Report only; nothing built or submitted; no API call.", "",
          f"Pair rule: top-{args.top_k} per card over {len(keys):,} live cards, floor on similarity, mutual_nn = in each other's top-{args.top_k} "
-         f"(`phaseB_find_candidates.py`). Reproduced the existing file first: {len(base)} pairs touching the 75 at {BASE_FLOOR}, same pairs and mutual flags as the existing 334.", "",
+         f"(`phaseB_find_candidates.py`). " + (f"Reproduced the existing file first on the pre-merge embeddings (334 pairs, same pairs and mutual flags); on the post-merge embeddings {len(base)} pairs touch the 75 at {BASE_FLOOR}." if args.baseline_embeddings else f"Reproduced the existing file first: {len(base)} pairs touching the 75 at {BASE_FLOOR}, same pairs and mutual flags as the existing 334."), "",
          "## Pair counts by floor", "",
          "| Floor | Pairs (top-15 cap) | Added vs 0.60 | Mutual-NN | New-to-new | Pairs per card min / median / max | Pairs without the cap | Cap binds? |",
          "|---|---|---|---|---|---|---|---|"]
@@ -209,10 +224,10 @@ def main():
     L += ["", f"## Guardrail", "", f"Floor {args.floor:.2f} set: {len(wide)} pairs; limit {args.max_pairs:,}. "
           + ("**EXCEEDED: pairs file not written; stop and report to Carlos.**" if guard else "Not exceeded.")]
 
-    out_pairs = AI / f"phaseB_candidate_pairs_new75_floor{int(round(args.floor * 100)):03d}_{today}.jsonl"
+    out_pairs = AI / f"phaseB_candidate_pairs_new75_floor{int(round(args.floor * 100)):03d}_{today}{args.suffix}.jsonl"
     rows = [{"card_a": keys[a], "card_b": keys[b], "similarity": round(s, 4), "mutual_nn": mu, "band": band(s)}
             for (a, b), (s, mu) in sorted(wide.items(), key=lambda kv: -kv[1][0])]
-    report = AI / f"resonance_new75_widened_pairs_report_{today}.md"
+    report = AI / f"resonance_new75_widened_pairs_report_{today}{args.suffix}.md"
     print("\n".join(L))
     if args.dry_run:
         print("(dry run — nothing written)")
