@@ -73,7 +73,7 @@ class Models(unittest.TestCase):
     def test_pinned_values_are_unchanged(self):
         sys.path.insert(0, str(ROOT))
         from pa import models
-        self.assertEqual((models.SONNET, models.OPUS, models.OPUS_5), ("claude-sonnet-5", "claude-opus-5-5", "claude-opus-5"))
+        self.assertEqual((models.SONNET, models.SONNET_5, models.OPUS, models.OPUS_5), ("claude-sonnet-5-5", "claude-sonnet-5", "claude-opus-5-5", "claude-opus-5"))
 
 
 class SetupScript(unittest.TestCase):
