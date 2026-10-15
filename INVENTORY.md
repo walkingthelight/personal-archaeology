@@ -4,7 +4,7 @@
 
 Status values: `active`, `blocked`, `done` (re-runnable / one-shot / finished experiment), `paused`, `dormant`, `superseded`, `unfinished`. Statuses were assigned in the 2026-09-30 script review (see `docs/review/`) and are the owner's to adjust. **Paths:** `pa.paths` = reads locations from `pa/paths.py` (enforced by `tests/test_no_hardcoded_paths.py`); `hardcoded` would mean absolute paths in the code. `Needs:` is derived from the code (third-party imports, external programs, API key, Ollama, drives) and checked against the header.
 
-**279 scripts and modules** — 104 done, 100 active, 39 dormant, 23 paused, 7 unfinished, 3 blocked, 3 superseded.
+**280 scripts and modules** — 104 done, 101 active, 39 dormant, 23 paused, 7 unfinished, 3 blocked, 3 superseded.
 
 ## Environment
 
@@ -217,6 +217,7 @@ Status values: `active`, `blocked`, `done` (re-runnable / one-shot / finished ex
 | `py scripts/mint_source_uids.py` | active | Per `Unified UID Scheme -- Spec for Code.md`: mints one uniform-format UID for every raw source item across every in-scope corpus, so card-to-source linking never again h | stdlib only | pa.paths |
 | `py scripts/project_archive_snapshot.py` | active | Preventative-maintenance snapshot for Personal Archaeology, per Carlos's 2026-09-22 request -- guards against a repeat of this session's `phaseB_candidates.jsonl` overwri | stdlib only | pa.paths |
 | `py scripts/refresh_dayone_export.py` | active | Promotes a freshly downloaded Day One "Export All" zip to the canonical Raw_Source_Data/DayOne/ export, replacing the previous one -- automating the verification done by  | stdlib only | pa.paths |
+| `py scripts/repo_backup.py` | active | Off-site backup of the scripts repo as a git BUNDLE in an iCloud folder (Carlos, 2026-10-14). | git; pip: send2trash (pruning only) | — |
 | `py scripts/source_word_count_backfill.py` | active | Backfills a `Source Word Count(s):` line into every live card's header block, per Carlos's 2026-09-22 request. | stdlib only | pa.paths |
 | `py scripts/source_word_count_resolve.py` | active | Builds a uid -> word_count lookup across all 9 corpora, for the `Source Word Count(s):` header backfill. | stdlib only | pa.paths |
 | `py scripts/step2_apply_reciprocal_edits.py` | active | Applies the "note it both ways" half of JTI Step 2 integration: for every verified cross-reference where a NEW card points at an EXISTING archive file, this appends a mat | stdlib only (imports pa; ANTHROPIC_API_KEY is not used, no API call) | pa.paths |
