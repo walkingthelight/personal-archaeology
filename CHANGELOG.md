@@ -6,6 +6,9 @@ Code-only. Newest first. See `docs/CONVENTIONS.md`.
 - `project_archive_snapshot.py` adds `Catalog/` (about 48 MB) to the snapshot, writes a `.manifest.json` beside each snapshot, and its README text records the reversal of the earlier "no Catalog" decision. **Behaviour change:** snapshots are larger (523 MB today, because `Archive Index/` is now 2 GB) and take a few minutes.
 - New `pa/snapshot_gate.py`: `require_snapshot()` raises unless the newest snapshot includes `Catalog/`, is under 24 hours old, and is newer than every card change. `handle_correction_apply.py --apply` calls it (`--skip-snapshot-check` is for tests only). The resonance write-back tool, when written, must call it too. 265 tests pass.
 
+### Added — the not-ready-for-print registry and write-back readiness tiers (Carlos, 2026-10-14)
+- `pa/holds.py` (additive JSONL registry of holds on pairs, cards, raw units and whole populations; `partition()` / `is_held()` for tools about to write to cards), `pa/writeback_readiness.py` (tiers each eligible resonance confirm: ready, handle-card-clean, blocked, held), `holds_build.py` (dry run by default; `--write` appends the holds and writes the readiness files; idempotent), `holds_report.py` (the view `not_ready_report.md`). Reads only; changes no card. The write-back tool, when written, must call `holds` and `snapshot_gate`.
+
 ## 2026-10-12 (audit)
 ### Added — Resonance close-out Step 1b: LiveJournal authorship audit, thread-aware (local; read only)
 - `pa/lj_audit.py` and `lj_authorship_audit.py` (sidecar `lj_source_labels.jsonl`, audit report, per-card thread table with whom the handle replied to and a quote check, exclusion plan). `handle_correction_apply.py` refuses the two patterns Desktop named; `handle_correction_plan.py --raise-cap TITLE=N`; `pa.passes.handle_correction.parse_response(max_edits=)`, `guard_edit`. 258 tests pass. No card, export, embedding or index changed; the handle-correction apply was not run.

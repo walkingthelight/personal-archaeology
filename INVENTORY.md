@@ -4,7 +4,7 @@
 
 Status values: `active`, `blocked`, `done` (re-runnable / one-shot / finished experiment), `paused`, `dormant`, `superseded`, `unfinished`. Statuses were assigned in the 2026-09-30 script review (see `docs/review/`) and are the owner's to adjust. **Paths:** `pa.paths` = reads locations from `pa/paths.py` (enforced by `tests/test_no_hardcoded_paths.py`); `hardcoded` would mean absolute paths in the code. `Needs:` is derived from the code (third-party imports, external programs, API key, Ollama, drives) and checked against the header.
 
-**273 scripts and modules** — 104 done, 94 active, 39 dormant, 23 paused, 7 unfinished, 3 blocked, 3 superseded.
+**277 scripts and modules** — 104 done, 98 active, 39 dormant, 23 paused, 7 unfinished, 3 blocked, 3 superseded.
 
 ## Environment
 
@@ -70,6 +70,7 @@ Status values: `active`, `blocked`, `done` (re-runnable / one-shot / finished ex
 | `pa/batch/runner.py` | active | Submit, poll, collect and retry a Claude Batch API pass described by a PassSpec. | pip: anthropic; ANTHROPIC_API_KEY | — |
 | `pa/batch/spec.py` | active | Description of one batch pass: where its files live and how to parse its output. | stdlib only | — |
 | `pa/cardtext.py` | active | Read the parts of a catalog card that downstream passes need: Title (H1), Summary, Detailed Description, the numbered Open Questions, and the Card UID. | stdlib only | — |
+| `pa/holds.py` | active | 'Not ready for print' marker (Carlos, 2026-10-14): a patchable JSONL registry of things that must not be written to cards, or treated as final, yet. | stdlib only | pa.paths |
 | `pa/likely_duplicates.py` | active | Pairs of cards marked as likely duplicates (Carlos, 2026-10-12): not resonance, not merged yet. | stdlib only | pa.paths |
 | `pa/lj_audit.py` | active | LiveJournal authorship audit (Resonance close-out brief, Step 1b): pure functions that label every LiveJournal source unit as a post or a comment, name its author, and ma | stdlib only | — |
 | `pa/models.py` | active | Claude model IDs used by Personal Archaeology scripts — the one place to change them. | stdlib only | — |
@@ -98,6 +99,7 @@ Status values: `active`, `blocked`, `done` (re-runnable / one-shot / finished ex
 | `pa/paths.py` | active | Shared filesystem locations for Personal Archaeology scripts. | stdlib only (names, but does not require, the iCloud 'Sheet Music' folder and external drives NewSpare, M2_01 — mounted only while attached) | defines them |
 | `pa/same_source_merge.py` | active | Same-source essay merges (Addendum 6): the pure logic. | stdlib only | — |
 | `pa/snapshot_gate.py` | active | Snapshot gate (Carlos, 2026-10-14): scripts that edit cards in bulk (the handle-correction apply, the resonance write-back) must not run unless a recent snapshot that INC | stdlib only | pa.paths |
+| `pa/writeback_readiness.py` | active | Write-back readiness (Carlos, 2026-10-14: write back what is ready; do not wait for everything). | stdlib only | — |
 
 ## Personal Archaeology — Facebook
 
@@ -288,6 +290,8 @@ Status values: `active`, `blocked`, `done` (re-runnable / one-shot / finished ex
 | `py scripts/handle_correction_apply.py` | unfinished (written and tested on synthetic data; awaits Desktop's go on the plan) | Handle correction, apply (Resonance close-out brief, Step 1). | Ollama (qwen3-embedding:4b) for the re-embedding; stdlib otherwise (imports pa.passes; ANTHROPIC_API_KEY is not used, no API call) | pa.paths |
 | `py scripts/handle_correction_build.py` | active (build only) | Handle correction, build (Resonance close-out brief, Step 1). | stdlib only (imports pa; ANTHROPIC_API_KEY is not used, no API call) | pa.paths |
 | `py scripts/handle_correction_plan.py` | active (report only) | Handle correction, plan (Resonance close-out brief, Step 1). | ANTHROPIC_API_KEY (only to fetch the results the first time) | pa.paths |
+| `py scripts/holds_build.py` | active | Build the 'not ready for print' registry (Carlos, 2026-10-14) and the write-back readiness tiers. | stdlib only (imports pa; ANTHROPIC_API_KEY is not used, no API call) | pa.paths |
+| `py scripts/holds_report.py` | active | Report on the 'not ready for print' registry (Carlos, 2026-10-14): what is held, by group, who owns clearing it, what would clear it, and where the detail lives. | stdlib only | pa.paths |
 | `py scripts/lj_authorship_audit.py` | active (read only) | LiveJournal authorship audit (Resonance close-out brief, Step 1b widened), THREAD-AWARE version. | stdlib only (imports pa.passes; ANTHROPIC_API_KEY is not used, no API call); pdftotext (poppler) for the PDF books | pa.paths |
 
 ## Personal Archaeology — resonance experiments
