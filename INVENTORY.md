@@ -4,7 +4,7 @@
 
 Status values: `active`, `blocked`, `done` (re-runnable / one-shot / finished experiment), `paused`, `dormant`, `superseded`, `unfinished`. Statuses were assigned in the 2026-09-30 script review (see `docs/review/`) and are the owner's to adjust. **Paths:** `pa.paths` = reads locations from `pa/paths.py` (enforced by `tests/test_no_hardcoded_paths.py`); `hardcoded` would mean absolute paths in the code. `Needs:` is derived from the code (third-party imports, external programs, API key, Ollama, drives) and checked against the header.
 
-**272 scripts and modules** — 104 done, 93 active, 39 dormant, 23 paused, 7 unfinished, 3 blocked, 3 superseded.
+**273 scripts and modules** — 104 done, 94 active, 39 dormant, 23 paused, 7 unfinished, 3 blocked, 3 superseded.
 
 ## Environment
 
@@ -97,6 +97,7 @@ Status values: `active`, `blocked`, `done` (re-runnable / one-shot / finished ex
 | `pa/passes/treasuremap_dayone.py` | active | Day One treasure-map triage (second source under the same taxonomy): every call scores exactly one, already-known entry, so there is no ambiguity about which entry a bloc | ANTHROPIC_API_KEY | pa.paths |
 | `pa/paths.py` | active | Shared filesystem locations for Personal Archaeology scripts. | stdlib only (names, but does not require, the iCloud 'Sheet Music' folder and external drives NewSpare, M2_01 — mounted only while attached) | defines them |
 | `pa/same_source_merge.py` | active | Same-source essay merges (Addendum 6): the pure logic. | stdlib only | — |
+| `pa/snapshot_gate.py` | active | Snapshot gate (Carlos, 2026-10-14): scripts that edit cards in bulk (the handle-correction apply, the resonance write-back) must not run unless a recent snapshot that INC | stdlib only | pa.paths |
 
 ## Personal Archaeology — Facebook
 

@@ -39,13 +39,19 @@ Together this makes the snapshot genuinely self-contained: `Archive Index/`
 + the cited raw sources is everything Card Structuring / the print step
 actually read to build the current catalog, in one file.
 
-Does NOT include Catalog/ (the live cards) or Excavation Tools/ (working
-files/intermediate batch artifacts already narrated in Project Log.md, not
-needed to reconstruct anything).
+Catalog/ (the live cards) IS included from 2026-10-14 (Carlos): it is only ~48 MB
+and, since the merges, the handle correction and the resonance write-back edit
+cards, a snapshot of the cards is the only rollback for those edits. It does NOT
+include Excavation Tools/ (working files/intermediate batch artifacts already
+narrated in Project Log.md, not needed to reconstruct anything).
 
-Output: _Project Archives/personal_archaeology_snapshot_<date>.tar.zst,
-plus a README.md in that same folder (written once, not re-dated -- it
-describes the snapshot series, not any one snapshot).
+Output: _Project Archives/personal_archaeology_snapshot_<date>.tar.zst, a
+manifest beside it (personal_archaeology_snapshot_<date>.manifest.json: members,
+card count, when it was taken, the newest card change it covers), plus a README.md
+in that same folder (describes the snapshot series, not any one snapshot).
+`pa.snapshot_gate` reads the manifest: the handle-correction apply and the
+resonance write-back refuse to run unless a snapshot that includes Catalog/ and
+covers the current cards is recent (Carlos, 2026-10-14).
 
 Usage:
     ./project_archive_snapshot.py            # today's snapshot
@@ -65,7 +71,7 @@ from datetime import date
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))  # repo root, for `pa`
-from pa import paths  # noqa: E402
+from pa import paths, snapshot_gate  # noqa: E402
 
 WORKING_FOLDER = paths.WORKING_FOLDER
 ARCHAEOLOGY = WORKING_FOLDER / "_Personal Archaeology" / "Archive"
@@ -87,6 +93,9 @@ first) costs a restore, not a permanent loss.
 
 ## What's inside each snapshot
 
+- `Catalog/` — the live idea cards (about 48 MB). Added 2026-10-14: the
+  cards are edited by merges, the handle correction and the resonance
+  write-back, and a snapshot is the only rollback for those edits.
 - `Archive Index/` — every JSON/JSONL index, registry, and staged
   deliverable the catalog depends on (tags, resonance links, source UIDs,
   card UIDs, embeddings, Facebook Cataloguing's staged/structured drafts,
@@ -106,21 +115,21 @@ first) costs a restore, not a permanent loss.
   keeping it for a separate project; duplicating it here would be pure
   waste of both time and space.
 
-Together, `Archive Index/` + the cited raw sources is everything the
-catalog was actually built from — this snapshot is reproducible from
-itself, without needing the live `Catalog/` or the full Raw Source Data
-tree to make sense of it.
+Together, `Catalog/` + `Archive Index/` + the cited raw sources is the
+catalog, everything it was built from, and everything that points at it, in
+one file.
+
+Each snapshot has a `.manifest.json` beside it (members, card count, when it
+was taken, the newest card change it covers). The scripts that edit cards in
+bulk (`handle_correction_apply.py --apply`, the resonance write-back) read
+the newest manifest and refuse to run unless the snapshot includes `Catalog/`,
+is recent, and is newer than every card change.
 
 ## What's deliberately NOT inside
 
-- `Catalog/` (the live `.md` cards) — archiving both the cards and the
-  index data pointing at them would be pure duplication. The cards
-  themselves are the primary content; if this snapshot and the live
-  Catalog both existed, the Catalog is the one that matters. This snapshot
-  exists to protect the *supporting* data (indexes, registries, staged
-  work, and the raw sources) that's easy to accidentally overwrite with a
-  script and much more tedious to reconstruct than to just re-copy a
-  folder.
+- (`Catalog/` was excluded before 2026-10-14 on the grounds that archiving
+  cards and indexes would be duplication; reversed by Carlos once bulk card
+  edits began. See above.)
 - `Excavation Tools/` (per-pass working files, raw batch request/response
   payloads, clustering experiments) — historical/intermediate, already
   narrated in `Project Log.md`, not needed to reconstruct anything live.
@@ -144,6 +153,10 @@ Compressed with `zstd` (already on this Mac via Homebrew: `/opt/homebrew/bin/zst
 Also readable by 7-Zip (supports the `.zst`/`.tar` formats) if ever needed
 on a machine without zstd installed.
 
+**Where the snapshots live:** this folder is on the same disk as the working
+folder, so a snapshot protects against script mistakes and bad edits, not
+against a failed disk. Copy the newest snapshot off-disk separately.
+
 ## Known gaps (as of 2026-09-22)
 
 - One cited source file is missing on disk: `Writings/_Posts/Titan_bedrock`
@@ -156,7 +169,9 @@ on a machine without zstd installed.
 Run `project_archive_snapshot.py` (in _Python Working Folder/py scripts) whenever a
 significant chunk of new work lands in `Archive Index/` -- no fixed
 schedule, just before/after anything that touches a lot of live data at
-once (a big recategorization, a new corpus onboarding, etc.). Old
+once (a big recategorization, a new corpus onboarding, etc.). **Always
+before the handle-correction apply and before the resonance write-back**
+(both refuse to run without a fresh snapshot). Old
 snapshots are not automatically pruned; delete by hand if this folder
 grows large enough to matter.
 """
@@ -200,6 +215,7 @@ def main():
     out_path = OUT_DIR / f"personal_archaeology_snapshot_{today}.tar.zst"
 
     members = [
+        "Catalog",
         "Archive Index",
         "Briefs and Documentation/Phase 1 - Extraction.md",
         "Briefs and Documentation/Phase 2 - Cataloguing.md",
@@ -258,6 +274,10 @@ def main():
 
     size_mb = out_path.stat().st_size / (1024 * 1024)
     print(f"\nWrote {out_path} ({size_mb:.1f} MB)")
+    manifest = snapshot_gate.build_manifest(out_path, members, len(cited_present), CATALOG)
+    manifest_path = snapshot_gate.manifest_path_for(out_path)
+    manifest_path.write_text(json.dumps(manifest, indent=1), encoding="utf-8")
+    print(f"Wrote {manifest_path} (cards {manifest['catalog_cards']}, newest card change covered {manifest['newest_catalog_change']})")
 
 
 if __name__ == "__main__":

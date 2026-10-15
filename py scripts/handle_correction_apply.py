@@ -9,6 +9,8 @@ changed). Idempotent: a card whose edits are already in place is skipped. Dry ru
 from `phaseB_embeddings.jsonl` (backed up) and `phaseB_generate_embeddings.py` (local Ollama qwen3-embedding:4b) re-embeds them. Source Files, tags and every
 other section are untouched.
 
+Requires (for --apply) a fresh snapshot that includes Catalog/ (`pa.snapshot_gate`; run `project_archive_snapshot.py` first).
+
 Usage:
     python3 handle_correction_apply.py                 # dry run
     python3 handle_correction_apply.py --apply [--approve ids.txt] [--exclude ids.txt]
@@ -28,7 +30,7 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))  # repo root, for `pa`
-from pa import paths  # noqa: E402
+from pa import paths, snapshot_gate  # noqa: E402
 from pa.passes import handle_correction as hc  # noqa: E402
 
 AI = paths.ARCHIVE_INDEX
@@ -122,12 +124,20 @@ def main():
     ap.add_argument("--apply", action="store_true")
     ap.add_argument("--approve", help="file of custom_ids from needs_desktop_review that Desktop approved")
     ap.add_argument("--exclude", help="file of custom_ids to leave out")
+    ap.add_argument("--skip-snapshot-check", action="store_true", help="tests only: do not require a fresh snapshot that includes Catalog/")
     a = ap.parse_args()
     read = lambda f: set(Path(f).read_text(encoding="utf-8").split()) if f else set()  # noqa: E731
     plan = load_plan()
     if not plan:
         print("REFUSED: no plan files; run handle_correction_plan.py first")
         return 1
+    if a.apply and not a.skip_snapshot_check:
+        try:  # Carlos, 2026-10-14: no bulk card edit without a fresh snapshot of the cards
+            m = snapshot_gate.require_snapshot()
+            print(f"snapshot gate ok: {m['snapshot']} ({m['catalog_cards']} cards, taken {m['created_at']})")
+        except snapshot_gate.SnapshotRequired as e:
+            print(f"REFUSED: {e}")
+            return 1
     changed, _skipped = run(plan, paths.CATALOG, read(a.approve), read(a.exclude), apply=a.apply)
     if a.apply and changed:
         reembed([p for p, _n in changed])
