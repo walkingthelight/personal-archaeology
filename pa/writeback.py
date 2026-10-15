@@ -19,12 +19,14 @@ TITLE_RE = re.compile(r"^# (.+)$", re.MULTILINE)
 NOTE_CAP_REPORT = 8  # cards that would gain more than this many notes are listed for Desktop; NO cap is applied (Carlos)
 
 
-def assemble(requests, open_pair_holds, likely_dup_uid_pairs, extras=()):
+def assemble(requests, open_pair_holds, likely_dup_uid_pairs, extras=(), written=frozenset()):
     """requests: {custom_id: {write_back_eligible, members, similarity, similarity_band, record{shared_mechanism,...}, ...}}; open_pair_holds: set of custom_ids;
     likely_dup_uid_pairs: set of frozenset(card_uid, card_uid) with the pair's uids passed as request['card_uids'] when present.
     extras: iterable of dicts (custom_id, members, card_uids, shared_mechanism, source) already approved by Desktop.
+    written: custom_ids already written to the cards (the applied ledger); never listed again.
     -> (pairs, derivation) where pairs is a list of dicts and derivation counts how the list was reached."""
-    eligible = {c: r for c, r in requests.items() if r.get("write_back_eligible")}
+    eligible = {c: r for c, r in requests.items() if r.get("write_back_eligible") and c not in written}
+    already = sum(1 for c, r in requests.items() if r.get("write_back_eligible") and c in written)
     held = {c for c in eligible if c in open_pair_holds}
     dups = {c for c in eligible if c not in held and frozenset(eligible[c].get("card_uids") or ()) in likely_dup_uid_pairs}
     pairs = []
@@ -37,14 +39,22 @@ def assemble(requests, open_pair_holds, likely_dup_uid_pairs, extras=()):
     have = {p["custom_id"] for p in pairs}
     added = 0
     for e in extras:
-        if e["custom_id"] in have or e["custom_id"] in open_pair_holds:
+        if e["custom_id"] in have or e["custom_id"] in open_pair_holds or e["custom_id"] in written:
             continue
         pairs.append({**e, "source": e.get("source", "Desktop-approved extra")})
         have.add(e["custom_id"])
         added += 1
-    derivation = {"eligible_full_run_confirms": len(eligible), "minus_open_pair_holds": len(held), "minus_likely_duplicates": len(dups),
+    derivation = {"eligible_full_run_confirms": len(eligible) + already, "minus_already_written": already, "minus_open_pair_holds": len(held), "minus_likely_duplicates": len(dups),
                   "from_the_full_run": n_full, "plus_desktop_approved_extras": added, "final": len(pairs)}
     return pairs, derivation
+
+
+def load_written(path):
+    """custom_ids in the applied ledger (one JSON line per written pair); empty when there is no ledger yet."""
+    import json
+    from pathlib import Path
+    p = Path(path)
+    return {json.loads(l)["pair_id"] for l in p.read_text(encoding="utf-8").splitlines() if l.strip()} if p.exists() else set()
 
 
 def extract_title(text):

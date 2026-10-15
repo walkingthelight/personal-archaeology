@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Final resonance write-back list (close-out brief, Step 4) and the record file for the Phase B apply tool (Step 5, plan only). Reads only: changes no card.
 
-  final list = eligible full-run confirms - open pair holds - likely duplicates + Desktop-approved extras (`--extras FILE`, a JSON list; empty until Steps 3a/3b are read)
+  final list = eligible full-run confirms - pairs already written (the applied ledger) - open pair holds - likely duplicates + Desktop-approved extras (`--extras FILE`, a JSON list; empty until Steps 3a/3b are read)
 
 Writes (with --write; Archive Index/): resonance_final_write_back_list_2026-10.json (every pair, its mechanism, titles, paths, UIDs, and how the list was reached),
 resonance_final_write_back_records_2026-10.jsonl (two reciprocal records per pair, `{"target_file", "note", "pair_id"}`, the input of `step2_apply_reciprocal_edits.py`), and
@@ -30,6 +30,7 @@ AI = paths.ARCHIVE_INDEX
 OUT_LIST = AI / "resonance_final_write_back_list_2026-10.json"
 OUT_REC = AI / "resonance_final_write_back_records_2026-10.jsonl"
 OUT_PLAN = AI / "resonance_write_back_plan_2026-10.md"
+LEDGER = AI / "resonance_write_back_applied_2026-10.jsonl"  # one line per pair written to the cards (appended after an apply)
 
 
 def title(p):
@@ -46,7 +47,7 @@ def main():
     for c, r in res.items():
         r["card_uids"] = man[c]["card_uids"]
     extras = json.loads(Path(args.extras).read_text(encoding="utf-8")) if args.extras else []
-    pairs, deriv = wb.assemble(res, holds.held_keys("pair"), likely_duplicates.load_pairs(), extras)
+    pairs, deriv = wb.assemble(res, holds.held_keys("pair"), likely_duplicates.load_pairs(), extras, written=wb.load_written(LEDGER))
 
     titles, contents, no_header, bad_title = {}, {}, [], []
     for p in pairs:
@@ -73,7 +74,7 @@ def main():
     OUT_LIST.write_text(json.dumps({"derivation": deriv, "pairs": [{**p, "titles": [titles[m] for m in p["members"]]} for p in pairs]}, ensure_ascii=False, indent=1), encoding="utf-8")
     OUT_REC.write_text("\n".join(json.dumps(r, ensure_ascii=False) for r in records) + ("\n" if records else ""), encoding="utf-8")
     L = ["# Resonance write-back plan (close-out brief, Step 5): DRY RUN, nothing written to any card", "",
-         f"**Final list: {deriv['final']} pairs** ({deriv['eligible_full_run_confirms']} eligible full-run confirms, minus {deriv['minus_open_pair_holds']} with an open hold, minus {deriv['minus_likely_duplicates']} likely duplicates, "
+         f"**Final list: {deriv['final']} pairs** ({deriv['eligible_full_run_confirms']} eligible full-run confirms, minus {deriv['minus_already_written']} already written, minus {deriv['minus_open_pair_holds']} with an open hold, minus {deriv['minus_likely_duplicates']} likely duplicates, "
          f"plus {deriv['plus_desktop_approved_extras']} Desktop-approved extras). **Records: {len(records)}** ({len(writable)} writable pairs x 2); cards touched {len(per_card)}. "
          "Archive count unchanged. Only each card's Open Questions list changes (one new item per note) and its `Card Modified Date`.", ""]
     if no_header or build_problems:

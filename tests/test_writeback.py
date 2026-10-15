@@ -48,8 +48,20 @@ class Assemble(unittest.TestCase):
         pairs, d = wb.assemble(reqs, {"p2"}, {frozenset(("ux", "uy"))}, extras=[{"custom_id": "e1", "members": ["C.md", "D.md"], "card_uids": ["uc", "ud"], "similarity": 0.55,
                                                                                    "band": "0.55-0.60", "shared_mechanism": "Extra."}, {"custom_id": "p2", "members": ["A.md", "B.md"]}])
         self.assertEqual([p["custom_id"] for p in pairs], ["p1", "p3", "e1"])  # p2 held (even as an extra), p4 not eligible, p5 a likely duplicate
-        self.assertEqual(d, {"eligible_full_run_confirms": 4, "minus_open_pair_holds": 1, "minus_likely_duplicates": 1, "from_the_full_run": 2,
+        self.assertEqual(d, {"eligible_full_run_confirms": 4, "minus_already_written": 0, "minus_open_pair_holds": 1, "minus_likely_duplicates": 1, "from_the_full_run": 2,
                              "plus_desktop_approved_extras": 1, "final": 3})
+
+    def test_pairs_in_the_applied_ledger_are_never_listed_again(self):
+        pairs, d = wb.assemble({"p1": req(), "p2": req(sim=0.6)}, set(), set(), extras=[{"custom_id": "p1", "members": ["A.md", "B.md"]}], written={"p1"})
+        self.assertEqual([p["custom_id"] for p in pairs], ["p2"])
+        self.assertEqual((d["eligible_full_run_confirms"], d["minus_already_written"], d["final"]), (2, 1, 1))
+
+    def test_load_written_reads_the_ledger_and_tolerates_a_missing_file(self):
+        with tempfile.TemporaryDirectory() as dd:
+            f = Path(dd) / "ledger.jsonl"
+            self.assertEqual(wb.load_written(f), set())
+            f.write_text(json.dumps({"pair_id": "p1"}) + "\n" + json.dumps({"pair_id": "p2"}) + "\n")
+            self.assertEqual(wb.load_written(f), {"p1", "p2"})
 
     def test_a_card_level_hold_does_not_block_a_pair_by_itself(self):
         # holds on cards are not consulted here: only pair holds and likely duplicates decide
