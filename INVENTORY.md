@@ -4,7 +4,7 @@
 
 Status values: `active`, `blocked`, `done` (re-runnable / one-shot / finished experiment), `paused`, `dormant`, `superseded`, `unfinished`. Statuses were assigned in the 2026-09-30 script review (see `docs/review/`) and are the owner's to adjust. **Paths:** `pa.paths` = reads locations from `pa/paths.py` (enforced by `tests/test_no_hardcoded_paths.py`); `hardcoded` would mean absolute paths in the code. `Needs:` is derived from the code (third-party imports, external programs, API key, Ollama, drives) and checked against the header.
 
-**277 scripts and modules** — 104 done, 98 active, 39 dormant, 23 paused, 7 unfinished, 3 blocked, 3 superseded.
+**279 scripts and modules** — 104 done, 100 active, 39 dormant, 23 paused, 7 unfinished, 3 blocked, 3 superseded.
 
 ## Environment
 
@@ -99,6 +99,7 @@ Status values: `active`, `blocked`, `done` (re-runnable / one-shot / finished ex
 | `pa/paths.py` | active | Shared filesystem locations for Personal Archaeology scripts. | stdlib only (names, but does not require, the iCloud 'Sheet Music' folder and external drives NewSpare, M2_01 — mounted only while attached) | defines them |
 | `pa/same_source_merge.py` | active | Same-source essay merges (Addendum 6): the pure logic. | stdlib only | — |
 | `pa/snapshot_gate.py` | active | Snapshot gate (Carlos, 2026-10-14): scripts that edit cards in bulk (the handle-correction apply, the resonance write-back) must not run unless a recent snapshot that INC | stdlib only | pa.paths |
+| `pa/writeback.py` | active | Resonance write-back (close-out brief, Steps 4-5): pure functions for assembling the final list and building the reciprocal note records. | stdlib only | — |
 | `pa/writeback_readiness.py` | active | Write-back readiness (Carlos, 2026-10-14: write back what is ready; do not wait for everything). | stdlib only | — |
 
 ## Personal Archaeology — Facebook
@@ -218,7 +219,7 @@ Status values: `active`, `blocked`, `done` (re-runnable / one-shot / finished ex
 | `py scripts/refresh_dayone_export.py` | active | Promotes a freshly downloaded Day One "Export All" zip to the canonical Raw_Source_Data/DayOne/ export, replacing the previous one -- automating the verification done by  | stdlib only | pa.paths |
 | `py scripts/source_word_count_backfill.py` | active | Backfills a `Source Word Count(s):` line into every live card's header block, per Carlos's 2026-09-22 request. | stdlib only | pa.paths |
 | `py scripts/source_word_count_resolve.py` | active | Builds a uid -> word_count lookup across all 9 corpora, for the `Source Word Count(s):` header backfill. | stdlib only | pa.paths |
-| `py scripts/step2_apply_reciprocal_edits.py` | active | Applies the "note it both ways" half of JTI Step 2 integration: for every verified cross-reference where a NEW card points at an EXISTING archive file, this appends a mat | stdlib only | pa.paths |
+| `py scripts/step2_apply_reciprocal_edits.py` | active | Applies the "note it both ways" half of JTI Step 2 integration: for every verified cross-reference where a NEW card points at an EXISTING archive file, this appends a mat | stdlib only (imports pa; ANTHROPIC_API_KEY is not used, no API call) | pa.paths |
 | `py scripts/step2_print_cards.py` | active | Mechanical "print" step for JTI Step 2 integration, as designed in the 2026-08-08 Step 2 methodology session and formalized in the Finalized JTI_Batch_Drafting_Pipeline_B | stdlib only | pa.paths |
 | `py scripts/step2_update_inventory.py` | active | Final mechanical step of JTI Step 2 integration: adds one bullet per newly printed card to story_idea_inventory.md, under the correct "## <subfolder>" header within its " | stdlib only | pa.paths |
 
@@ -293,6 +294,7 @@ Status values: `active`, `blocked`, `done` (re-runnable / one-shot / finished ex
 | `py scripts/holds_build.py` | active | Build the 'not ready for print' registry (Carlos, 2026-10-14) and the write-back readiness tiers. | stdlib only (imports pa; ANTHROPIC_API_KEY is not used, no API call) | pa.paths |
 | `py scripts/holds_report.py` | active | Report on the 'not ready for print' registry (Carlos, 2026-10-14): what is held, by group, who owns clearing it, what would clear it, and where the detail lives. | stdlib only | pa.paths |
 | `py scripts/lj_authorship_audit.py` | active (read only) | LiveJournal authorship audit (Resonance close-out brief, Step 1b widened), THREAD-AWARE version. | stdlib only (imports pa.passes; ANTHROPIC_API_KEY is not used, no API call); pdftotext (poppler) for the PDF books | pa.paths |
+| `py scripts/resonance_final_write_back_list.py` | active | Final resonance write-back list (close-out brief, Step 4) and the record file for the Phase B apply tool (Step 5, plan only). | stdlib only (imports pa; ANTHROPIC_API_KEY is not used, no API call) | pa.paths |
 
 ## Personal Archaeology — resonance experiments
 
