@@ -4,7 +4,7 @@
 
 Status values: `active`, `blocked`, `done` (re-runnable / one-shot / finished experiment), `paused`, `dormant`, `superseded`, `unfinished`. Statuses were assigned in the 2026-09-30 script review (see `docs/review/`) and are the owner's to adjust. **Paths:** `pa.paths` = reads locations from `pa/paths.py` (enforced by `tests/test_no_hardcoded_paths.py`); `hardcoded` would mean absolute paths in the code. `Needs:` is derived from the code (third-party imports, external programs, API key, Ollama, drives) and checked against the header.
 
-**240 scripts and modules** — 95 done, 73 active, 39 dormant, 23 paused, 4 unfinished, 3 blocked, 3 superseded.
+**272 scripts and modules** — 104 done, 93 active, 39 dormant, 23 paused, 7 unfinished, 3 blocked, 3 superseded.
 
 ## Environment
 
@@ -70,7 +70,11 @@ Status values: `active`, `blocked`, `done` (re-runnable / one-shot / finished ex
 | `pa/batch/runner.py` | active | Submit, poll, collect and retry a Claude Batch API pass described by a PassSpec. | pip: anthropic; ANTHROPIC_API_KEY | — |
 | `pa/batch/spec.py` | active | Description of one batch pass: where its files live and how to parse its output. | stdlib only | — |
 | `pa/cardtext.py` | active | Read the parts of a catalog card that downstream passes need: Title (H1), Summary, Detailed Description, the numbered Open Questions, and the Card UID. | stdlib only | — |
+| `pa/likely_duplicates.py` | active | Pairs of cards marked as likely duplicates (Carlos, 2026-10-12): not resonance, not merged yet. | stdlib only | pa.paths |
+| `pa/lj_audit.py` | active | LiveJournal authorship audit (Resonance close-out brief, Step 1b): pure functions that label every LiveJournal source unit as a post or a comment, name its author, and ma | stdlib only | — |
 | `pa/models.py` | active | Claude model IDs used by Personal Archaeology scripts — the one place to change them. | stdlib only | — |
+| `pa/motif_origin.py` | active | Helpers for the motif review reports (Addendum 5): keywords from a motif name, ordering of carrying cards by Idea Date with the earliest marked, and the text screens for  | stdlib only | — |
+| `pa/motif_vocab.py` | active | Motif vocabulary v3 (Addendum 4 decisions D1-D7): assemble the eight Desktop drafts, apply renames/merges/candidates, map existing tag lists to the new terms, and render  | stdlib only | — |
 | `pa/passes/__init__.py` | active | One small module per batch pass, each exposing `SPEC` (a pa.batch.spec.PassSpec). | ANTHROPIC_API_KEY | — |
 | `pa/passes/common.py` | active | Helpers shared by several pass modules. | stdlib only | pa.paths |
 | `pa/passes/dtc.py` | active | Draft+Tag Combined (DTC) pass: one call per raw entry that drafts a catalog card AND tags it. | ANTHROPIC_API_KEY | pa.paths |
@@ -80,16 +84,19 @@ Status values: `active`, `blocked`, `done` (re-runnable / one-shot / finished ex
 | `pa/passes/facebook_tagging.py` | active | Facebook Cataloguing tagging + drafting pass: one call per unit of Facebook text that classifies it (Essay / Fiction / Journaling / Vignette / Premise / Monologue / Poetr | ANTHROPIC_API_KEY | pa.paths |
 | `pa/passes/facebook_vignette.py` | active | Facebook Vignette Subcategory Classification: one call per fiction vignette proposes an open-vocabulary `proposed_label` (and a rationale) for the vignette's kind; labels | ANTHROPIC_API_KEY | pa.paths |
 | `pa/passes/fiction_scoring.py` | active | Fiction Scoring pass (vignette + character-concept buckets): scores each piece on plot, characters, setting, development and wit (1-5, each with a justification) and draf | ANTHROPIC_API_KEY | pa.paths |
+| `pa/passes/handle_correction.py` | active | Handle correction (Resonance close-out brief, Step 1): any version of `paladincub` is Carlos's own LiveJournal handle, so a card that treats it as another person, an unkn | ANTHROPIC_API_KEY | pa.paths |
 | `pa/passes/resonance.py` | active | Resonance review parsers: how the model's `===LINK===` / `===VERDICT:n===` answers are read. | ANTHROPIC_API_KEY | pa.paths |
 | `pa/passes/resonance_large_unit.py` | active | Resonance large-unit rerun (28 units of 50+ cards, Opus): each unit is sent as a list of candidate PAIRS and answered as numbered `===VERDICT:n===` blocks (Shape C), so a | ANTHROPIC_API_KEY | pa.paths |
 | `pa/passes/resonance_large_unit_scaffold_test.py` | active (finished experiment) | Large-unit scaffold TEST (4 requests, run before the production large-unit pass): same flow as resonance_large_unit but with the counted parser and per-unit detail output | ANTHROPIC_API_KEY | pa.paths |
-| `pa/passes/resonance_new75.py` | active | Resonance for the 75 new orphan-essay cards (prepared 2026-10-04, NOT YET RUN): one call per candidate pair, Shape B (the validated pair-review prompt), 334 calls. | ANTHROPIC_API_KEY | pa.paths |
+| `pa/passes/resonance_new75.py` | active | Resonance for the 75 new orphan-essay cards: one call per candidate pair, Shape B with the quote-required v3 prompt (Part 9, Addendum 3). | ANTHROPIC_API_KEY | pa.paths |
 | `pa/passes/resonance_production.py` | active | Resonance-by-API production pass: each review unit (a cluster of cards, or one pre-identified pair) is sent as one call, and the answer parsed by the unit's shape (see pa | pip: anthropic; ANTHROPIC_API_KEY | pa.paths |
+| `pa/passes/resonance_quotes.py` | active | Quote-required Shape B resonance (Part 9, Addendum 3): parsing of the v3 prompt's output and mechanical verification of the two quotations against the Detailed Descriptio | stdlib only | — |
 | `pa/passes/resonance_smallmed.py` | active | Resonance small/medium rerun (2026-09-24, Sonnet): the cleaned archive's small and medium review units, one call per unit, Shape A (cluster → links) or Shape B (one pair  | ANTHROPIC_API_KEY | pa.paths |
 | `pa/passes/tag.py` | active | JTI Entry Tagging pass (catalog cards only): one call per card that tags it — category, quality scores, shape, motifs, provenance, lineage, status, persons — and proposes | ANTHROPIC_API_KEY | pa.paths |
 | `pa/passes/treasuremap.py` | active | LiveJournal treasure-map triage (Making Treasure Maps, seven-label taxonomy): one call covers a post and/or its comments, answered as `===POST:<id>===` / `===COMMENT:<id> | ANTHROPIC_API_KEY | pa.paths |
 | `pa/passes/treasuremap_dayone.py` | active | Day One treasure-map triage (second source under the same taxonomy): every call scores exactly one, already-known entry, so there is no ambiguity about which entry a bloc | ANTHROPIC_API_KEY | pa.paths |
 | `pa/paths.py` | active | Shared filesystem locations for Personal Archaeology scripts. | stdlib only (names, but does not require, the iCloud 'Sheet Music' folder and external drives NewSpare, M2_01 — mounted only while attached) | defines them |
+| `pa/same_source_merge.py` | active | Same-source essay merges (Addendum 6): the pure logic. | stdlib only | — |
 
 ## Personal Archaeology — Facebook
 
@@ -260,9 +267,27 @@ Status values: `active`, `blocked`, `done` (re-runnable / one-shot / finished ex
 | `py scripts/phaseB_large_unit_production_build_requests.py` | done (re-runnable) | Builds the production Batch API requests for the full 28-unit large-unit resonance pass, per the design locked in `Facebook Cataloguing -- Resonance Review, Large-Unit Ha | stdlib only | pa.paths |
 | `py scripts/phaseB_resonance_build_requests.py` | done (re-runnable) | Stage 1 of the production Resonance-by-API pass (Briefs and Documentation/Resonance by API — Production Cluster Review Pass.md). | stdlib only | pa.paths |
 | `py scripts/phaseB_smallmed_production_build_requests.py` | done (re-runnable) | Builds the production Batch API requests for the ~500 non-large review units (2-49 cards each) against the FULLY-CLEANED post-cleanup review units file (`phaseB_new_revie | stdlib only | pa.paths |
+| `py scripts/resonance_new75_full_build.py` | active (build only; submission is `pa_batch.py resonance_new75 submit --requests resonance_new75_full_requests_v41_sonnet55_high.json ...`) | Full resonance request set in the R4 configuration (Addendum 12, Part B1-B2). | stdlib only (imports pa; ANTHROPIC_API_KEY is not used, no API call) | pa.paths |
+| `py scripts/resonance_new75_full_report.py` | active (report only) | Report and spot-check files for the full resonance run (Addendum 12, Part B4 and Part C). | stdlib only (imports pa.passes; ANTHROPIC_API_KEY is not used, no API call) | pa.paths |
+| `py scripts/resonance_new75_pilot_report.py` | active (report only) | Pilot report for the v3 quote-required Shape B run (Addendum 8, B4/B5). | stdlib only | pa.paths |
+| `py scripts/resonance_new75_pilot_v41_report.py` | active (report only) | Report for R4 (Sonnet 5.5, effort high, v4.1 prompt) against the Sonnet 5 / v3 pilot and R2 (Addendum 11, section 6). | stdlib only (imports pa.passes; ANTHROPIC_API_KEY is not used, no API call) | pa.paths |
+| `py scripts/resonance_new75_pilot_v41_run.py` | active | R4 pilot: Sonnet 5.5 at effort high with the v4.1 prompt (Addendum 11, Part B). | ANTHROPIC_API_KEY (preflight --apply only) | pa.paths |
+| `py scripts/resonance_new75_pilot_v4_build.py` | active (build only; submission is `pa_batch.py resonance_new75 submit --requests resonance_new75_pilot_requests_v4_sonnet55.json ...`) | Build the Sonnet 5.5 + v4-prompt pilot request file (Addendum 10, R2). | stdlib only | pa.paths |
+| `py scripts/resonance_new75_pilot_v4_report.py` | active (report only) | Report for the Sonnet 5.5 + v4 pilot (R2) against the Sonnet 5 + v3 pilot (Addendum 10, section 6). | stdlib only (imports pa.passes; ANTHROPIC_API_KEY is not used, no API call) | pa.paths |
 | `py scripts/resonance_new75_same_source_flag.py` | active | Flags candidate pairs for the 75 new orphan-essay cards whose two cards draw on the same source (Tagging and Resonance Prep — Spec for Code, Addendum 1, Part 8), so Carlo | stdlib only | pa.paths |
 | `py scripts/resonance_new75_widen_pairs.py` | active | Reports how many candidate pairs a lower similarity floor adds for the 75 new orphan-essay cards, and writes the widened pair set to a NEW file (Tagging and Resonance Pre | pip: numpy | pa.paths |
 | `py scripts/resonance_shapeb_build_requests.py` | active (build and dry-run only; submission awaits Carlos) | Builds the Shape B (one pair per call) resonance requests for the 75 new orphan-essay cards against their candidate neighbours (Tagging and Resonance Prep — Spec for Code | stdlib only | pa.paths |
+| `py scripts/resonance_shapeb_v3_build.py` | active (build and dry-run only; submission awaits Carlos) | Shape B resonance requests for the 75 new orphan-essay cards with the quote-required v3 prompt (Part 9, Addendum 3). | stdlib only | pa.paths |
+| `py scripts/same_post_duplicate_check.py` | active (report only) | Same-post duplicate check (Addendum 8, Part A). | numpy | pa.paths |
+
+## Personal Archaeology — resonance close-out
+
+| Script | Status | What it does | Needs | Paths |
+|---|---|---|---|---:|
+| `py scripts/handle_correction_apply.py` | unfinished (written and tested on synthetic data; awaits Desktop's go on the plan) | Handle correction, apply (Resonance close-out brief, Step 1). | Ollama (qwen3-embedding:4b) for the re-embedding; stdlib otherwise (imports pa.passes; ANTHROPIC_API_KEY is not used, no API call) | pa.paths |
+| `py scripts/handle_correction_build.py` | active (build only) | Handle correction, build (Resonance close-out brief, Step 1). | stdlib only (imports pa; ANTHROPIC_API_KEY is not used, no API call) | pa.paths |
+| `py scripts/handle_correction_plan.py` | active (report only) | Handle correction, plan (Resonance close-out brief, Step 1). | ANTHROPIC_API_KEY (only to fetch the results the first time) | pa.paths |
+| `py scripts/lj_authorship_audit.py` | active (read only) | LiveJournal authorship audit (Resonance close-out brief, Step 1b widened), THREAD-AWARE version. | stdlib only (imports pa.passes; ANTHROPIC_API_KEY is not used, no API call); pdftotext (poppler) for the PDF books | pa.paths |
 
 ## Personal Archaeology — resonance experiments
 
@@ -282,10 +307,52 @@ Status values: `active`, `blocked`, `done` (re-runnable / one-shot / finished ex
 |---|---|---|---|---:|
 | `py scripts/motif_exemplars_extract.py` | done (re-runnable) | Picks 2-3 representative already-tagged cards per motif so Desktop can write each motif's one-line definition from examples instead of from scratch (Tagging and Resonance | pip: numpy | pa.paths |
 | `py scripts/motif_exemplars_repick.py` | active | Re-picks motif exemplars (v2) so Desktop can write each motif's definition from cards that show where the motif's actual centre of use sits (Tagging and Resonance Prep —  | pip: numpy | pa.paths |
-| `py scripts/motif_queue_promotion_report.py` | done (re-runnable) | Evidence for Carlos's post-prototype decision on promoting queued motif terms (Tagging and Resonance Prep — Spec for Code, Part 2). | pip: numpy; Ollama (qwen3-embedding:4b) | pa.paths |
+| `py scripts/motif_queue_promotion_report.py` | done (re-runnable; per-term heading also reports distinct source-uids, Addendum 5 E5) | Evidence for Carlos's post-prototype decision on promoting queued motif terms (Tagging and Resonance Prep — Spec for Code, Part 2). | pip: numpy; Ollama (qwen3-embedding:4b) | pa.paths |
 | `py scripts/resonance_spotcheck_build_sample.py` | paused (Part 5 dropped by Carlos 2026-10-04; revisit the cards_considered rule when a Shape A run is next planned) | Builds the blinded precision spot-check for the `cards_considered` rule (Tagging and Resonance Prep — Spec for Code, Part 5; Decision 5). | stdlib only | pa.paths |
 | `py scripts/resonance_spotcheck_score.py` | paused (Part 5 dropped by Carlos 2026-10-04; revisit the cards_considered rule when a Shape A run is next planned) | Scores Desktop's verdicts on the blinded resonance spot-check (Tagging and Resonance Prep — Spec for Code, Part 5, Step 4). | stdlib only | pa.paths |
 | `py scripts/tag_motif_yield_report.py` | done (re-runnable) | Two questions about the 2026-09-05 production resonance run (Tagging and Resonance Prep — Spec for Code, Part 4). | pip: numpy | pa.paths |
+
+## Personal Archaeology — tagging prep (Addendum 3, item R)
+
+| Script | Status | What it does | Needs | Paths |
+|---|---|---|---|---:|
+| `py scripts/source_uid_gap_report.py` | done (re-runnable) | Item R (Part 9 / Addendum 3): reconcile the count of `## Source Files` lines that carry no `source-uid`. | stdlib only | pa.paths |
+
+## Personal Archaeology — tagging prep (Addendum 4)
+
+| Script | Status | What it does | Needs | Paths |
+|---|---|---|---|---:|
+| `py scripts/motif_migration_apply.py` | unfinished (written and dry-run tested; apply awaits Desktop review and Carlos's go) | Apply the motif renames, merges and parent co-tags to the live tag index (Addendum 4). | stdlib only | pa.paths |
+| `py scripts/motif_migration_plan.py` | done (re-runnable) | Dry-run migration plan for the live tag index after the motif vocabulary merge (Addendum 4). | stdlib only | pa.paths |
+| `py scripts/motif_vocab_v3_build.py` | done (re-runnable) | Assemble the eight Desktop motif-definition drafts into the v3 vocabulary draft (Addendum 4). | stdlib only | pa.paths |
+
+## Personal Archaeology — tagging prep (Addendum 4/5)
+
+| Script | Status | What it does | Needs | Paths |
+|---|---|---|---|---:|
+| `py scripts/motif_candidates_report.py` | active | List motif candidates (D7) with `live_cards` and `distinct_sources`, and flag those with 3 or more distinct source-uids (promotable; Addendum 5 E5). | stdlib only | pa.paths |
+
+## Personal Archaeology — tagging prep (Addendum 5)
+
+| Script | Status | What it does | Needs | Paths |
+|---|---|---|---|---:|
+| `py scripts/motif_origin_cards.py` | done (re-runnable) | Origin-card lookup for eight motifs whose meaning is uncertain (Addendum 5 section 6). | stdlib only | pa.paths |
+| `py scripts/motif_parent_gain_review.py` | done (re-runnable) | Review lists for the merged diagnosis motif (Addendum 5 section 6b). | stdlib only | pa.paths |
+
+## Personal Archaeology — tagging prep (Addendum 6)
+
+| Script | Status | What it does | Needs | Paths |
+|---|---|---|---|---:|
+| `py scripts/author_handle_attribution_report.py` | done (re-runnable) | Handle-attribution report (Addendum 6, Step 11). | stdlib only | pa.paths |
+| `py scripts/same_source_merge_apply.py` | unfinished (written and tested on synthetic data; apply awaits Desktop review and Carlos's go) | Apply the nine same-source essay merges (Addendum 6, Steps 6, 7 and 9). | pip: send2trash; programs: osascript | pa.paths |
+| `py scripts/same_source_merge_plan.py` | done (re-runnable) | Dry-run plan for merging the nine Essays/Essays same-source card pairs (Addendum 6, Steps 0-8). | stdlib only | pa.paths |
+| `py scripts/same_source_pairs_archivewide.py` | done (re-runnable) | Archive-wide report of live cards that share a `source-uid` with another live card (Addendum 6 section 5). | stdlib only | pa.paths |
+
+## Personal Archaeology — tagging prep (Addendum 7)
+
+| Script | Status | What it does | Needs | Paths |
+|---|---|---|---|---:|
+| `py scripts/motif_eponymous_cards.py` | done (re-runnable) | Eponymous-card report (Addendum 7 section 4). | stdlib only | pa.paths |
 
 ## Photo A archive dedup
 

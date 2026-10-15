@@ -1,6 +1,56 @@
 # Changelog
 Code-only. Newest first. See `docs/CONVENTIONS.md`.
 
+## 2026-10-12 (audit)
+### Added — Resonance close-out Step 1b: LiveJournal authorship audit, thread-aware (local; read only)
+- `pa/lj_audit.py` and `lj_authorship_audit.py` (sidecar `lj_source_labels.jsonl`, audit report, per-card thread table with whom the handle replied to and a quote check, exclusion plan). `handle_correction_apply.py` refuses the two patterns Desktop named; `handle_correction_plan.py --raise-cap TITLE=N`; `pa.passes.handle_correction.parse_response(max_edits=)`, `guard_edit`. 258 tests pass. No card, export, embedding or index changed; the handle-correction apply was not run.
+
+## 2026-10-12 (close-out)
+### Added — Resonance close-out brief, Step 1 dry run and Step 2 (one Batch job; nothing applied)
+- `pa/passes/handle_correction.py` (scan, strict output parser, mechanical verification, exact section-scoped `apply_edits`), `handle_correction_build.py`, `handle_correction_plan.py`, `handle_correction_apply.py` (dry run by default; gated on Desktop's go; re-embeds changed cards). `pa/likely_duplicates.py` and `Archive Index/likely_duplicate_pairs.json`; `resonance_new75_full_build.py` skips listed pairs. 247 tests pass. No card, index or embedding was changed.
+
+## 2026-10-12 (last)
+### Added — Addendum 12 Parts B-E: the full resonance run (one Batch job, 1,319 requests; no write-back)
+- `resonance_new75_full_build.py` (R4 configuration asserted in code, count-range stop, $12 cost guard, Group A exclusion, already-linked marking, reuse of byte-identical pilot requests), `resonance_new75_full_report.py` (report, results file, hub / shared-text / over-reach / low-confidence flags, eligibility, reproducible spot-check sample). `--suffix` on `resonance_new75_widen_pairs.py` and `resonance_new75_same_source_flag.py` so a same-day rebuild does not overwrite earlier files; `models.SONNET_5_5` (pinned id, for runs that must assert Sonnet 5.5); `pa.passes.resonance_new75.reparse_lines`. 226 tests pass.
+
+## 2026-10-12 (late)
+### Changed — Addendum 12 Part A: the Covering merge applied
+- `same_source_merge_plan.py --covering` and `same_source_merge_apply.py --covering` take the single Covering pair (log in `same_source_merge_2026-10/covering_2026-10/`, plan `covering_merge_plan_2026-10.*`); the nine-pair behaviour is unchanged. `blocking_flags()` makes the Addendum 12 gate code: a stopped pair, scope question, DISJOINT result, chain, retarget conflict or count mismatch refuses the apply. `build_resonance_registry.py` merged-title aliases now come from both merge plans. **Behaviour change:** the live archive is 11,193 cards (was 11,194); one card moved to the Trash; `card_uid_index.jsonl`, `phaseB_embeddings.jsonl`, `tags_index_reconciled.json` and the resonance registry were updated. 215 tests pass.
+
+## 2026-10-12 (night)
+### Changed — resonance parser reads the LAST verdict block (Addendum 11, K1)
+- `pa/passes/resonance_quotes.py`, `pa/passes/resonance_new75.py`: the last complete `verdict:` block counts; a response with more than one block is flagged (`multi_verdict`, `first_verdict`, `last_verdict`, `earlier_text`); a multi-verdict confirm is not write-back eligible and is listed in `needs_desktop_review`; an incomplete last block goes to retry with no fallback. The old first-block reading stays as a diagnostic (`parse_v3_first_block`, `reading="first"`). New `summarize()`, `record_from_raw()`, `reparse()`. **Behaviour change:** results files have new keys (`write_back_eligible`, `needs_desktop_review`, per-record multi-verdict fields and `usage.thinking_tokens`). A single-block response is still read whole.
+### Added — Addendum 11 R4 (3 preflight calls, one Batch job)
+- `resonance_new75_pilot_v41_run.py` (build with nested effort diff check, $3.00 cost guard, three-call preflight with the zero-thinking gate), `resonance_new75_pilot_v41_report.py`. 213 tests pass.
+
+## 2026-10-12 (evening)
+### Changed — `models.SONNET` is now `claude-sonnet-5-5` (Carlos's decision: Sonnet 5.5 is the baseline)
+- `pa/models.py`: `SONNET = "claude-sonnet-5-5"`; new `SONNET_5 = "claude-sonnet-5"` keeps the model the finished passes ran with. **Behaviour change:** every script that imports `models.SONNET` (20, listed in `resonance_new75_pilot_v4_build_2026-10-12.json`) now builds requests for Sonnet 5.5 when re-run, including finished passes. List price is unchanged ($2 / $10 per million tokens). `OPUS` and `OPUS_5` are unchanged. Sonnet 5.5 returned 0 thinking tokens under adaptive thinking at effort medium in the Addendum 10 pilot; see that handback before reusing the same settings.
+### Added — Addendum 10 (one Batch job, 120 requests)
+- `resonance_new75_pilot_v4_build.py` (two-field diff check, $3.00 cost guard, prompt check), `resonance_new75_pilot_v4_report.py` (strict, tolerant and final-verdict readings, label join). 197 tests pass.
+
+## 2026-10-12 (later)
+### Added — Addenda 8 and 9 (pilot batch submitted; no other API call)
+- **Addendum 8:** `max_tokens` 8192 in `resonance_shapeb_v3_build.py` (full, pilot and sample files rebuilt; prompt SHA-256 unchanged). `same_post_duplicate_check.py` (report only: canonical post keys from Source Files and description headers, `text-only` detection, linked Writings matches, A4 high-similarity pairs, A5 stale titles, A6 already-linked requests). `resonance_new75_pilot_report.py`. The 120-request pilot was submitted as one Batch job; results parsed and the raw results kept.
+- **Addendum 9:** `OVERRIDES_ADDENDUM_9` (37), `CANDIDATE_EXTRAS` for three candidates and `NEW_CANDIDATES` (`remakes-vs-revivals`) in `pa/motif_vocab.py`; assembly records the old definition's first 60 characters in each entry's notes; `migration_report` skips candidates with no card. 182 tests pass.
+
+## 2026-10-12
+### Added — Addendum 6 apply, Addenda 7 and Part 9 (no API calls; nothing submitted)
+- **Addendum 6:** `same_source_merge_apply.py --apply` run: nine Essays/Essays same-source merges applied (older cards to the macOS Trash via `send2trash`, which is added to `requirements.txt`; fallbacks Finder, then a parked copy). Plan script now carries item 1-5 connection notes whose target links back, sets Idea Date to the earliest source date in the union, and saves the exact proposed texts. `author_handle_attribution_report.py` (Step 11). `build_resonance_registry.py`'s subset check accepts merged-away titles as aliases (read from the merge plan). Reports ignore UIDs that are no longer live (`pa.motif_vocab.live_only`).
+- **Addendum 7:** seven more `OVERRIDES` in `pa/motif_vocab.py`, `CANDIDATE_EXTRAS` (origin card and proposed definition for `hijacking-the-familiar`), `motif_eponymous_cards.py`, `motif_origin_cards.py --set b`, `pa/motif_origin.py` title-matching helpers.
+- **Part 9:** `pa/passes/resonance_quotes.py` (v3 parse, quote verification, reject audit), `pa/passes/resonance_new75.py` rewritten for the quote-required prompt, `pa.cardtext.detailed_description` / `quotable_text`, `resonance_shapeb_v3_build.py`, `source_uid_gap_report.py`; `resonance_new75_widen_pairs.py --baseline-embeddings`, `resonance_new75_same_source_flag.py --post-merge`. 167 tests pass.
+
+## 2026-10-09
+### Added — Addendum 5 and 6 (no API calls; apply steps not run)
+- **Addendum 5:** `OVERRIDES` in `pa/motif_vocab.py` (three literal definitions, noted on each entry); the block renderer drops the "(sub-case of …)" suffix and assembly rejects a definition starting "A specific form of". `motif_vocab_v3_build.py` stops writing `vocabulary_review_notes.md` / `vocabulary_low_confidence_review.md` (writes `vocabulary_review_notes_generated.md`). `motif_candidates_report.py` now counts distinct source-uids (`pa.motif_vocab.distinct_sources`); `motif_queue_promotion_report.py` adds a distinct-source-uid figure per term. New `motif_origin_cards.py`, `motif_parent_gain_review.py`, `pa/motif_origin.py`; `pa/cardtext.py` gains `source_lines`, `source_uids`, `header_field`. `motif_migration_plan.py` records Carlos's "leave derived files" decision.
+- **Addendum 6:** `pa/same_source_merge.py`; `same_source_merge_plan.py` (dry-run plan, merge-log snapshots, proposed card texts), `same_source_merge_apply.py` (dry run default, hash-checked against the plan, idempotent, OS Trash for the older cards; status unfinished until Desktop's go), `same_source_pairs_archivewide.py`. 136 tests pass.
+
+### Added — motif vocabulary v3 draft and dry-run migration plan, Addendum 4 (no API calls; no write to any existing index)
+- **`pa/motif_vocab.py`** (+ `tests/test_motif_vocab.py`, 15 tests): draft validation, decisions D1-D7 (2 renames, 3 merges, 10 candidates), tag-list migration (`MAPPING`, duplicate drop, parent co-tag in code, idempotent), the alphabetical prompt block, token estimate. Merge-survivor definitions are the literal text from the addendum.
+- **`motif_vocab_v3_build.py`**: assembles chunk01-08 into `motif_vocabulary_v3_draft.json` (186 active; stops if not 186), `motif_candidates.json`, `tagging_vocabulary_block_draft.txt`, and the two review notes. Report-only unless `--write`; refuses to overwrite without `--force`.
+- **`motif_migration_plan.py`**: dry-run plan (`motif_migration_plan_2026-10.md/.json`) against `tags_index_reconciled.json`. **`motif_migration_apply.py`**: proposed apply step (dry run default, timestamped `.bak`, idempotent); status `unfinished`, not run with `--apply`. **`motif_candidates_report.py`**: candidates with live counts, flags 3+.
+- Producer-side code (`pa/passes/tag.py`, `tag_build_requests.py`, `tag_build_index.py`, the tag golden fixtures) is untouched; the plan lists what it will need. `INVENTORY.md` regenerated.
+
 ## 2026-10-05
 ### Added — tagging/resonance prep, Addendum 1 and 2 (no API calls; read-only on live cards and indexes)
 - **`resonance_new75_widen_pairs.py`**: candidate pairs for the 75 at a 0.50 floor (top-15 cap, same rule as `phaseB_find_candidates.py`; first reproduces the existing 334 pairs and their mutual flags exactly). 1,462 pairs at 0.50 (885 at 0.55), under the 1,500 guardrail. New pairs file only; no existing candidate file touched.
