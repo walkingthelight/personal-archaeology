@@ -116,7 +116,7 @@ Phase folders mirror the project's own Extraction/Cataloguing/Curation split, so
 3. **osxphotos / M2_01 project:** is it still active, and should the unfinished video-gap scripts be finished or dropped?
 4. **Sheet music:** confirm `smi_extract_works` is the only `smi_*` script still live.
 5. **OpenAI-based proofreading** (3 scripts): still needed, or fully replaced by Claude?
-6. **Git identity:** commits are currently authored as `Carlos Deleon <machine-local-identity>` (git's automatic fallback). Set a real name/email?
+6. **Git identity:** commits are currently authored as `Carlos Deleon <<machine-local default identity>>` (git's automatic fallback). Set a real name/email?
 
 ## Decisions received (2026-09-30) and what was done
 

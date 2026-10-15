@@ -51,14 +51,12 @@ DB_PATH = paths.RAW_SOURCE_DATA / "OhLife" / "MBOX_Work" / "archive" / "mail_arc
 OUT_DIR = paths.EXCAVATION_TOOLS / "treasure_map" / "mailbox"
 PRUNED_PATH = OUT_DIR / "mailbox_pruned.json"
 
-OWN_ADDRS = [
-    "redacted-address-1",
-    "redacted-address-2",
-    "redacted-address-3",
-    "redacted-address-4",
-    "redacted-address-5",
-    "redacted-address-6",
-]
+# Carlos's own mailbox addresses live outside git (public-repo hygiene, 2026-10-14):
+# _local_data/treasuremap/own_addrs.json = ["addr1@...", ...]
+_OWN_ADDRS_FILE = paths.LOCAL_DATA / "treasuremap" / "own_addrs.json"
+if not _OWN_ADDRS_FILE.exists():
+    raise SystemExit(f"missing {_OWN_ADDRS_FILE} (JSON list of Carlos's own addresses; untracked)")
+OWN_ADDRS = json.loads(_OWN_ADDRS_FILE.read_text(encoding="utf-8"))
 
 ORIG_MSG_RE = re.compile(r"-----\s*Original Message\s*-----", re.IGNORECASE)
 ON_WROTE_RE = re.compile(r"^On .{5,150}?wrote:\s*$", re.MULTILINE | re.DOTALL)

@@ -5,6 +5,13 @@ from pathlib import Path
 FIXTURES = Path(__file__).resolve().parent / "fixtures"
 
 
+def require_fixtures():
+    """Fixtures hold real archive text, so they are untracked (not in git). Skip when absent."""
+    import unittest
+    if not any(FIXTURES.glob("*.json")):
+        raise unittest.SkipTest("tests/fixtures/ not present (private, untracked; restore from the iCloud backup zip)")
+
+
 def load_cases(pass_name="essay_scoring"):
     return json.loads((FIXTURES / f"{pass_name}_cases.json").read_text(encoding="utf-8"))["cases"]
 

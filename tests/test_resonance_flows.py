@@ -20,6 +20,8 @@ sys.path.insert(0, str(ROOT / "tests"))
 
 import fakes  # noqa: E402
 import scenarios  # noqa: E402
+
+scenarios.require_fixtures()
 import pa.passes.resonance_large_unit as rl  # noqa: E402
 import pa.passes.resonance_production as rp  # noqa: E402
 import pa.passes.resonance_smallmed as rs  # noqa: E402

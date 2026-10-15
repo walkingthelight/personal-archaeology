@@ -19,6 +19,8 @@ sys.path.insert(0, str(ROOT / "tests"))
 
 import fakes  # noqa: E402
 import scenarios  # noqa: E402
+
+scenarios.require_fixtures()
 import pa.passes.treasuremap as tm  # noqa: E402
 import pa.passes.treasuremap_dayone as dayone  # noqa: E402
 

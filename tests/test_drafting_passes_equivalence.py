@@ -19,6 +19,8 @@ sys.path.insert(0, str(ROOT / "tests"))
 
 import fakes  # noqa: E402
 import scenarios  # noqa: E402
+
+scenarios.require_fixtures()
 from pa import passes  # noqa: E402
 from pa.batch import runner  # noqa: E402
 

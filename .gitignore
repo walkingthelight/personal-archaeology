@@ -12,3 +12,6 @@ node_modules/
 # Local run data (databases, csv, logs). Untracked; scripts point at _local_data/<project>/
 _local_data/
 *.log
+
+# Real archive text in test goldens: private, never tracked (backup zip in iCloud _backup/)
+tests/fixtures/

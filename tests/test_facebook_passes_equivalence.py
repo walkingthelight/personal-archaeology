@@ -20,6 +20,8 @@ sys.path.insert(0, str(ROOT / "tests"))
 
 import fakes  # noqa: E402
 import scenarios  # noqa: E402
+
+scenarios.require_fixtures()
 import pa.passes.facebook_essays_subfolder as es  # noqa: E402
 import pa.passes.facebook_tagging as ft  # noqa: E402
 import pa.passes.facebook_vignette as vg  # noqa: E402

@@ -15,6 +15,8 @@ sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "tests"))
 
 import scenarios  # noqa: E402
+
+scenarios.require_fixtures()
 import pa.passes.resonance as res  # noqa: E402
 from pa.batch import blocks  # noqa: E402
 

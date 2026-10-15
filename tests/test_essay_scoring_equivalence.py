@@ -20,6 +20,8 @@ sys.path.insert(0, str(ROOT / "tests"))
 
 import fakes  # noqa: E402
 import scenarios  # noqa: E402
+
+scenarios.require_fixtures()
 from pa.batch import runner  # noqa: E402
 from pa.batch.parsing import scan_fields  # noqa: E402
 from pa.passes import essay_scoring as es  # noqa: E402
