@@ -45,6 +45,10 @@ M2_01 = Path("/Volumes/M2_01")
 # Untracked run output kept beside the repo (see README, docs/decisions/0003)
 LOCAL_DATA = REPO_ROOT / "_local_data"
 
+VLOG_VALIDATED = RAW_SOURCE_DATA / "Vlog Transcripts" / "Validated Transcripts"   # 1,105 validated vlog transcripts (read-only)
+VLOG_EXTRACTION_PILOT = ARCHIVE_INDEX / "vlog_extraction_pilot"                  # Requirement 3 pilot sidecars (35-file sample)
+VLOG_EXTRACTION_FULL = ARCHIVE_INDEX / "vlog_extraction_full"                    # Requirement 3 sidecars for all validated vlog transcripts
+
 # Well-known registries in ARCHIVE_INDEX
 SOURCE_UID_INDEX = ARCHIVE_INDEX / "source_uid_index.jsonl"
 SOURCE_UID_LINEAGE = ARCHIVE_INDEX / "source_uid_lineage.jsonl"

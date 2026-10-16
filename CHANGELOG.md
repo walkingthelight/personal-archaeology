@@ -1,6 +1,28 @@
 # Changelog
 Code-only. Newest first. See `docs/CONVENTIONS.md`.
 
+## 2026-10-16 (Requirement 3: the five dry-run decisions implemented; sidecars regenerated, nothing in Raw touched)
+### Changed — `pa/journal_units.py` (`SEGMENTER_VERSION` regex-3) and `py scripts/vlog_extraction_pilot.py` (Carlos, 2026-10-15)
+- **Behaviour change: ids carry a kind marker**, `<source-uid>:u:<start>-<end>` for units and `<source-uid>:p:<start>-<end>` for paragraphs, so a one-unit paragraph no longer shares its unit's id. All ids from regex-2 are gone; sidecars regenerated.
+- **`display_text`** on every unit: whitespace collapsed (differs from `text` only for the 43 units that span a moved paragraph break). Offsets and `text` unchanged.
+- **`lyrics_possible_basis`** on every entry: the signals that fired among `marker`, `all_caps_block` (3 consecutive all-caps units of at least 6 letters; new) and `filename`. `lyrics_possible` is set when any fired.
+- **Moved-boundary triggers** are recorded on the merged unit (`moved_boundary_triggers`) and as paragraph flags `boundary_moved:abbreviation` / `boundary_moved:lowercase_after_question`; the `?` + lowercase rule is unchanged.
+- **`thin`** entry flag: fewer than 3 eligible units (`THIN_BELOW`); nothing else changes for those entries. 37 tests in `tests/test_journal_units.py`.
+
+## 2026-10-15 (Requirement 3: the five prototype decisions implemented, full 1,105-transcript dry run; sidecars only, nothing in Raw touched)
+### Changed — `pa/journal_units.py` (`SEGMENTER_VERSION` regex-2) and `py scripts/vlog_extraction_pilot.py` (Carlos's decisions of 2026-10-14)
+- **Behaviour change: ids.** Unit and paragraph ids are now `<source-uid>:<raw_start>-<raw_end>` (no uid: `h<hash12>:…`) instead of `<hash12>-u<n>`; every record carries `segmenter_version`. Old pilot ids no longer exist; the pilot sidecars were regenerated.
+- **Moved paragraph boundaries.** A source break after Mr./Mrs./Dr./St. etc., or after a `?` followed by a lowercase start, is moved in the sidecar to the end of its sentence: the pieces become one unit whose text contains the break, and the earlier paragraph absorbs it. Entry fields `moved_boundaries`, `moved_boundary_count`, `raw_paragraph_count`; paragraph flag `boundary_moved`; entry flag `paragraph_boundary_moved`. The `notes` field on units and `midsentence_paragraph_break` flag are gone. `source_paragraph_count` now counts aligned paragraphs, which feeds the `derived_4s` rule.
+- **Replacement-capable offset map.** `clean()` returns `cspan[i] = (raw_start, raw_end)` per cleaned character and a list of `edits` (replaces `cmap`/`removed`); `<unk>` becomes `&` (flag `unk_replaced`, was `unk_token`). `verify()` round-trips every character and checks the offset ids and paragraph nesting.
+- **Eligibility.** Flags only: floor of 3 words, later repeats marked `duplicate_of` (first occurrence stays eligible; duplicates are now marked among all units, not only length-ok ones). The 120-word cap is informational (`too_long`) and no longer affects `eligible`.
+- **`lyrics_possible`** entry flag: a `[lyrics abridged` marker, or a sing/song/musical/music/lyrics/karaoke word in the file name.
+- `py scripts/vlog_extraction_pilot.py --scope full` runs all transcripts and `--apply` writes `Archive Index/vlog_extraction_full/` (entries, units, paragraphs); `--scope sample` (default) keeps the 35-file pilot. `pa/paths.py`: `VLOG_EXTRACTION_FULL`. 30 tests in `tests/test_journal_units.py`.
+
+## 2026-10-14 (Extraction Requirement 3 pilot; sidecars only, no API calls, nothing in Raw touched)
+### Added
+- `pa/journal_units.py`: `extract(raw)` returns the cleaned text (deletions only, with a cleaned-to-raw offset map), numbered sentence units (regex splitter; a single newline is a unit boundary, fragments count), paragraph units, the SHA-256 of the cleaned text, per-unit filters (exact substring, length 3 to 120 words, duplicates among length-ok units) and per-entry totals with flags. `paragraph_basis` is `source`, or `derived_4s` (at least half of >= 2 source paragraphs are a single sentence; consecutive units grouped in fours, sidecar only). Ids are `<hash12>-u<NNNNN>` / `<hash12>-p<NNNN>`; `SEGMENTER_VERSION` is stored on every entry. `verify()` re-checks offsets and ids. 21 tests in `tests/test_journal_units.py`.
+- `py scripts/vlog_extraction_pilot.py`: dry-run report on all 1,105 validated vlog transcripts plus a deterministic 35-file pilot sample; `--apply` writes `entries.jsonl`, `units.jsonl`, `paragraphs.jsonl`, `sample.jsonl` to `Archive Index/vlog_extraction_pilot/` (overwritten each run). `pa/paths.py` gains `VLOG_VALIDATED` and `VLOG_EXTRACTION_PILOT`.
+
 ## 2026-10-14 (vlog validation follow-through; dry runs only, nothing applied)
 ### Added / Changed — vlog corpus moved to `Validated Transcripts/` (Carlos)
 - `mint_source_uids.py`: `mint_vlog()` now reads `Raw Source Data/Vlog Transcripts/Validated Transcripts/` (1,105 transcripts; the `_archived transcription documentation/` hash lists stay excluded). **Behaviour change:** vlog locators change to `Vlog Transcripts/Validated Transcripts/…`; UIDs are unchanged (sha256 of bytes). New `vlog_key()` (recording date+time from a filename; no time reads as `0001`) pairs a replaced transcript with the one it replaced when the path differs, so the 13 longer Current versions get `proposed` lineage rows; the 3 lyrics-only exclusions (`VLOG_EXCLUDED_KEYS`) are kept `missing` with a `missing_reason`. Dry run: 13 proposals, 16 vlog rows missing, 1,092 re-pointed. `--apply` also adds one unrelated new Misc item (`hunting-ground-project-brief.md`).

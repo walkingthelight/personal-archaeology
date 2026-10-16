@@ -4,7 +4,7 @@
 
 Status values: `active`, `blocked`, `done` (re-runnable / one-shot / finished experiment), `paused`, `dormant`, `superseded`, `unfinished`. Statuses were assigned in the 2026-09-30 script review (see `docs/review/`) and are the owner's to adjust. **Paths:** `pa.paths` = reads locations from `pa/paths.py` (enforced by `tests/test_no_hardcoded_paths.py`); `hardcoded` would mean absolute paths in the code. `Needs:` is derived from the code (third-party imports, external programs, API key, Ollama, drives) and checked against the header.
 
-**281 scripts and modules** — 104 done, 102 active, 39 dormant, 23 paused, 7 unfinished, 3 blocked, 3 superseded.
+**283 scripts and modules** — 104 active, 104 done, 39 dormant, 23 paused, 7 unfinished, 3 blocked, 3 superseded.
 
 ## Environment
 
@@ -101,6 +101,13 @@ Status values: `active`, `blocked`, `done` (re-runnable / one-shot / finished ex
 | `pa/snapshot_gate.py` | active | Snapshot gate (Carlos, 2026-10-14): scripts that edit cards in bulk (the handle-correction apply, the resonance write-back) must not run unless a recent snapshot that INC | stdlib only | pa.paths |
 | `pa/writeback.py` | active | Resonance write-back (close-out brief, Steps 4-5): pure functions for assembling the final list and building the reciprocal note records. | stdlib only | — |
 | `pa/writeback_readiness.py` | active | Write-back readiness (Carlos, 2026-10-14: write back what is ready; do not wait for everything). | stdlib only | — |
+
+## Personal Archaeology — Extraction (Journaling, Requirement 3)
+
+| Script | Status | What it does | Needs | Paths |
+|---|---|---|---|---:|
+| `pa/journal_units.py` | active | Journaling Extraction Requirement 3: clean text, sentence units, paragraph units and a content hash, all with offsets back to the raw text. | stdlib only | — |
+| `py scripts/vlog_extraction_pilot.py` | active | Journaling Extraction Requirement 3 (clean text, sentence units, paragraph units, content hash) on the validated vlog transcripts: a 35-file pilot sample or all 1,105. | stdlib only | pa.paths |
 
 ## Personal Archaeology — Facebook
 
