@@ -4,7 +4,7 @@
 
 Status values: `active`, `blocked`, `done` (re-runnable / one-shot / finished experiment), `paused`, `dormant`, `superseded`, `unfinished`. Statuses were assigned in the 2026-09-30 script review (see `docs/review/`) and are the owner's to adjust. **Paths:** `pa.paths` = reads locations from `pa/paths.py` (enforced by `tests/test_no_hardcoded_paths.py`); `hardcoded` would mean absolute paths in the code. `Needs:` is derived from the code (third-party imports, external programs, API key, Ollama, drives) and checked against the header.
 
-**280 scripts and modules** — 104 done, 101 active, 39 dormant, 23 paused, 7 unfinished, 3 blocked, 3 superseded.
+**281 scripts and modules** — 104 done, 102 active, 39 dormant, 23 paused, 7 unfinished, 3 blocked, 3 superseded.
 
 ## Environment
 
@@ -198,6 +198,7 @@ Status values: `active`, `blocked`, `done` (re-runnable / one-shot / finished ex
 |---|---|---|---|---:|
 | `py scripts/vlog_step0_inventory_extract.py` | blocked (waits on the 18 pending Vlog dedup flags) | Vlog Transcripts excavation, Steps 0+0.5 combined: inventory the full Vlog Transcripts corpus and extract plain text in one pass. | stdlib only | pa.paths |
 | `py scripts/vlog_step1_dedup_check.py` | blocked (waits on the 18 pending Vlog dedup flags) | Vlog Transcripts excavation, Step 1: check every extracted transcript against the LIVE ARCHIVE before anything gets triaged or drafted from it. | pip: numpy; Ollama (qwen3-embedding:4b) | pa.paths |
+| `py scripts/vlog_validated_rekey.py` | active | Re-keys the vlog Step 0/Step 1 files from the deleted `vlog transcripts/...` tree to the validated set in `Raw Source Data/Vlog Transcripts/Validated Transcripts/` (1,105 | pip: numpy; Ollama (qwen3-embedding:4b) | pa.paths |
 | `py scripts/writings_step0_5_extract_text.py` | done | Writings excavation, Step 0.5: turn Step 0's inventory into actual plain text for every text_convertible file, and cleanly separate out everything that isn't a real triag | pip: pdfplumber; programs: textutil | pa.paths |
 | `py scripts/writings_step0_inventory.py` | done | Writings excavation, Step 0: build the file-level inventory that has never existed for this folder. | stdlib only | pa.paths |
 | `py scripts/writings_step1_dedup_check.py` | done | Writings excavation, Step 1: check every extracted candidate against the LIVE ARCHIVE before anything gets triaged or drafted from it -- the one structural change this ex | pip: numpy; Ollama (qwen3-embedding:4b) | pa.paths |

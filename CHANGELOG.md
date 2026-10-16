@@ -1,6 +1,11 @@
 # Changelog
 Code-only. Newest first. See `docs/CONVENTIONS.md`.
 
+## 2026-10-14 (vlog validation follow-through; dry runs only, nothing applied)
+### Added / Changed — vlog corpus moved to `Validated Transcripts/` (Carlos)
+- `mint_source_uids.py`: `mint_vlog()` now reads `Raw Source Data/Vlog Transcripts/Validated Transcripts/` (1,105 transcripts; the `_archived transcription documentation/` hash lists stay excluded). **Behaviour change:** vlog locators change to `Vlog Transcripts/Validated Transcripts/…`; UIDs are unchanged (sha256 of bytes). New `vlog_key()` (recording date+time from a filename; no time reads as `0001`) pairs a replaced transcript with the one it replaced when the path differs, so the 13 longer Current versions get `proposed` lineage rows; the 3 lyrics-only exclusions (`VLOG_EXCLUDED_KEYS`) are kept `missing` with a `missing_reason`. Dry run: 13 proposals, 16 vlog rows missing, 1,092 re-pointed. `--apply` also adds one unrelated new Misc item (`hunting-ground-project-brief.md`).
+- New `vlog_validated_rekey.py` (dry run by default): re-keys `vlog_step0_candidates`, `vlog_step1_embeddings`, `vlog_step1_dedup_flags` to the validated paths, reusing text/embeddings/flags for the 1,092 unchanged files, re-embedding and re-flagging the 13 replaced, dropping the 3 excluded; reports (does not rename) ` Clean`/` Current` suffixes, missing `P_` prefixes and `.00` days.
+
 ## 2026-10-14
 ### Changed — the repo moved to private GitHub; real-content fixtures and personal addresses removed from tracking (Carlos)
 - `origin` is now the private repo `walkingthelight/Personal-Archaeology`; main was pushed with history rewritten first (30 commits). `tests/fixtures/` (20 golden files holding real archive text) is gitignored and stripped from all history; `tests/scenarios.require_fixtures()` makes the 8 equivalence-test modules skip when it is absent (a fresh clone: 246 tests pass, 8 modules skipped; with fixtures: 289). `treasuremap_mailbox_build_pruned.py` now reads `OWN_ADDRS` from untracked `_local_data/treasuremap/own_addrs.json` and exits if it is missing (behaviour change: before, the addresses were hard-coded). Six addresses and an old machine name were redacted from history. Old history kept locally as branch `pre-github-history` (never push).

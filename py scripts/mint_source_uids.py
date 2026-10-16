@@ -21,7 +21,8 @@ Corpora covered (see the spec for why each anchor was chosen):
   writings    -- sha256 of raw file bytes          (no native id -- also
                  covers the former Paladincub_Cubtop content, now folded
                  into Writings/paladincub/ and Writings/_Porn/cubtop/)
-  vlog        -- sha256 of raw .txt bytes          (no native id)
+  vlog        -- sha256 of raw .txt bytes          (no native id; read from
+                 Raw Source Data/Vlog Transcripts/Validated Transcripts/)
   misc        -- sha256 of raw file bytes          (no native id -- one-off
                  sources that don't fit an existing corpus: idea briefs and
                  companion documents. Single folder `Raw Source Data/Misc Items/`;
@@ -90,9 +91,11 @@ are sha256 of the file's bytes, so editing a file gives it a new UID. When a
 previously indexed UID is no longer on disk AND a new UID appears at the same
 locator, the pair is written to Archive/Archive Index/source_uid_lineage.jsonl
 as {old_uid, new_uid, locator, status: "proposed", ...}. Nothing is linked
-automatically: a person confirms or rejects each proposal. A renamed or copied
-file has a different locator, so it is not detected here; record those by hand
-(--link-lineage).
+automatically: a person confirms or rejects each proposal. Vlog also pairs by the
+recording's date+time in the filename (a replaced transcript sits at a different path); a name with no time reads as 0001.
+Vlog entries excluded from the archive on 2026-10-14 (VLOG_EXCLUDED_KEYS, lyrics only) are
+kept as missing with a `missing_reason`. Other renamed or copied files have a different
+locator and are not detected here; record those by hand (--link-lineage).
 
 Usage:
     python3 mint_source_uids.py                          # dry run: report only
@@ -134,6 +137,13 @@ HASH_ANCHORED = {"writings", "gkeep", "vlog", "misc"}  # no native id: UID = sha
 DAYONE_FB_DUPLICATES = paths.DAYONE_FACEBOOK_DUPLICATES
 
 VLOG_EXCLUDED_NAMES = {"duplicate_hashes.txt", "duplicate_files.txt", "proofread_hashes.txt"}
+VLOG_KEY_RE = re.compile(r"(\d{4})\.(\d{2})\.(\d{2}) (\d{2})\.?(\d{2})")
+VLOG_DATE_RE = re.compile(r"(\d{4})\.(\d{2})\.(\d{2})")
+# Recordings excluded from the archive in the 2026-10-14 vlog validation (lyrics only, no personal
+# text). Their UIDs stay in the index, marked missing with this reason, never deleted.
+VLOG_EXCLUDED_KEYS = {
+    ("2023.02.13", "2152"), ("2023.11.02", "1838"), ("2024.03.26", "1253"),
+}
 
 FACEBOOK_POSTS_DIR = (
     RSD / "Facebook Data" / "FB Export 2026.09.19"
@@ -284,14 +294,25 @@ def mint_writings():
     return rows
 
 
+def vlog_key(name):
+    """(YYYY.MM.DD, HHMM) from a vlog filename ('P_2025.03.02 0944 Current.txt',
+    '2022.04.17 22.33 Current.txt'), or None. Used to pair a replaced transcript with
+    the one it replaced when the paths differ."""
+    m = VLOG_KEY_RE.search(name)
+    if m:
+        return (f"{m[1]}.{m[2]}.{m[3]}", m[4] + m[5])
+    m = VLOG_DATE_RE.search(name)  # no time in the name: 0001, "no timestamp" (Carlos)
+    return (f"{m[1]}.{m[2]}.{m[3]}", "0001") if m else None
+
+
 def mint_vlog():
     rows = []
-    base = RSD / "Vlog Transcripts" / "vlog transcripts"
+    base = RSD / "Vlog Transcripts" / "Validated Transcripts"
     for f in sorted(base.rglob("*.txt")):
         if f.name in VLOG_EXCLUDED_NAMES:
             continue
         h = sha256_bytes(f.read_bytes())
-        rel = f"Vlog Transcripts/vlog transcripts/{f.relative_to(base)}"
+        rel = f"Vlog Transcripts/Validated Transcripts/{f.relative_to(base)}"
         rows.append(row("vlog", "transcript", None, h, rel, f"vlog:sha256:{h}"))
     return rows
 
@@ -452,6 +473,9 @@ def main():
         if uid not in merged:
             kept = dict(r)
             kept["status"] = "missing"
+            if r["corpus"] == "vlog" and any(
+                    vlog_key(Path(l).name) in VLOG_EXCLUDED_KEYS for l in r["locators"]):
+                kept["missing_reason"] = "excluded 2026-10-14: lyrics only, no personal text"
             missing.append(kept)
     by_locator = {}
     for uid, m in merged.items():
@@ -469,6 +493,28 @@ def main():
                         "old_content_hash": r["content_hash"],
                         "new_content_hash": merged[new_uid]["content_hash"],
                         "basis": "same locator, different content hash",
+                        "detected": date.today().isoformat(), "status": "proposed",
+                    })
+    # Vlog: the validation replaced some proofread files with the longer Current version
+    # (new bytes, new path), so pair old and new by recording date+time, not locator.
+    new_vlog_by_key = {}
+    for uid, m in merged.items():
+        if m["corpus"] == "vlog":
+            for loc in m["locators"]:
+                new_vlog_by_key.setdefault(vlog_key(Path(loc).name), []).append(uid)
+    for r in missing:
+        if r["corpus"] != "vlog" or "missing_reason" in r:
+            continue
+        for loc in r["locators"]:
+            key = vlog_key(Path(loc).name)
+            for new_uid in new_vlog_by_key.get(key, []):
+                if new_uid != r["uid"] and new_uid not in old_by_uid:
+                    proposals.append({
+                        "old_uid": r["uid"], "new_uid": new_uid,
+                        "locator": merged[new_uid]["locators"][0], "old_locator": loc,
+                        "old_content_hash": r["content_hash"],
+                        "new_content_hash": merged[new_uid]["content_hash"],
+                        "basis": f"vlog recording date+time {key[0]} {key[1]}, different path and hash",
                         "detected": date.today().isoformat(), "status": "proposed",
                     })
     lineage = load_jsonl(LINEAGE_PATH)
