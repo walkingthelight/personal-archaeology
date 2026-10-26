@@ -1,6 +1,12 @@
 # Changelog
 Code-only. Newest first. See `docs/CONVENTIONS.md`.
 
+## 2026-10-26 (pdf -> MuseScore 2.0, work budget; no data touched)
+### Added
+- `lib/scorekit/budget.py` (3 tests): per-score budget (45 min, 6 build rounds, overrides on over 25% of measures) -> parked with work kept (ADR 0008).
+- `p2m.py`: `queue`, `park`, `resume`, `batch`; `build` / `render` / `deliver` refuse parked or over-budget scores unless `--force`; `deliver` marks done; `check` and `build` record the open measures in `status.json`.
+- Builder/checker: `pickups` in `project.json` writes short anacrusis bars as implicit and the structure check accepts them.
+
 ## 2026-10-26 (pdf -> MuseScore 2.0, verification and review pack; no data touched)
 ### Added
 - `lib/scorekit/review.py` (5 tests): Audiveris head positions for scans, rhythm check (onsets vs note-head columns), tuplet-numeral check (vector), `write_review` HTML pack. Rationale and limits: ADR 0007.

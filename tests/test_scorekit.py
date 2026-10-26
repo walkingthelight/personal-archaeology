@@ -10,7 +10,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
-from lib.scorekit import builder, checks, grid, omr, review, spec, triage  # noqa: E402
+from lib.scorekit import budget, builder, checks, grid, omr, review, spec, triage  # noqa: E402
 
 PROJECT = {"title": "T", "nmeas": 3, "parts": [{"id": "P1", "name": "Voice"}, {"id": "P2", "name": "Piano"}],
            "staves": [{"key": "V", "part": "P1", "clef": "G"}, {"key": "RH", "part": "P2", "clef": "G"}, {"key": "LH", "part": "P2", "clef": "F"}],
@@ -259,6 +259,31 @@ class ReviewTests(unittest.TestCase):
             text = p.read_text()
             self.assertIn("Measure 2", text)
             self.assertIn("x &lt; y", text)
+
+
+class BudgetTests(unittest.TestCase):
+    def test_evaluate_limits(self):
+        st = {"started": 0, "rounds": 0}
+        self.assertEqual(budget.evaluate(st, 50, 3, now=10 * 60), (False, ""))
+        self.assertTrue(budget.evaluate(st, 50, 3, now=46 * 60)[0])
+        self.assertTrue(budget.evaluate({"started": 0, "rounds": 6}, 50, 3, now=60)[0])
+        self.assertTrue(budget.evaluate(st, 40, 11, now=60)[0])       # 27% of measures overridden
+        self.assertFalse(budget.evaluate(st, 40, 10, now=60)[0])      # exactly 25%
+        self.assertFalse(budget.evaluate({"started": 0, "rounds": 6, "extra_rounds": 3}, 50, 3, now=60)[0])
+
+    def test_park_keeps_work_and_lists_open_measures(self):
+        with tempfile.TemporaryDirectory() as d:
+            st = budget.start(d, now=0)
+            st["flagged"] = {"7": ["rhythm: x"]}
+            budget.park(d, st, "time budget used", now=50 * 60)
+            self.assertEqual(budget.load(d)["state"], "parked")
+            self.assertIn("m7: rhythm: x", (Path(d) / "PARKED.md").read_text())
+            budget.resume(d, budget.load(d), 30, 3)
+            self.assertEqual(budget.load(d)["state"], "active")
+            self.assertFalse((Path(d) / "PARKED.md").exists())
+
+    def test_count_override_measures(self):
+        self.assertEqual(budget.count_override_measures("# c\nm3 V v1: C4/48\nm3 V v2: DELETE\nm9 V v1: R\n"), 2)
 
 
 if __name__ == "__main__":

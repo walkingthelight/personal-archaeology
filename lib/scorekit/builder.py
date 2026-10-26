@@ -5,7 +5,7 @@
   parts [{id, name, abbr, program}], staves [{key, part, clef ('G', 'G8', 'F'), dyad [measures]}], nmeas,
   time [[from_measure, [beats, beat_type]]], key [[from_measure, fifths]], cut_time,
   clef_changes {STAFF: [[measure, 'F']]}, barlines {measure: {left|right: {style, repeat, ending: [n, type]}}},
-  marks [{m, staff, kind: words|dynamics|wedge|tempo|chord, ...}]
+  marks [{m, staff, kind: words|dynamics|wedge|tempo|chord, ...}], pickups [measures] (short anacrusis bars, written implicit)
 `dyad` measures write a two-note chord on that staff as two voices (upper and lower), e.g. two singers in thirds.
 
 Project: pdf -> MuseScore
@@ -286,6 +286,8 @@ def build(project, spec):
         prev_ts = prev_key = None
         for n in range(1, nm + 1):
             m = _sub(part, "measure", number=n)
+            if n in project.get("pickups", []):
+                m.set("implicit", "yes")
             ts = tuple(_pick(project.get("time", []), n, [4, 4]))
             key = _pick(project.get("key", []), n, 0)
             if n == 1 or ts != prev_ts or key != prev_key:

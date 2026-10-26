@@ -86,7 +86,7 @@ def structure(xml_path):
                             else:
                                 problems.append(f"{pid} m{mn}: slur stop without a start")
             for key, v in ends.items():
-                if v != expected:
+                if v != expected and not (m.get("implicit") == "yes" and v < expected):
                     problems.append(f"{pid} m{mn} {key}: bar is {v}/{expected}")
         for key, evs in events.items():
             for (m1, s1, _), (m2, _, st2) in zip(evs, evs[1:]):

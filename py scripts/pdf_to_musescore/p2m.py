@@ -12,6 +12,11 @@ Subcommands (NAME = work folder under pa.paths.PDF_TO_MUSESCORE):
   render NAME     out.musicxml -> <title>.mscz and page PNGs
   crops NAME M..  PDF crops for Audiveris measure numbers M (for reading a measure by eye)
   (check also writes review.html: the PDF crop and spec text of every flagged measure, so only those need reading by eye)
+  queue           every score: state (active / parked / skipped / done), minutes, build rounds, measures still open
+  park NAME [--reason ..] / resume NAME [--minutes 30 --rounds 3]   set a score aside (work kept) / give it more budget
+  batch PDF..  [--piano N]   init + build + check for each file with no eye-reading; prints what each one needs
+  Budget (ADR 0008): 45 min since init, 6 build rounds, or overrides on over 25% of measures parks the score: build / render /
+  deliver then refuse (--force overrides) and PARKED.md lists the open measures.
   deliver NAME --as "File name"   copy the .mscz and NAME/changelog.md into My Scores (never overwrites)
 Edit project.json (meter/key/clef maps, repeats, marks, skip_stacks) and overrides.txt (spec lines that replace a voice;
 `DELETE` removes one); rerun build. Lyrics, chord symbols and articulations are not handled here.
@@ -30,7 +35,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 import re  # noqa: E402
-from lib.scorekit import builder, checks, fonts, omr, render, review, spec, triage  # noqa: E402
+from lib.scorekit import budget, builder, checks, fonts, omr, render, review, spec, triage  # noqa: E402
 from pa import paths  # noqa: E402
 
 
@@ -65,6 +70,86 @@ def system_of(layout, n):
             if sysm["first_stack"] <= n < sysm["first_stack"] + len(sysm["stacks"]):
                 return sysm
     raise KeyError(n)
+
+
+def gate(name, force=False, count_round=False):
+    """Stop (exit 2) when the score is parked or its budget is spent. The work folder is kept either way."""
+    w = work(name)
+    st = budget.ensure(w)
+    if force:
+        return st
+    if st["state"] in ("parked", "skipped", "done") and st["state"] != "active":
+        sys.exit(f"{name} is {st['state']}: {st['reason']} (see {w / 'PARKED.md'}). `resume {name}` to continue or pass --force for this step. Nothing was changed.")
+    project = load_project(name)
+    ov = budget.count_override_measures((w / "overrides.txt").read_text(encoding="utf-8")) if (w / "overrides.txt").exists() else 0
+    over, reason = budget.evaluate(st, project["nmeas"] - len(project["skip_stacks"]), ov)
+    if over:
+        budget.park(w, st, reason)
+        sys.exit(f"BUDGET SPENT, {name} parked: {reason}. Work kept; open items in {w / 'PARKED.md'}. Move on to the next file. Nothing was changed.")
+    if count_round:
+        st["rounds"] += 1
+        budget.save(w, st)
+    return st
+
+
+def remember_flags(name, flags, source):
+    w = work(name)
+    st = budget.ensure(w)
+    st["flagged"] = {str(n): m for n, m in flags.items()}
+    st["flagged_from"] = source
+    budget.save(w, st)
+
+
+def cmd_queue(a):
+    rows = []
+    for d in sorted(paths.PDF_TO_MUSESCORE.iterdir()):
+        st = budget.load(d)
+        if st:
+            rows.append((d.name, st["state"], f"{budget.minutes_used(st):.0f} min", st["rounds"], len(st.get("flagged", {})), st.get("reason", "")))
+    print(f"{'score':28} {'state':8} {'time':>7} {'rounds':>6} {'open':>5}  reason")
+    for r in rows:
+        print(f"{r[0]:28} {r[1]:8} {r[2]:>7} {r[3]:>6} {r[4]:>5}  {r[5]}")
+
+
+def cmd_park(a):
+    w = work(a.name)
+    budget.park(w, budget.ensure(w), a.reason or "parked by hand")
+    print(f"{a.name} parked; see {w / 'PARKED.md'}")
+
+
+def cmd_resume(a):
+    w = work(a.name)
+    st = budget.resume(w, budget.ensure(w), a.minutes, a.rounds)
+    print(f"{a.name} active again: +{a.minutes} min, +{a.rounds} rounds (now {budget.DEFAULTS['minutes'] + st['extra_minutes']} min / {budget.DEFAULTS['rounds'] + st['extra_rounds']} rounds)")
+
+
+def cmd_batch(a):
+    """init + build + check for each PDF; nothing is read by eye here. Summarises what each file needs."""
+    summary = []
+    for pdf in a.pdfs:
+        name = Path(pdf).stem.replace(" ", "_")
+        ns = argparse.Namespace(name=name, pdf=pdf, pages=None, piano=a.piano, font=None)
+        try:
+            cmd_init(ns)
+        except SystemExit as e:
+            summary.append((name, "skipped" if "SKIP" in str(e) else "error", str(e)[:80]))
+            w = work(name)
+            if w.exists() and not budget.load(w):
+                budget.start(w, state="skipped")
+            continue
+        w = work(name)
+        tri = json.loads((w / "triage.json").read_text(encoding="utf-8"))
+        if tri["verdict"] == "skip":
+            budget.park(w, budget.load(w), "; ".join(tri["reasons"]), state="skipped")
+            summary.append((name, "skipped", "; ".join(tri["reasons"])[:80]))
+            continue
+        do_build(name)
+        flags = do_check(name)
+        remember_flags(name, flags, "check")
+        summary.append((name, tri["verdict"], f"{len(flags)} measure(s) to read"))
+    print("\nBATCH SUMMARY")
+    for n, v, note in summary:
+        print(f"  {n:28} {v:8} {note}")
 
 
 def cmd_init(a):
@@ -126,6 +211,7 @@ def cmd_init(a):
     text = auto_spec(project, lay, xml_path)
     (w / "spec_auto.txt").write_text(text, encoding="utf-8")
     (w / "xml_path.txt").write_text(str(xml_path), encoding="utf-8")
+    budget.start(w, state="skipped" if kind == "skip" else "active")
     print(f"Audiveris: {nstacks} measures, {most_vocal} vocal staff/staves, font profile: {prof_name or 'none (scan or unknown font: no glyph check)'}")
     print("Wrote", w / "project.json", "and spec_auto.txt. Edit project.json (title, credits, meter/key, repeats), then: build")
     report_structure(spec.read_lines(text), project)
@@ -356,7 +442,21 @@ def main(argv=None):
     p.add_argument("--font")
     sub.add_parser("probe").add_argument("pdf")
     for c in ("build", "check", "render"):
-        sub.add_parser(c).add_argument("name")
+        q = sub.add_parser(c)
+        q.add_argument("name")
+        if c != "check":
+            q.add_argument("--force", action="store_true", help="run this step even if the score is parked or over budget")
+    sub.add_parser("queue")
+    q = sub.add_parser("park")
+    q.add_argument("name")
+    q.add_argument("--reason")
+    q = sub.add_parser("resume")
+    q.add_argument("name")
+    q.add_argument("--minutes", type=int, default=30)
+    q.add_argument("--rounds", type=int, default=3)
+    q = sub.add_parser("batch")
+    q.add_argument("pdfs", nargs="+")
+    q.add_argument("--piano", type=int, default=2, choices=(0, 1, 2))
     p = sub.add_parser("triage")
     p.add_argument("name")
     p.add_argument("--redo", action="store_true", help="recompute the verdict from the saved Audiveris output")
@@ -366,6 +466,7 @@ def main(argv=None):
     p = sub.add_parser("deliver")
     p.add_argument("name")
     p.add_argument("--as", dest="as_name", required=True)
+    p.add_argument("--force", action="store_true")
     a = ap.parse_args(argv)
     if a.cmd == "init":
         cmd_init(a)
@@ -374,16 +475,31 @@ def main(argv=None):
     elif a.cmd == "triage":
         cmd_triage(a)
     elif a.cmd == "build":
+        gate(a.name, a.force, count_round=True)
         do_build(a.name)
-        do_check(a.name, glyphs=False)
+        remember_flags(a.name, do_check(a.name, glyphs=False), "build")
     elif a.cmd == "check":
-        do_check(a.name)
+        remember_flags(a.name, do_check(a.name), "check")
     elif a.cmd == "render":
+        gate(a.name, a.force)
         cmd_render(a)
+    elif a.cmd == "queue":
+        cmd_queue(a)
+    elif a.cmd == "park":
+        cmd_park(a)
+    elif a.cmd == "resume":
+        cmd_resume(a)
+    elif a.cmd == "batch":
+        cmd_batch(a)
     elif a.cmd == "crops":
         cmd_crops(a)
     elif a.cmd == "deliver":
+        gate(a.name, a.force)
         cmd_deliver(a)
+        w = work(a.name)
+        st = budget.ensure(w)
+        st["state"] = "done"
+        budget.save(w, st)
 
 
 if __name__ == "__main__":
