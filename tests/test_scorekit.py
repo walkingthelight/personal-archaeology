@@ -10,7 +10,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
-from lib.scorekit import budget, builder, checks, grid, omr, review, spec, structure, triage  # noqa: E402
+from lib.scorekit import budget, builder, checks, grid, omr, review, spec, structure, text, triage  # noqa: E402
 
 PROJECT = {"title": "T", "nmeas": 3, "parts": [{"id": "P1", "name": "Voice"}, {"id": "P2", "name": "Piano"}],
            "staves": [{"key": "V", "part": "P1", "clef": "G"}, {"key": "RH", "part": "P2", "clef": "G"}, {"key": "LH", "part": "P2", "clef": "F"}],
@@ -341,6 +341,46 @@ class StructureTests(unittest.TestCase):
     def test_phantom_stack_shifts_score_numbers(self):
         prop = structure.to_project({1: {}, 2: {}, 3: {"repeat": "RIGHT"}}, [], {"skip_stacks": [2], "staves": []})
         self.assertIn("2", prop["barlines"])
+
+
+class TextTests(unittest.TestCase):
+    def test_is_chord(self):
+        for c in ("Am", "Bb7", "Ebmaj7", "Em7b5", "C/E", "F#m7b5"):
+            self.assertTrue(text.is_chord(c), c)
+        for c in ("The", "I", "Moderately", "Rizzo:"):
+            self.assertFalse(text.is_chord(c), c)
+
+    def test_lyric_syntax_from_musicxml(self):
+        xml = ET.fromstring("<note><lyric number='1'><syllabic>begin</syllabic><text>neigh</text></lyric>"
+                            "<lyric number='2'><syllabic>single</syllabic><text>\ufb02irt</text></lyric></note>")
+        self.assertEqual(spec._lyric_of(xml), "neigh-|flirt")
+
+    def test_override_keeps_lyrics_when_note_count_matches(self):
+        sp = spec.read_lines("m1 V v1: C4/24:la D4/24:-la\nm2 V v1: C4/48:x\n")
+        lost = []
+        spec.apply_overrides(sp, "m1 V v1: E4/24 F4/24\nm2 V v1: C4/24 D4/24\n", lost)
+        self.assertEqual(sp[(1, "V")][1], "E4/24:la F4/24:-la")
+        self.assertEqual(lost, [(2, "V", 1)])                       # note count changed: the lyric is reported, not guessed
+
+    def test_verse_text_glues_syllables(self):
+        self.assertEqual(text.verse_text(["I", "neigh-", "-bor-", "-hood", "thinks"]), "I neighborhood thinks")
+
+    def test_chord_marks_and_gaps(self):
+        project = {"skip_stacks": [2], "staves": [{"key": "VOICE"}], "marks": [{"m": 1, "kind": "words", "text": "Slow"}]}
+        marks = text.chord_marks([(1, 0, "Am"), (3, 12, "D7"), (9, 0, "C")], project)
+        self.assertEqual([(m["m"], m.get("offset", 0), m["text"]) for m in marks if m["kind"] == "chord"], [(1, 0, "Am"), (2, 12, "D7"), (8, 0, "C")])
+        self.assertEqual(text.chord_gaps(marks + [{"m": 3, "kind": "chord"}], 9), [(4, 7)])
+
+    def test_chords_from_sheet_positions_them_on_the_beat(self):
+        sheet = ("<sheet><picture width='1000' height='1000'/><system id='1'>"
+                 "<stack id='0' left='100' right='500'><slot id='1' x-offset='20' time-offset='0'/><slot id='2' x-offset='200' time-offset='1/4'/></stack>"
+                 "<sig><inters><chord-name value='Dm7'><bounds x='305' y='0' w='30' h='10'/></chord-name>"
+                 "<chord-name value='Hello'><bounds x='150' y='0' w='30' h='10'/></chord-name></inters></sig></system></sheet>")
+        with tempfile.TemporaryDirectory() as d:
+            (Path(d) / "sheet#1").mkdir()
+            (Path(d) / "sheet#1" / "sheet#1.xml").write_text(sheet)
+            layout = [{"page": 1, "systems": [{"first_stack": 1}]}]
+            self.assertEqual(text.chords_from_sheet(d, layout, 12), ([(1, 12, "Dm7")], ["Hello"]))
 
 
 if __name__ == "__main__":

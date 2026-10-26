@@ -14,6 +14,7 @@ Needs: stdlib only
 """
 import collections
 import re
+import unicodedata
 import xml.etree.ElementTree as ET
 
 LINE = re.compile(r"^m(\d+) (\w+) v(\d+): (.*)$")
@@ -83,8 +84,25 @@ def read_lines(text):
     return spec
 
 
-def apply_overrides(spec, override_text):
-    """Overrides replace whole voices; `DELETE` removes one. Returns the list of keys touched (for the report)."""
+def _carry_lyrics(old_text, new_text):
+    """Copy the replaced voice's lyrics onto an override that has none, note for note; None when the note counts differ."""
+    old, new = parse_tokens(old_text), parse_tokens(new_text)
+    if old == "R" or new == "R" or any(t.lyric for t in new if t.kind == "n"):
+        return new_text
+    on, nn = [t for t in old if t.kind == "n"], [t for t in new if t.kind == "n"]
+    if not any(t.lyric for t in on):
+        return new_text
+    if len(on) != len(nn):
+        return None
+    for a, b in zip(on, nn):
+        b.lyric = a.lyric
+    return format_tokens(new)
+
+
+def apply_overrides(spec, override_text, lost=None):
+    """Overrides replace whole voices; `DELETE` removes one. Returns the list of keys touched (for the report).
+    An override without lyrics keeps the lyrics of the voice it replaces when the note count is unchanged; otherwise the
+    key is appended to `lost` (if given) so the report can say the lyrics of that voice need re-entering."""
     touched = []
     for (m, st), voices in read_lines(override_text).items():
         for v, txt in voices.items():
@@ -92,6 +110,13 @@ def apply_overrides(spec, override_text):
                 spec[(m, st)].pop(v, None)
             else:
                 parse_tokens(txt)          # fail early on typos
+                if v in spec[(m, st)] and spec[(m, st)][v].strip() != "R":
+                    carried = _carry_lyrics(spec[(m, st)][v], txt)
+                    if carried is None:
+                        if lost is not None:
+                            lost.append((m, st, v))
+                    else:
+                        txt = carried
                 spec[(m, st)][v] = txt
             touched.append((m, st, v))
     return touched
@@ -116,7 +141,22 @@ def _pname(note):
     return pt.findtext("step") + acc + pt.findtext("octave")
 
 
-def generate(xml_path, mapping, nmeas, measure_index=None, U=12):
+def _lyric_of(note):
+    """The note's lyric in spec syntax: verses joined by `|`, syllabic marks as `x-` / `-x-` / `-x`, spaces as `@`; None when it has none."""
+    verses = {}
+    for ly in note.findall("lyric"):
+        text = unicodedata.normalize("NFKC", (ly.findtext("text") or "")).replace("\u2019", "'").strip().replace(" ", "@").replace("|", "").replace("_", "")
+        if not text:
+            continue
+        syl = ly.findtext("syllabic") or "single"
+        text = {"begin": text + "-", "middle": "-" + text + "-", "end": "-" + text}.get(syl, text)
+        verses[int(ly.get("number") or 1)] = text
+    if not verses:
+        return None
+    return "|".join(verses.get(k, "") for k in range(1, max(verses) + 1))
+
+
+def generate(xml_path, mapping, nmeas, measure_index=None, U=12, lyrics=False):
     """Spec text for every staff in `mapping`.
 
     mapping: {STAFF: fn(measure_number) -> (part_index, staff_number_or_None) or (None, None) for 'absent'}.
@@ -169,7 +209,8 @@ def generate(xml_path, mapping, nmeas, measure_index=None, U=12):
                         lst[-1]["pitches"].append((_pname(e), "start" in tie, False))
                     else:
                         lst.append({"on": on * U // div, "dur": d * U // div, "pitches": [(_pname(e), "start" in tie, False)],
-                                    "slur": slur, "trip": e.find("time-modification") is not None})
+                                    "slur": slur, "trip": e.find("time-modification") is not None,
+                                    "lyric": _lyric_of(e) if lyrics else None})
             voices = sorted(voices.items(), key=lambda kv: int(kv[0]))
             if not voices or all(all(p[0] == "r" for p in ev["pitches"]) for _, v in voices for ev in v):
                 lines.append(f"m{n} {skey} v1: R")
@@ -182,7 +223,7 @@ def generate(xml_path, mapping, nmeas, measure_index=None, U=12):
                     if len(ev["pitches"]) == 1 and ev["pitches"][0][0] == "r":
                         toks.append(Token("r", ev["dur"], triplet=ev["trip"]))
                     else:
-                        toks.append(Token("n", ev["dur"], ev["pitches"], ev["trip"], "start" in ev["slur"], "stop" in ev["slur"]))
+                        toks.append(Token("n", ev["dur"], ev["pitches"], ev["trip"], "start" in ev["slur"], "stop" in ev["slur"], ev.get("lyric")))
                     pos = ev["on"] + ev["dur"]
                 lines.append(f"m{n} {skey} v{k}: {format_tokens(toks)}")
     return "\n".join(lines) + "\n"

@@ -193,6 +193,11 @@ def _barline(parent, loc, spec):
         _sub(b, "repeat", direction=spec["repeat"])
 
 
+CHORD_KINDS = {"": "major", "m": "minor", "7": "dominant", "maj7": "major-seventh", "m7": "minor-seventh", "6": "major-sixth", "m6": "minor-sixth",
+               "9": "dominant-ninth", "dim": "diminished", "dim7": "diminished-seventh", "aug": "augmented", "sus4": "suspended-fourth",
+               "sus2": "suspended-second", "m7b5": "half-diminished"}
+
+
 def _harmony(m, offset, text):
     q = re.match(r"([A-G])([b#]?)(.*?)(?:/([A-G])([b#]?))?$", text)
     step, acc, suffix, bass, bacc = q.groups()
@@ -201,7 +206,9 @@ def _harmony(m, offset, text):
     _sub(r, "root-step", step)
     if acc:
         _sub(r, "root-alter", -1 if acc == "b" else 1)
-    k = _sub(h, "kind", "other" if suffix else "major", text=suffix)
+    k = _sub(h, "kind", CHORD_KINDS.get(suffix, "other"))
+    if suffix:
+        k.set("text", suffix)
     if bass:
         b = _sub(h, "bass")
         _sub(b, "bass-step", bass)

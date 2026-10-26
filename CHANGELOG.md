@@ -1,6 +1,14 @@
 # Changelog
 Code-only. Newest first. See `docs/CONVENTIONS.md`.
 
+## 2026-10-26 (pdf -> MuseScore 2.0, text stage; no data touched)
+### Added
+- `lib/scorekit/text.py` (6 tests): chord symbols from the sheet data, lyric and chord checks, PDF text-layer comparison for vector scores; ADR 0010.
+- `p2m.py text NAME [--lyrics on|off] [--chords on|off]`; `init` runs the stage; `text_report.md`; `check` compares the PDF text layer on vector scores.
+- `spec.generate(lyrics=True)` puts Audiveris's lyrics on the tokens; `apply_overrides` keeps them when the note count is unchanged and reports the voices where it is not.
+### Fixed
+- `lib/scorekit/builder.py`: chord marks crashed (`_sub` got `text` twice); common chord kinds are now written as MusicXML kinds.
+
 ## 2026-10-26 (pdf -> MuseScore 2.0, structure layer; no data touched)
 ### Added
 - `lib/scorekit/structure.py` (3 tests): pickups, repeats and first / second endings (applied) and meter / key / clef changes (reported) read from Audiveris's `.omr`; ADR 0009.

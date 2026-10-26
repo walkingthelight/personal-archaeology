@@ -12,6 +12,7 @@ Subcommands (NAME = work folder under pa.paths.PDF_TO_MUSESCORE):
   render NAME     out.musicxml -> <title>.mscz and page PNGs
   crops NAME M..  PDF crops for Audiveris measure numbers M (for reading a measure by eye)
   (check also writes review.html: the PDF crop and spec text of every flagged measure, so only those need reading by eye)
+  text NAME [--lyrics on|off] [--chords on|off]   the text stage (on by default): lyrics into the spec, chord symbols into marks; writes text_report.md
   structure NAME [--apply-all]   re-read pickups, repeats, endings (applied) and meter / key / clef changes (reported) from Audiveris's sheet data
   queue           every score: state (active / parked / skipped / done), minutes, build rounds, measures still open
   park NAME [--reason ..] / resume NAME [--minutes 30 --rounds 3]   set a score aside (work kept) / give it more budget
@@ -36,7 +37,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 import re  # noqa: E402
-from lib.scorekit import budget, builder, checks, fonts, omr, render, review, spec, structure, triage  # noqa: E402
+from lib.scorekit import budget, builder, checks, fonts, omr, render, review, spec, structure, text, triage  # noqa: E402
 from pa import paths  # noqa: E402
 
 
@@ -171,6 +172,57 @@ def run_structure(name, apply_all=False):
     return prop
 
 
+def run_text(name, lyrics=None, chords=None):
+    """Text stage: lyrics (into spec_auto.txt tokens) and chord symbols (into project marks), each with an on/off switch."""
+    w = work(name)
+    project = load_project(name)
+    sw = project.setdefault("text", {"lyrics": True, "chords": True})
+    if lyrics is not None:
+        sw["lyrics"] = lyrics
+    if chords is not None:
+        sw["chords"] = chords
+    lay = json.loads((w / "layout.json").read_text(encoding="utf-8"))
+    for pg in lay:
+        for s in pg["systems"]:
+            s["stacks"] = [tuple(x) for x in s["stacks"]]
+    xml_path = Path((w / "xml_path.txt").read_text(encoding="utf-8"))
+    sp_text = auto_spec(project, lay, xml_path)
+    (w / "spec_auto.txt").write_text(sp_text, encoding="utf-8")
+    sp = spec.read_lines(sp_text)
+    staves = [s["key"] for s in project["staves"]]
+    nscored = project["nmeas"] - len(project["skip_stacks"])
+    report = [f"# Text report: {project['title']}", f"switches: lyrics {'on' if sw['lyrics'] else 'off'}, chords {'on' if sw['chords'] else 'off'}", ""]
+    if sw["lyrics"]:
+        words = text.lyric_words(sp, staves, nscored)
+        nsyl = sum(len(v) for v in words.values())
+        report.append(f"## Lyrics: {nsyl} syllable(s) in {len({n for n, _ in words})} measure(s)")
+        verses = {}
+        for (n, k), ws in sorted(words.items()):
+            verses.setdefault(k, []).extend(ws)
+        for k, ws in sorted(verses.items()):
+            line = text.verse_text(ws)
+            bad = text.suspect_words(line)
+            report += [f"verse {k}: {line}", f"  words not in the dictionary: {bad or 'none'}"]
+        odd = text.odd_syllables(sp, staves, nscored)
+        if odd:
+            report.append("syllables with odd characters (OCR junk): " + ", ".join(f"m{n} {w!r}" for n, w in odd[:20]))
+        report.append("Audiveris OCR reads lyrics from the page image; a label such as a character name in front of the first word can swallow it. Proofread against the PDF.")
+    else:
+        report.append("## Lyrics: off")
+    if sw["chords"]:
+        chords_found, bad = text.chords_from_sheet(w / "audiveris" / "omr", lay, project["U"])
+        project["marks"] = text.chord_marks(chords_found, project)
+        gaps = text.chord_gaps(project["marks"], nscored)
+        report += ["", f"## Chords: {len(chords_found)} read" + (f", {len(bad)} unparsed {bad}" if bad else ""),
+                   "runs of 3 or more measures with no chord (Audiveris probably dropped some): " + (", ".join(f"m{a}-m{b}" for a, b in gaps) or "none")]
+    else:
+        project["marks"] = [m for m in project.get("marks", []) if m.get("kind") != "chord"]
+        report += ["", "## Chords: off"]
+    (w / "project.json").write_text(json.dumps(project, indent=1), encoding="utf-8")
+    (w / "text_report.md").write_text("\n".join(report) + "\n", encoding="utf-8")
+    print("\n".join(report))
+
+
 def cmd_init(a):
     w = work(a.name)
     if (w / "project.json").exists():
@@ -232,6 +284,7 @@ def cmd_init(a):
     (w / "xml_path.txt").write_text(str(xml_path), encoding="utf-8")
     budget.start(w, state="skipped" if kind == "skip" else "active")
     run_structure(a.name)
+    run_text(a.name)
     print(f"Audiveris: {nstacks} measures, {most_vocal} vocal staff/staves, font profile: {prof_name or 'none (scan or unknown font: no glyph check)'}")
     print("Wrote", w / "project.json", "and spec_auto.txt. Edit project.json (title, credits, meter/key, repeats), then: build")
     report_structure(spec.read_lines(text), project)
@@ -288,7 +341,7 @@ def auto_spec(project, lay, xml_path):
         return fn
     mapping = {s["key"]: staff_fn(s["key"]) for s in project["staves"]}
     project["nmeas_scored"] = len(idx)
-    return spec.generate(xml_path, mapping, len(idx), idx, project["U"])
+    return spec.generate(xml_path, mapping, len(idx), idx, project["U"], lyrics=project.get("text", {}).get("lyrics", True))
 
 
 def report_structure(sp, project):
@@ -312,7 +365,10 @@ def do_build(name):
     w = work(name)
     project = load_project(name)
     sp = spec.read_lines((w / "spec_auto.txt").read_text(encoding="utf-8"))
-    touched = spec.apply_overrides(sp, "\n".join(l for l in (w / "overrides.txt").read_text(encoding="utf-8").splitlines() if not l.startswith("#")))
+    lost = []
+    touched = spec.apply_overrides(sp, "\n".join(l for l in (w / "overrides.txt").read_text(encoding="utf-8").splitlines() if not l.startswith("#")), lost)
+    if lost:
+        print(f"lyrics dropped where an override changed the note count (re-enter them in overrides.txt): {', '.join(f'm{m} {s} v{v}' for m, s, v in lost[:12])}")
     staves = [s["key"] for s in project["staves"]]
     n = spec.sanitize_slurs(sp, project["nmeas"] - len(project["skip_stacks"]), staves)
     project["nmeas"] = project["nmeas"] - len(project["skip_stacks"])
@@ -392,11 +448,17 @@ def do_check(name, glyphs=True):
             print("  ", p)
         _flag_from_messages(gl, flags, "pitch (detected heads)")
         tol = lambda it: 0.7 * it[4]
+    sw = project.get("text", {"lyrics": True, "chords": True})
+    textflags = {}
+    if project.get("font") and (sw.get("lyrics") or sw.get("chords")):
+        ptext = text.pdf_text(w / "in.pdf", lay, project["piano_staves"])
+        textflags = text.compare_text(ptext, project.get("marks", []), sp, staves, stack_of, nscored, sw.get("lyrics"), sw.get("chords"))
+        print(f"text layer (chords per measure, lyric letters per bar): {len(textflags)} measure(s) differ")
     rf = review.rhythm_flags(sp, staves, roles, stack_of, nscored, positions, tol)
     print(f"rhythm (onsets vs note-head columns): {len(rf)} measure(s)")
     for n in sorted(rf)[:40]:
         print("  m%d: %s" % (n, "; ".join(rf[n])))
-    flags = review.merge(flags, rf)
+    flags = review.merge(flags, rf, textflags)
     if numerals is not None:
         tf = review.tuplet_flags(sp, staves, stack_of, nscored, numerals)
         print(f"tuplets: {len(tf)} measure(s) where the printed '3' count differs")
@@ -467,6 +529,10 @@ def main(argv=None):
         if c != "check":
             q.add_argument("--force", action="store_true", help="run this step even if the score is parked or over budget")
     sub.add_parser("queue")
+    q = sub.add_parser("text")
+    q.add_argument("name")
+    q.add_argument("--lyrics", choices=("on", "off"))
+    q.add_argument("--chords", choices=("on", "off"))
     q = sub.add_parser("structure")
     q.add_argument("name")
     q.add_argument("--apply-all", action="store_true", help="also write the meter, key and clef reads into project.json")
@@ -506,6 +572,8 @@ def main(argv=None):
     elif a.cmd == "render":
         gate(a.name, a.force)
         cmd_render(a)
+    elif a.cmd == "text":
+        run_text(a.name, None if a.lyrics is None else a.lyrics == "on", None if a.chords is None else a.chords == "on")
     elif a.cmd == "structure":
         run_structure(a.name, a.apply_all)
     elif a.cmd == "queue":
