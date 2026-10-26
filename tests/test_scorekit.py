@@ -10,7 +10,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
-from lib.scorekit import budget, builder, checks, grid, omr, review, spec, triage  # noqa: E402
+from lib.scorekit import budget, builder, checks, grid, omr, review, spec, structure, triage  # noqa: E402
 
 PROJECT = {"title": "T", "nmeas": 3, "parts": [{"id": "P1", "name": "Voice"}, {"id": "P2", "name": "Piano"}],
            "staves": [{"key": "V", "part": "P1", "clef": "G"}, {"key": "RH", "part": "P2", "clef": "G"}, {"key": "LH", "part": "P2", "clef": "F"}],
@@ -284,6 +284,63 @@ class BudgetTests(unittest.TestCase):
 
     def test_count_override_measures(self):
         self.assertEqual(budget.count_override_measures("# c\nm3 V v1: C4/48\nm3 V v2: DELETE\nm9 V v1: R\n"), 2)
+
+
+SHEET = """<?xml version="1.0"?><sheet><picture width="1000" height="1000"/>
+<system id="1">
+  <stack id="0" left="100" right="300" special="PICKUP"/>
+  <stack id="1" left="300" right="500" repeat="LEFT"/>
+  <stack id="2" left="500" right="700" repeat="RIGHT"/>
+  <stack id="3" left="700" right="900"/>
+  <sig><inters>
+    <clef shape="G_CLEF" kind="TREBLE" staff="1"><bounds x="110" y="0" w="20" h="50"/></clef>
+    <key fifths="-1" staff="1"><bounds x="140" y="0" w="10" h="30"/></key>
+    <time-pair time-rational="2/4" staff="1"><bounds x="170" y="0" w="20" h="50"/></time-pair>
+    <head><bounds x="220" y="0" w="10" h="10"/></head><head><bounds x="320" y="0" w="10" h="10"/></head>
+    <head><bounds x="520" y="0" w="10" h="10"/></head><head><bounds x="720" y="0" w="10" h="10"/></head>
+    <time-pair time-rational="3/4" staff="1"><bounds x="850" y="0" w="20" h="50"/></time-pair>
+    <ending shape="ENDING_WRL"><bounds x="500" y="0" w="200" h="60"/><left-leg/><right-leg/></ending>
+    <ending shape="ENDING"><bounds x="700" y="0" w="200" h="60"/><left-leg/></ending>
+    <ending shape="ENDING"><bounds x="100" y="0" w="500" h="3"/></ending>
+  </inters></sig>
+</system></sheet>"""
+
+
+class StructureTests(unittest.TestCase):
+    def setUp(self):
+        self.d = tempfile.TemporaryDirectory()
+        (Path(self.d.name) / "sheet#1").mkdir()
+        (Path(self.d.name) / "sheet#1" / "sheet#1.xml").write_text(SHEET)
+        self.layout = [{"page": 1, "width_ratio": 1, "systems": [{"stacks": [(100, 300), (300, 500), (500, 700), (700, 900)], "first_stack": 1}]}]
+
+    def tearDown(self):
+        self.d.cleanup()
+
+    def test_features_read_pickup_repeats_endings_and_changes(self):
+        per, events, _ = structure.features(self.d.name, self.layout)
+        self.assertTrue(per[1]["pickup"])
+        self.assertEqual(per[2]["repeat"], "LEFT")
+        self.assertEqual(per[3]["repeat"], "RIGHT")
+        self.assertEqual((per[3]["ending_start"], per[3]["ending_stop"]), (1, (1, "stop")))
+        self.assertEqual(per[4]["ending_stop"], (2, "discontinue"))      # the legless line is not an ending
+        times = [(e["stack"], e["value"]) for e in events if e["kind"] == "time"]
+        self.assertEqual(times, [(1, (2, 4)), (5, (3, 4))])              # shown after the last note of stack 4: applies from the next bar
+
+    def test_to_project_converts_to_score_numbers_and_applies_safely(self):
+        per, events, _ = structure.features(self.d.name, self.layout)
+        project = {"skip_stacks": [], "staves": [{"key": "VOICE", "clef": "G"}]}
+        prop = structure.to_project(per, events, project, structure.staff_resolver(project))
+        self.assertEqual(prop["pickups"], [1])
+        self.assertEqual(prop["barlines"]["3"]["right"], {"style": "light-heavy", "repeat": "backward", "ending": [1, "stop"]})
+        self.assertEqual(prop["time"], [[1, [2, 4]], [5, [3, 4]]])
+        structure.apply(project, prop)
+        self.assertEqual(project["pickups"], [1])
+        self.assertNotIn("time", project)                                 # meter reads are reported, not applied
+        self.assertIn("no second ending", " ".join(structure.to_project({**per, 3: {"ending_stop": (1, "stop")}, 4: {}}, [], project)["notes"]))
+
+    def test_phantom_stack_shifts_score_numbers(self):
+        prop = structure.to_project({1: {}, 2: {}, 3: {"repeat": "RIGHT"}}, [], {"skip_stacks": [2], "staves": []})
+        self.assertIn("2", prop["barlines"])
 
 
 if __name__ == "__main__":

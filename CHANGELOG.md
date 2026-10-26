@@ -1,6 +1,11 @@
 # Changelog
 Code-only. Newest first. See `docs/CONVENTIONS.md`.
 
+## 2026-10-26 (pdf -> MuseScore 2.0, structure layer; no data touched)
+### Added
+- `lib/scorekit/structure.py` (3 tests): pickups, repeats and first / second endings (applied) and meter / key / clef changes (reported) read from Audiveris's `.omr`; ADR 0009.
+- `p2m.py`: `init` runs it and prints `check:` lines; `structure NAME [--apply-all]` re-runs it and writes `structure.json`.
+
 ## 2026-10-26 (pdf -> MuseScore 2.0, work budget; no data touched)
 ### Added
 - `lib/scorekit/budget.py` (3 tests): per-score budget (45 min, 6 build rounds, overrides on over 25% of measures) -> parked with work kept (ADR 0008).

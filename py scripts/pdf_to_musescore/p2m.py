@@ -12,6 +12,7 @@ Subcommands (NAME = work folder under pa.paths.PDF_TO_MUSESCORE):
   render NAME     out.musicxml -> <title>.mscz and page PNGs
   crops NAME M..  PDF crops for Audiveris measure numbers M (for reading a measure by eye)
   (check also writes review.html: the PDF crop and spec text of every flagged measure, so only those need reading by eye)
+  structure NAME [--apply-all]   re-read pickups, repeats, endings (applied) and meter / key / clef changes (reported) from Audiveris's sheet data
   queue           every score: state (active / parked / skipped / done), minutes, build rounds, measures still open
   park NAME [--reason ..] / resume NAME [--minutes 30 --rounds 3]   set a score aside (work kept) / give it more budget
   batch PDF..  [--piano N]   init + build + check for each file with no eye-reading; prints what each one needs
@@ -35,7 +36,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 import re  # noqa: E402
-from lib.scorekit import budget, builder, checks, fonts, omr, render, review, spec, triage  # noqa: E402
+from lib.scorekit import budget, builder, checks, fonts, omr, render, review, spec, structure, triage  # noqa: E402
 from pa import paths  # noqa: E402
 
 
@@ -152,6 +153,24 @@ def cmd_batch(a):
         print(f"  {n:28} {v:8} {note}")
 
 
+def run_structure(name, apply_all=False):
+    """Structure layer: pickups, repeats, endings (applied) and meter / key / clef reads (reported) from Audiveris's sheet data."""
+    w = work(name)
+    project = load_project(name)
+    lay = json.loads((w / "layout.json").read_text(encoding="utf-8"))
+    prop = structure.propose(w / "audiveris" / "omr", lay, project)
+    (w / "structure.json").write_text(json.dumps(prop, indent=1), encoding="utf-8")
+    fields = ("pickups", "barlines", "time", "key", "clef_changes") if apply_all else structure.SAFE_FIELDS
+    lines = structure.diff(project, prop, fields)
+    structure.apply(project, prop, fields)
+    (w / "project.json").write_text(json.dumps(project, indent=1), encoding="utf-8")
+    print(f"structure: pickups {prop['pickups']}, {sum(1 for b in prop['barlines'].values() for x in b.values() if x.get('repeat'))} repeat sign(s), "
+          f"{sum(1 for b in prop['barlines'].values() for x in b.values() if x.get('ending'))} ending mark(s) applied" + ("; meter/key/clef applied too" if apply_all else ""))
+    for l in lines:
+        print("  check:", l)
+    return prop
+
+
 def cmd_init(a):
     w = work(a.name)
     if (w / "project.json").exists():
@@ -212,6 +231,7 @@ def cmd_init(a):
     (w / "spec_auto.txt").write_text(text, encoding="utf-8")
     (w / "xml_path.txt").write_text(str(xml_path), encoding="utf-8")
     budget.start(w, state="skipped" if kind == "skip" else "active")
+    run_structure(a.name)
     print(f"Audiveris: {nstacks} measures, {most_vocal} vocal staff/staves, font profile: {prof_name or 'none (scan or unknown font: no glyph check)'}")
     print("Wrote", w / "project.json", "and spec_auto.txt. Edit project.json (title, credits, meter/key, repeats), then: build")
     report_structure(spec.read_lines(text), project)
@@ -447,6 +467,9 @@ def main(argv=None):
         if c != "check":
             q.add_argument("--force", action="store_true", help="run this step even if the score is parked or over budget")
     sub.add_parser("queue")
+    q = sub.add_parser("structure")
+    q.add_argument("name")
+    q.add_argument("--apply-all", action="store_true", help="also write the meter, key and clef reads into project.json")
     q = sub.add_parser("park")
     q.add_argument("name")
     q.add_argument("--reason")
@@ -483,6 +506,8 @@ def main(argv=None):
     elif a.cmd == "render":
         gate(a.name, a.force)
         cmd_render(a)
+    elif a.cmd == "structure":
+        run_structure(a.name, a.apply_all)
     elif a.cmd == "queue":
         cmd_queue(a)
     elif a.cmd == "park":
