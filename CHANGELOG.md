@@ -1,6 +1,15 @@
 # Changelog
 Code-only. Newest first. See `docs/CONVENTIONS.md`.
 
+## 2026-10-26 (pdf -> MuseScore 2.0, verification and review pack; no data touched)
+### Added
+- `lib/scorekit/review.py` (5 tests): Audiveris head positions for scans, rhythm check (onsets vs note-head columns), tuplet-numeral check (vector), `write_review` HTML pack. Rationale and limits: ADR 0007.
+- `p2m.py check` now runs structure + pitch (glyphs on vector PDFs, detected heads on scans) + rhythm + tuplets and writes `review.html` with a PDF crop and spec lines for each flagged measure.
+### Changed
+- `lib/scorekit/checks.py`: `read_pdf_heads` fills a `positions` dict; `compare(spelling=False)` for scans.
+### Fixed
+- `lib/scorekit/render.py` `measure_crops`: `pdftoppm` argument order (crops had been failing silently).
+
 ## 2026-10-26 (pdf -> MuseScore 2.0, triage; no data touched)
 ### Added
 - `lib/scorekit/triage.py` (8 tests in `tests/test_scorekit.py`): `pdf_profile`, `music_pages`, `page_spec`, `analyze`, `verdict` (convert / risky / skip with reasons; thresholds in ADR 0006, calibrated on 17 scores).

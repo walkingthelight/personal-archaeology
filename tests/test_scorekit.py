@@ -10,7 +10,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
-from lib.scorekit import builder, checks, grid, omr, spec, triage  # noqa: E402
+from lib.scorekit import builder, checks, grid, omr, review, spec, triage  # noqa: E402
 
 PROJECT = {"title": "T", "nmeas": 3, "parts": [{"id": "P1", "name": "Voice"}, {"id": "P2", "name": "Piano"}],
            "staves": [{"key": "V", "part": "P1", "clef": "G"}, {"key": "RH", "part": "P2", "clef": "G"}, {"key": "LH", "part": "P2", "clef": "F"}],
@@ -227,6 +227,38 @@ class Triage(unittest.TestCase):
     def test_page_spec_ranges(self):
         self.assertEqual(triage.page_spec([2, 3, 4, 6, 8, 9]), "2-4,6,8-9")
         self.assertEqual(triage.page_spec([5]), "5")
+
+
+class ReviewTests(unittest.TestCase):
+    def test_columns_merge_displaced_heads(self):
+        self.assertEqual(review.columns([10, 14, 40, 70, 73], 8), 3)
+        self.assertEqual(review.columns([], 8), 0)
+
+    def test_spec_onsets_ignore_rests_and_rest_voices(self):
+        self.assertEqual(review.spec_onsets({1: "C4/12 r/12 D4+F4/24", 2: "R"}), {0, 24})
+
+    def test_rhythm_flags_catch_a_missing_note(self):
+        sp = spec.read_lines("m1 V v1: C4/12 D4/12 E4/24\n")
+        pos = {1: [("voc", ("p", 0), x, 3, 6.0) for x in (10, 30, 50, 70)]}
+        flags = review.rhythm_flags(sp, ["V"], {"V": "voc"}, lambda n: n, 1, pos, lambda it: 4.0)
+        self.assertIn(1, flags)
+        pos[1].pop()
+        self.assertEqual(review.rhythm_flags(sp, ["V"], {"V": "voc"}, lambda n: n, 1, pos, lambda it: 4.0), {})
+
+    def test_tuplet_flags_compare_numerals(self):
+        sp = spec.read_lines("m1 V v1: C4/4t D4/4t E4/4t F4/12 r/12\n")
+        self.assertEqual(review.spec_tuplet_groups(sp, ["V"], 1), 1)
+        self.assertEqual(review.tuplet_flags(sp, ["V"], lambda n: n, 1, {1: 1}), {})
+        self.assertIn(1, review.tuplet_flags(sp, ["V"], lambda n: n, 1, {1: 0}))
+
+    def test_merge_and_review_pack(self):
+        self.assertEqual(review.merge({1: ["a"]}, {1: ["b"], 2: ["c"]}), {1: ["a", "b"], 2: ["c"]})
+        with tempfile.TemporaryDirectory() as d:
+            p = Path(d) / "r.html"
+            review.write_review(p, "T", {2: ["x < y"]}, lambda n: ["m2 V v1: C4/48"], lambda n: None)
+            text = p.read_text()
+            self.assertIn("Measure 2", text)
+            self.assertIn("x &lt; y", text)
 
 
 if __name__ == "__main__":

@@ -45,7 +45,7 @@ def measure_crops(pdf, layout, out_png, measures, dpi=170, pad=(40, 30)):
                     continue
                 if pg["page"] not in cache:
                     tmp = Path(out_png).with_suffix(f".p{pg['page']}")
-                    subprocess.run(["pdftoppm", "-r", str(dpi), "-f", str(pg["page"]), "-l", str(pg["page"]), "-png", str(tmp)] + [str(pdf)], capture_output=True)
+                    subprocess.run(["pdftoppm", "-r", str(dpi), "-f", str(pg["page"]), "-l", str(pg["page"]), "-png", str(pdf), str(tmp)], capture_output=True)
                     cache[pg["page"]] = Image.open(sorted(Path(tmp).parent.glob(tmp.name + "*.png"))[0]).convert("RGB")
                     for f in Path(tmp).parent.glob(tmp.name + "*.png"):
                         f.unlink()

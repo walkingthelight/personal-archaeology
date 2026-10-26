@@ -7,9 +7,11 @@ Subcommands (NAME = work folder under pa.paths.PDF_TO_MUSESCORE):
                   write project.json + spec_auto.txt + triage.json and print the verdict: convert / risky / skip, with reasons
   triage NAME     re-print the verdict from triage.json
   build NAME      spec_auto.txt + overrides.txt -> spec_final.txt, out.musicxml; runs the structure checks
-  check NAME      structure checks, plus (vector PDFs) every pitch and accidental against the PDF's music-font glyphs
+  check NAME      structure; pitches (vector: music-font glyphs; scans: heads Audiveris detected); rhythm (note onsets vs note-head
+                  columns); tuplets (printed 3s vs triplet groups); writes review.html
   render NAME     out.musicxml -> <title>.mscz and page PNGs
-  crops NAME M..  side-by-side PDF crops for Audiveris measure numbers M (for reading a measure by eye)
+  crops NAME M..  PDF crops for Audiveris measure numbers M (for reading a measure by eye)
+  (check also writes review.html: the PDF crop and spec text of every flagged measure, so only those need reading by eye)
   deliver NAME --as "File name"   copy the .mscz and NAME/changelog.md into My Scores (never overwrites)
 Edit project.json (meter/key/clef maps, repeats, marks, skip_stacks) and overrides.txt (spec lines that replace a voice;
 `DELETE` removes one); rerun build. Lyrics, chord symbols and articulations are not handled here.
@@ -27,7 +29,8 @@ import xml.etree.ElementTree as ET
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
-from lib.scorekit import builder, checks, fonts, omr, render, spec, triage  # noqa: E402
+import re  # noqa: E402
+from lib.scorekit import builder, checks, fonts, omr, render, review, spec, triage  # noqa: E402
 from pa import paths  # noqa: E402
 
 
@@ -214,43 +217,101 @@ def do_build(name):
     return project
 
 
+def _score_layout(w, project):
+    lay = json.loads((w / "layout.json").read_text(encoding="utf-8"))
+    for pg in lay:
+        for s in pg["systems"]:
+            s["roles"] = omr.staff_roles(s["staves"], project["piano_staves"])
+            s["stacks"] = [tuple(x) for x in s["stacks"]]
+    return lay
+
+
+def _flag_from_messages(messages, flags, label):
+    for msg in messages:
+        m = re.match(r"(?:\S+ )?m(\d+)\b", msg) or re.search(r" m(\d+)\b", msg)
+        if m:
+            flags.setdefault(int(m.group(1)), []).append(f"{label}: {msg}")
+
+
 def do_check(name, glyphs=True):
+    """Structure, pitch (glyphs on vector PDFs, detected heads on scans), rhythm columns and tuplet numerals.
+    Writes review.html with a PDF crop and the spec text for every flagged measure; returns the flag dict."""
     w = work(name)
     project = load_project(name)
-    nscored = project["nmeas"] - len(project["skip_stacks"])
+    skip = project["skip_stacks"]
+    nscored = project["nmeas"] - len(skip)
+    idx = [n for n in range(1, project["nmeas"] + 1) if n not in skip]
+    stack_of = lambda n: idx[n - 1]
+    flags = {}
     problems = checks.structure(w / "out.musicxml")
     print(f"structure: {len(problems)} problem(s)")
-    for p in problems[:60]:
+    for p in problems[:40]:
         print("  ", p)
-    if glyphs and project.get("font"):
+    _flag_from_messages(problems, flags, "structure")
+    if not glyphs:
+        return flags
+    lay = _score_layout(w, project)
+    sp = spec.read_lines((w / "spec_final.txt").read_text(encoding="utf-8"))
+    staves = [s["key"] for s in project["staves"]]
+    roles = {k: ("rh" if k == "RH" else "lh" if k == "LH" else "voc") for k in staves}
+    npiano = project["piano_staves"]
+    keymap = project["key"]
+    def key_at(stack):
+        f = 0
+        for start, val in keymap:
+            if stack >= start:
+                f = val
+        return f
+    xml_roles = {(p["id"], None): "voc" for p in project["parts"]}
+    if npiano:
+        xml_roles[("PNO", "1")], xml_roles[("PNO", "2")] = "rh", "lh"
+    xml = checks.xml_pitches(w / "out.musicxml", xml_roles)
+    positions, numerals = {}, None
+    if project.get("font"):
         prof = fonts.profile(project["font"])
-        lay = json.loads((w / "layout.json").read_text(encoding="utf-8"))
-        npiano = project["piano_staves"]
-        for pg in lay:
-            for s in pg["systems"]:
-                s["roles"] = omr.staff_roles(s["staves"], npiano)
-                s["stacks"] = [tuple(x) for x in s["stacks"]]
-        keymap = project["key"]
-        def key_at(stack):
-            f = 0
-            for start, val in keymap:
-                if stack >= start:
-                    f = val
-            return f
-        heads = checks.read_pdf_heads(w / "in.pdf", lay, prof, key_at)
-        roles = {(p["id"], None): "voc" for p in project["parts"]}
-        if npiano:
-            roles[("PNO", "1")] = "rh"
-            roles[("PNO", "2")] = "lh"
-        xml = checks.xml_pitches(w / "out.musicxml", roles)
-        gl = checks.compare(heads, xml, project["skip_stacks"], nscored)
-        print(f"glyphs: {len(gl)} measure-role mismatch(es)")
-        for p in gl[:80]:
+        heads = checks.read_pdf_heads(w / "in.pdf", lay, prof, key_at, positions)
+        gl = checks.compare(heads, xml, skip, nscored)
+        print(f"glyph pitches: {len(gl)} measure-role mismatch(es)")
+        for p in gl[:60]:
             print("  ", p)
-        problems += gl
-    elif glyphs:
-        print("glyphs: skipped (no music-font profile: scan or unknown font); verify by reading the crops")
-    return problems
+        _flag_from_messages(gl, flags, "pitch (PDF glyphs)")
+        tol = lambda it: 8.0
+        numerals = review.tuplet_numerals(w / "in.pdf", lay)
+    else:
+        xml_file = Path((w / "xml_path.txt").read_text(encoding="utf-8"))
+        positions = review.omr_head_positions(w / "audiveris" / "omr", json.loads((w / "layout.json").read_text(encoding="utf-8")), xml_file, npiano)
+        gl = checks.compare(review.heads_as_pitches(positions), xml, skip, nscored, spelling=False)
+        print(f"scan pitches (heads Audiveris detected, no accidentals; advisory): {len(gl)} measure-role difference(s)")
+        for p in gl[:60]:
+            print("  ", p)
+        _flag_from_messages(gl, flags, "pitch (detected heads)")
+        tol = lambda it: 0.7 * it[4]
+    rf = review.rhythm_flags(sp, staves, roles, stack_of, nscored, positions, tol)
+    print(f"rhythm (onsets vs note-head columns): {len(rf)} measure(s)")
+    for n in sorted(rf)[:40]:
+        print("  m%d: %s" % (n, "; ".join(rf[n])))
+    flags = review.merge(flags, rf)
+    if numerals is not None:
+        tf = review.tuplet_flags(sp, staves, stack_of, nscored, numerals)
+        print(f"tuplets: {len(tf)} measure(s) where the printed '3' count differs")
+        flags = review.merge(flags, tf)
+    write_review_pack(name, project, lay, sp, staves, stack_of, flags)
+    return flags
+
+
+def write_review_pack(name, project, lay, sp, staves, stack_of, flags, limit=80):
+    w = work(name)
+    crops = w / "review_crops"
+    crops.mkdir(exist_ok=True)
+    lay_t = [dict(pg, systems=[dict(s, stacks=[tuple(x) for x in s["stacks"]]) for s in pg["systems"]]) for pg in lay]
+    made = {}
+    for n in sorted(flags)[:limit]:
+        img = render.measure_crops(w / "in.pdf", lay_t, crops / f"m{n}.png", [stack_of(n)], dpi=140)
+        if img:
+            made[n] = Path("review_crops") / f"m{n}.png"
+    lines = lambda n: [f"m{n} {s} v{v}: {t}" for s in staves for v, t in sorted(sp.get((n, s), {}).items())]
+    out = review.write_review(w / "review.html", project["title"], flags, lines, lambda n: made.get(n))
+    print(f"review pack: {len(flags)} measure(s) flagged -> {out}")
 
 
 def cmd_render(a):

@@ -129,11 +129,12 @@ def key_defaults(fifths):
     return d
 
 
-def read_pdf_heads(pdf_path, layout, prof, key_at=lambda stack: 0):
+def read_pdf_heads(pdf_path, layout, prof, key_at=lambda stack: 0, positions=None):
     """{score stack number: {role: [(letter, octave, alter)]}} for every note head on the pages in `layout`.
 
     layout: [{'page': n, 'width_ratio': pdf_width/omr_width, 'systems': [{'roles': [...per staff...], 'stacks': [(left, right)]}]}]
     roles are 'voc', 'rh' or 'lh'; stacks are Audiveris measure extents in omr pixels.
+    If `positions` is a dict it is filled with {stack: [(role, staff id, x in PDF points, diatonic index, 0.0)]}.
     """
     import pdfplumber
     out = collections.defaultdict(lambda: collections.defaultdict(list))
@@ -195,6 +196,8 @@ def read_pdf_heads(pdf_path, layout, prof, key_at=lambda stack: 0):
                                 if 2 < ox - ax < 17 and staff_step(atop, st[4], gap) == step:
                                     carry[d] = alter_of[at]
                             out[stack_no + j + 1][role].append((LETTERS[d % 7], d // 7, carry.get(d, defaults[LETTERS[d % 7]])))
+                            if positions is not None:
+                                positions.setdefault(stack_no + j + 1, []).append((role, (pg_info["page"], si), ox, d, 0.0))
                 idx += len(sysm["roles"])
                 stack_no += len(stacks)
     return out
@@ -216,7 +219,7 @@ def xml_pitches(xml_path, roles_by_staff):
     return out
 
 
-def compare(pdf_heads, xml, skip_stacks=(), nmeas=None):
+def compare(pdf_heads, xml, skip_stacks=(), nmeas=None, spelling=True):
     """Problems where the multiset of (letter, octave) or of full spelling differs. `skip_stacks` are Audiveris measures
     that are not real score measures (phantoms); later measures shift down."""
     skip = sorted(skip_stacks)
@@ -237,6 +240,6 @@ def compare(pdf_heads, xml, skip_stacks=(), nmeas=None):
                 problems.append(f"m{m} {role}: PDF only {[l + str(o) for l, o in (ca - cb).elements()]}, score only {[l + str(o) for l, o in (cb - ca).elements()]}")
                 continue
             sa, sb = collections.Counter(a), collections.Counter(b)
-            if sa != sb:
+            if spelling and sa != sb:
                 problems.append(f"m{m} {role}: accidentals differ - PDF {[fmt(t) for t in (sa - sb).elements()]} vs score {[fmt(t) for t in (sb - sa).elements()]}")
     return problems
