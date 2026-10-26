@@ -10,7 +10,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
-from lib.scorekit import builder, checks, grid, omr, spec  # noqa: E402
+from lib.scorekit import builder, checks, grid, omr, spec, triage  # noqa: E402
 
 PROJECT = {"title": "T", "nmeas": 3, "parts": [{"id": "P1", "name": "Voice"}, {"id": "P2", "name": "Piano"}],
            "staves": [{"key": "V", "part": "P1", "clef": "G"}, {"key": "RH", "part": "P2", "clef": "G"}, {"key": "LH", "part": "P2", "clef": "F"}],
@@ -21,6 +21,7 @@ def built(spec_text, project=PROJECT):
     sp = spec.read_lines(spec_text)
     tree = builder.build(project, sp)
     f = tempfile.NamedTemporaryFile(suffix=".xml", delete=False)
+    f.close()
     tree.write(f.name, encoding="UTF-8", xml_declaration=True)
     return f.name
 
@@ -154,6 +155,78 @@ class Omr(unittest.TestCase):
         self.assertEqual(omr.staff_roles(3, 0), ["voc", "voc", "voc"])
         self.assertEqual(omr.default_staff_names(2), ["V2", "VOICE"])      # lowest vocal staff is the main VOICE
         self.assertEqual(omr.default_staff_names(1), ["VOICE"])
+        self.assertEqual(omr.default_staff_names(0), [])                   # a piano-only system has no vocal staff
+
+
+LAYOUT = [{"page": 1, "width_ratio": 1.0, "systems": [
+    {"first_stack": 1, "stacks": [(0, 100)] * 4, "part_ids": [1], "part_staves": [[1]]},
+    {"first_stack": 5, "stacks": [(0, 100)] * 4, "part_ids": [1], "part_staves": [[1]]},
+    {"first_stack": 9, "stacks": [(0, 100)] * 4, "part_ids": [1], "part_staves": [[1]]}]}]
+
+
+def xml_with_bars(totals, divisions=4):
+    """One part, one voice, a measure per entry of `totals` (quarters); pitched unless the total is negative."""
+    parts = ['<score-partwise><part id="P1">']
+    for i, q in enumerate(totals, 1):
+        attrs = f'<attributes><divisions>{divisions}</divisions><time><beats>4</beats><beat-type>4</beat-type></time><clef number="1"><sign>G</sign></clef></attributes>' if i == 1 else ""
+        notes = f'<note><pitch><step>C</step><octave>4</octave></pitch><duration>{int(abs(q) * divisions)}</duration><voice>1</voice></note>'
+        parts.append(f'<measure number="{i}">{attrs}{notes}</measure>')
+    parts.append("</part></score-partwise>")
+    f = tempfile.NamedTemporaryFile("w", suffix=".xml", delete=False)
+    f.write("".join(parts))
+    f.close()
+    return f.name
+
+
+class Triage(unittest.TestCase):
+    def test_clean_output_is_convert(self):
+        m = triage.analyze(xml_with_bars([4] * 12), LAYOUT)
+        self.assertEqual(m["irregular"], 0)
+        self.assertEqual(triage.verdict({"kind": "vector"}, m)[0], "convert")
+
+    def test_many_bad_bars_skip_and_the_spot_check_is_reported(self):
+        m = triage.analyze(xml_with_bars([3, 5, 4, 3, 5, 3, 4, 4, 3, 5, 3, 5]), LAYOUT)
+        kind, reasons = triage.verdict({"kind": "vector"}, m)
+        self.assertEqual(kind, "skip")
+        self.assertTrue(any("first two systems" in r for r in reasons), reasons)
+        self.assertEqual(m["spot_measures"], 8)
+
+    def test_moderate_irregularity_is_risky_not_skip(self):
+        m = triage.analyze(xml_with_bars([4, 4, 3, 4, 4, 4, 4, 4, 4, 4, 5, 4]), LAYOUT)
+        self.assertAlmostEqual(m["irregular_frac"], 2 / 12, places=2)
+        self.assertEqual(triage.verdict({"kind": "vector"}, m)[0], "risky")
+
+    def test_missed_meter_change_is_recognised(self):
+        # eight bars of 3 quarters in a 4/4 score: a meter change Audiveris did not see
+        m = triage.analyze(xml_with_bars([4, 4, 3, 3, 3, 3, 3, 3, 3, 3, 4, 4]), LAYOUT)
+        self.assertEqual(m["meter_runs"][0][:2], [3, 10])
+        self.assertEqual(triage.verdict({"kind": "vector"}, m)[0], "skip")
+
+    def test_low_resolution_scan_is_skipped_even_if_the_output_looks_clean(self):
+        m = triage.analyze(xml_with_bars([4] * 12), LAYOUT)
+        kind, reasons = triage.verdict({"kind": "scan", "min_dpi": 72}, m)
+        self.assertEqual(kind, "skip")
+        self.assertIn("72 dpi", reasons[0])
+
+    def test_scan_is_risky_because_pitches_cannot_be_machine_checked(self):
+        m = triage.analyze(xml_with_bars([4] * 12), LAYOUT)
+        kind, reasons = triage.verdict({"kind": "scan", "min_dpi": 300}, m)
+        self.assertEqual(kind, "risky")
+        self.assertTrue(any("by eye" in r for r in reasons))
+
+    def test_fatal_log_lines_skip(self):
+        m = triage.analyze(xml_with_bars([4] * 12), LAYOUT, "java.lang.Exception: Error in reaching step PAGE")
+        self.assertEqual(triage.verdict({"kind": "vector"}, m)[0], "skip")
+
+    def test_extra_movement_is_flagged_not_called_a_layout_mismatch(self):
+        m = triage.analyze(xml_with_bars([4] * 12), LAYOUT, extra_xml=[xml_with_bars([4] * 6)])
+        kind, reasons = triage.verdict({"kind": "vector"}, m)
+        self.assertEqual(kind, "risky")
+        self.assertTrue(any("2 movements" in r for r in reasons), reasons)
+
+    def test_page_spec_ranges(self):
+        self.assertEqual(triage.page_spec([2, 3, 4, 6, 8, 9]), "2-4,6,8-9")
+        self.assertEqual(triage.page_spec([5]), "5")
 
 
 if __name__ == "__main__":

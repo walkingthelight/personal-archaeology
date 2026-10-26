@@ -140,7 +140,11 @@ def generate(xml_path, mapping, nmeas, measure_index=None, U=12):
             if pi is None:
                 lines.append(f"m{n} {skey} v1: R")
                 continue
-            m = parts[pi].findall("measure")[xi - 1]
+            ms = parts[pi].findall("measure")
+            if xi > len(ms):                       # a part shorter than the layout: treat the missing measures as rests
+                lines.append(f"m{n} {skey} v1: R")
+                continue
+            m = ms[xi - 1]
             div = divs[(pi, xi)]
             cur = last = 0
             voices = collections.OrderedDict()

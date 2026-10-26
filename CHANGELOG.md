@@ -1,6 +1,16 @@
 # Changelog
 Code-only. Newest first. See `docs/CONVENTIONS.md`.
 
+## 2026-10-26 (pdf -> MuseScore 2.0, triage; no data touched)
+### Added
+- `lib/scorekit/triage.py` (8 tests in `tests/test_scorekit.py`): `pdf_profile`, `music_pages`, `page_spec`, `analyze`, `verdict` (convert / risky / skip with reasons; thresholds in ADR 0006, calibrated on 17 scores).
+- `py scripts/pdf_to_musescore/p2m.py`: `probe PDF`; `init` now detects the music pages when `--pages` is omitted and writes `triage.json` + prints the verdict; `triage NAME [--redo]`.
+### Changed
+- `lib/scorekit/omr.py`: `run_audiveris` retries without pages Audiveris rejects (`pages_dropped.txt`); `-sheets` accepts lists; `default_staff_names(0)` returns [].
+- `lib/scorekit/spec.py`: `generate` treats measures missing from a short part as rests instead of crashing.
+- `lib/scorekit/checks.py`: structure check now verifies tie continuity per voice (found one dangling tie in the delivered Chandelier, m105-106).
+- Known gap: when Audiveris splits a coda off as a second movement, `init` reports it but the spec covers only the first movement.
+
 ## 2026-10-26 (pdf -> MuseScore 2.0: the spec / overrides / check pipeline made permanent; no data touched)
 ### Added
 - `lib/scorekit/` (tests: `tests/test_scorekit.py`, 20 tests): `grid.py` (durations on a configurable unit grid, rest splitting), `spec.py` (the text spec: parse/format, generation from Audiveris MusicXML, overrides with `DELETE`, slur clean-up), `builder.py` (MusicXML from spec + project: meter/key/clef maps, tuplets incl. rests, ties across bars, dyad measures, repeats/endings, marks), `checks.py` (bar lengths, tie continuity per voice, slur pairing, and for vector PDFs every pitch and accidental against the PDF's music-font heads), `fonts.py` (Doremi / MScore / Maestro profiles), `omr.py` (Audiveris runner and `.omr` layout reader), `render.py` (MuseScore conversion, page PNGs, labelled PDF crops).

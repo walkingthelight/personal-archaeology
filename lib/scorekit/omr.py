@@ -14,21 +14,50 @@ AUDIVERIS_JAVA = "/Applications/Audiveris.app/Contents/runtime/Contents/Home/bin
 AUDIVERIS_CP = "/Applications/Audiveris.app/Contents/app/*"
 
 
-def run_audiveris(pdf, out_dir, sheets=None):
-    """Recognise `pdf` (optionally only `sheets`, e.g. '2-6' to skip cover pages; a page with no staves aborts the batch).
-    Returns the unpacked MusicXML path inside out_dir/mx/."""
+def expand_pages(spec_text):
+    """'2-4,6' -> [2, 3, 4, 6]"""
+    out = []
+    for part in spec_text.split(","):
+        if "-" in part:
+            a, b = part.split("-")
+            out += range(int(a), int(b) + 1)
+        elif part:
+            out.append(int(part))
+    return out
+
+
+def failed_sheets(log_text, pages):
+    """Pages Audiveris rejected: its log names them by position in the requested list (`[in#K]`)."""
+    import re
+    bad = set()
+    for m in re.finditer(r"\[in#(\d+)\].*Error processing stub", log_text):
+        bad.add(int(m.group(1)))
+    return sorted(p for p in bad if p in pages)
+
+
+def run_audiveris(pdf, out_dir, sheets=None, retries=3):
+    """Recognise `pdf` (optionally only `sheets`, e.g. '2-6'). A page with no staves aborts the whole batch, so rejected pages are
+    dropped and the run is repeated (up to `retries` times). Returns (MusicXML path, list of .mxl files)."""
     out_dir = Path(out_dir)
     out_dir.mkdir(parents=True, exist_ok=True)
-    cmd = [AUDIVERIS_JAVA, "-cp", AUDIVERIS_CP, "Audiveris", "-batch", "-transcribe", "-export", "-save"]
-    if sheets:
-        cmd += ["-sheets", sheets]
-    cmd += ["-output", str(out_dir), str(pdf)]      # -sheets must come before -output (it swallows following numbers)
-    log = subprocess.run(cmd, capture_output=True, text=True)
-    (out_dir / "audiveris.log").write_text(log.stdout + "\n" + log.stderr, encoding="utf-8")
-    mxl = sorted(out_dir.glob("*.mxl"))
-    if not mxl:
-        raise RuntimeError("Audiveris exported nothing; see " + str(out_dir / "audiveris.log"))
-    return unpack(mxl[0], out_dir / "mx"), sorted(out_dir.glob("*.mxl"))
+    pages = expand_pages(sheets) if sheets else None
+    for attempt in range(retries + 1):
+        cmd = [AUDIVERIS_JAVA, "-cp", AUDIVERIS_CP, "Audiveris", "-batch", "-transcribe", "-export", "-save"]
+        if pages:
+            cmd += ["-sheets", ",".join(map(str, pages))]
+        cmd += ["-output", str(out_dir), str(pdf)]      # -sheets must come before -output (it swallows following numbers)
+        log = subprocess.run(cmd, capture_output=True, text=True)
+        text = log.stdout + "\n" + log.stderr
+        (out_dir / "audiveris.log").write_text(text, encoding="utf-8")
+        mxl = sorted(out_dir.glob("*.mxl"))
+        if mxl:
+            return unpack(mxl[0], out_dir / "mx"), mxl
+        bad = failed_sheets(text, pages or [])
+        if not bad or attempt == retries:
+            break
+        pages = [p for p in pages if p not in bad]
+        (out_dir / "pages_dropped.txt").write_text(f"dropped pages Audiveris rejected: {bad}\n", encoding="utf-8")
+    raise RuntimeError("Audiveris exported nothing; see " + str(out_dir / "audiveris.log"))
 
 
 def unpack(mxl, dest):
@@ -83,5 +112,7 @@ def staff_roles(n_staves, npiano):
 
 def default_staff_names(n_vocal):
     """Bottom-aligned names for vocal staves: VOICE is the lowest, then V2, V3 above it (the usual divisi layout)."""
+    if n_vocal <= 0:
+        return []
     names = ["VOICE"] + [f"V{i}" for i in range(2, n_vocal + 1)]
     return list(reversed(names))

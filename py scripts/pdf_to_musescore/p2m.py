@@ -2,7 +2,10 @@
 file and the checks, so every correction is a line of text that survives a rebuild.
 
 Subcommands (NAME = work folder under pa.paths.PDF_TO_MUSESCORE):
-  init NAME PDF [--pages 2-6] [--piano 2] [--font Doremi|MScore|Maestro]   run Audiveris, write project.json + spec_auto.txt
+  probe PDF       what kind of PDF (vector / scan, dpi, music font) and which pages hold music; no Audiveris
+  init NAME PDF [--pages 2-6] [--piano 2] [--font Doremi|MScore|Maestro]   run Audiveris (pages auto-detected unless given),
+                  write project.json + spec_auto.txt + triage.json and print the verdict: convert / risky / skip, with reasons
+  triage NAME     re-print the verdict from triage.json
   build NAME      spec_auto.txt + overrides.txt -> spec_final.txt, out.musicxml; runs the structure checks
   check NAME      structure checks, plus (vector PDFs) every pitch and accidental against the PDF's music-font glyphs
   render NAME     out.musicxml -> <title>.mscz and page PNGs
@@ -24,7 +27,7 @@ import xml.etree.ElementTree as ET
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
-from lib.scorekit import builder, checks, fonts, omr, render, spec  # noqa: E402
+from lib.scorekit import builder, checks, fonts, omr, render, spec, triage  # noqa: E402
 from pa import paths  # noqa: E402
 
 
@@ -65,13 +68,27 @@ def cmd_init(a):
     w = work(a.name)
     if (w / "project.json").exists():
         sys.exit(f"{w} already exists; delete it or pick another NAME (nothing was changed)")
+    prof = triage.pdf_profile(a.pdf)
+    pages = a.pages or triage.page_spec(triage.music_pages(a.pdf))
+    print(f"PDF: {prof['kind']}, {prof['pages']} pages" + (f", {prof['min_dpi']} dpi" if prof["min_dpi"] else "") + f"; music pages: {pages}")
     w.mkdir(parents=True)
     pdf = w / "in.pdf"
     shutil.copy(a.pdf, pdf)
-    xml_path, mxls = omr.run_audiveris(pdf, w / "audiveris", a.pages)
+    a.pages = pages
+    try:
+        xml_path, mxls = omr.run_audiveris(pdf, w / "audiveris", a.pages)
+    except RuntimeError as e:
+        (w / "triage.json").write_text(json.dumps({"verdict": "skip", "reasons": [str(e)], "profile": prof}, indent=1), encoding="utf-8")
+        sys.exit("SKIP: " + str(e))
     omr_dir = omr.unpack_omr(next((w / "audiveris").glob("*.omr")), w / "audiveris" / "omr")
     lay = omr.layout(omr_dir, pdf_widths(pdf))
-    prof_name = a.font or fonts.detect(pdf)
+    prof_name = a.font or prof["font_profile"]
+    log_text = (w / "audiveris" / "audiveris.log").read_text(encoding="utf-8", errors="replace")
+    extra = [omr.unpack(x, w / "audiveris" / ("mx_" + x.stem)) for x in mxls[1:]]
+    metrics = triage.analyze(xml_path, lay, log_text, a.piano, extra)
+    kind, reasons = triage.verdict(prof, metrics)
+    (w / "triage.json").write_text(json.dumps({"verdict": kind, "reasons": reasons, "profile": prof, "metrics": metrics}, indent=1), encoding="utf-8")
+    print_verdict(kind, reasons, metrics)
     nstacks = sum(len(s["stacks"]) for p in lay for s in p["systems"])
     most_vocal = 0
     for pg in lay:
@@ -109,6 +126,41 @@ def cmd_init(a):
     print(f"Audiveris: {nstacks} measures, {most_vocal} vocal staff/staves, font profile: {prof_name or 'none (scan or unknown font: no glyph check)'}")
     print("Wrote", w / "project.json", "and spec_auto.txt. Edit project.json (title, credits, meter/key, repeats), then: build")
     report_structure(spec.read_lines(text), project)
+
+
+def print_verdict(kind, reasons, metrics=None):
+    print({"convert": "VERDICT: convert", "risky": "VERDICT: risky (convertible, plan for the items below)", "skip": "VERDICT: skip"}[kind])
+    for r in reasons:
+        print("  -", r)
+    if metrics:
+        print(f"  ({metrics['irregular']}/{metrics['measures']} measures do not add up; first two systems {metrics['spot_irregular']}/{metrics['spot_measures']})")
+
+
+def cmd_probe(a):
+    prof = triage.pdf_profile(a.pdf)
+    pages = triage.page_spec(triage.music_pages(a.pdf))
+    print(f"{prof['kind']} PDF, {prof['pages']} pages ({prof['vector_pages']} vector, {prof['scan_pages']} scanned)" +
+          (f", {prof['min_dpi']} dpi" if prof["min_dpi"] else "") + f"; music font: {prof['font_profile'] or 'none'}; music pages: {pages}")
+    if prof["kind"] == "scan" and prof["min_dpi"] and prof["min_dpi"] < triage.SKIP_SCAN_DPI:
+        print(f"  warning: below {triage.SKIP_SCAN_DPI} dpi, Audiveris is unlikely to read this reliably")
+
+
+def cmd_triage(a):
+    w = work(a.name)
+    if a.redo:                                   # recompute from the saved Audiveris output (after a threshold change)
+        project = load_project(a.name) if (w / "project.json").exists() else {"piano_staves": 2}
+        lay = json.loads((w / "layout.json").read_text(encoding="utf-8"))
+        xml = next((w / "audiveris" / "mx").glob("*.xml"))
+        log_text = (w / "audiveris" / "audiveris.log").read_text(encoding="utf-8", errors="replace")
+        prof = triage.pdf_profile(w / "in.pdf")
+        extras = sorted((w / "audiveris").glob("mx_*/*.xml"))
+        metrics = triage.analyze(xml, lay, log_text, project["piano_staves"], extras)
+        kind, reasons = triage.verdict(prof, metrics)
+        (w / "triage.json").write_text(json.dumps({"verdict": kind, "reasons": reasons, "profile": prof, "metrics": metrics}, indent=1), encoding="utf-8")
+        print_verdict(kind, reasons, metrics)
+        return
+    t = json.loads((w / "triage.json").read_text(encoding="utf-8"))
+    print_verdict(t["verdict"], t["reasons"], t.get("metrics"))
 
 
 def auto_spec(project, lay, xml_path):
@@ -241,8 +293,12 @@ def main(argv=None):
     p.add_argument("--pages")
     p.add_argument("--piano", type=int, default=2, choices=(0, 1, 2), help="piano staves at the bottom of each system")
     p.add_argument("--font")
+    sub.add_parser("probe").add_argument("pdf")
     for c in ("build", "check", "render"):
         sub.add_parser(c).add_argument("name")
+    p = sub.add_parser("triage")
+    p.add_argument("name")
+    p.add_argument("--redo", action="store_true", help="recompute the verdict from the saved Audiveris output")
     p = sub.add_parser("crops")
     p.add_argument("name")
     p.add_argument("measures", type=int, nargs="+")
@@ -252,6 +308,10 @@ def main(argv=None):
     a = ap.parse_args(argv)
     if a.cmd == "init":
         cmd_init(a)
+    elif a.cmd == "probe":
+        cmd_probe(a)
+    elif a.cmd == "triage":
+        cmd_triage(a)
     elif a.cmd == "build":
         do_build(a.name)
         do_check(a.name, glyphs=False)
