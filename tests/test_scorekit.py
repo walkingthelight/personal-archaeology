@@ -1,0 +1,160 @@
+"""lib/scorekit: the grid, the score spec, the MusicXML builder and the checks (no PDFs, Audiveris or MuseScore needed).
+
+Run:  python3 -m unittest discover -s tests -v     (from the repo root)
+"""
+import sys
+import tempfile
+import unittest
+import xml.etree.ElementTree as ET
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
+from lib.scorekit import builder, checks, grid, omr, spec  # noqa: E402
+
+PROJECT = {"title": "T", "nmeas": 3, "parts": [{"id": "P1", "name": "Voice"}, {"id": "P2", "name": "Piano"}],
+           "staves": [{"key": "V", "part": "P1", "clef": "G"}, {"key": "RH", "part": "P2", "clef": "G"}, {"key": "LH", "part": "P2", "clef": "F"}],
+           "time": [[1, [4, 4]]], "key": [[1, 0]]}
+
+
+def built(spec_text, project=PROJECT):
+    sp = spec.read_lines(spec_text)
+    tree = builder.build(project, sp)
+    f = tempfile.NamedTemporaryFile(suffix=".xml", delete=False)
+    tree.write(f.name, encoding="UTF-8", xml_declaration=True)
+    return f.name
+
+
+class Grid(unittest.TestCase):
+    def test_note_types(self):
+        self.assertEqual(grid.note_type(12), ("quarter", 0))
+        self.assertEqual(grid.note_type(18), ("quarter", 1))
+        self.assertEqual(grid.note_type(8, True), ("quarter", 0))          # quarter triplet
+        self.assertEqual(grid.note_type(3), ("16th", 0))
+        self.assertEqual(grid.note_type(3, U=48), ("64th", 0))
+        with self.assertRaises(ValueError):
+            grid.note_type(5)
+
+    def test_rests_do_not_straddle_the_half_measure(self):
+        self.assertEqual(grid.split_rest(36, 12), [12, 24])                # 3 beats starting on beat 2 -> beat 2, then a half
+        self.assertEqual(grid.split_rest(48, 0), [48])
+        self.assertEqual(sum(grid.split_rest(42, 6)), 42)
+
+    def test_measure_units(self):
+        self.assertEqual(grid.measure_units(3, 4), 36)
+        self.assertEqual(grid.measure_units(2, 2), 48)
+
+
+class Spec(unittest.TestCase):
+    def test_round_trip(self):
+        text = "C4+E4~/12( r/12 G4*/6t:la- D4/6t) f/6"
+        self.assertEqual(spec.format_tokens(spec.parse_tokens(text)), text)
+
+    def test_bad_token_is_named(self):
+        with self.assertRaisesRegex(ValueError, "H4/12"):
+            spec.parse_tokens("C4/12 H4/12")
+
+    def test_overrides_replace_and_delete(self):
+        sp = spec.read_lines("m1 V v1: C4/48\nm1 V v2: E4/48\nm2 V v1: D4/48\n")
+        touched = spec.apply_overrides(sp, "m1 V v1: G4/24 G4/24\nm1 V v2: DELETE\n")
+        self.assertEqual(sp[(1, "V")], {1: "G4/24 G4/24"})
+        self.assertEqual(sp[(2, "V")], {1: "D4/48"})
+        self.assertEqual(len(touched), 2)
+
+    def test_overrides_reject_typos_before_building(self):
+        with self.assertRaises(ValueError):
+            spec.apply_overrides(spec.read_lines(""), "m1 V v1: C4/x\n")
+
+    def test_unmatched_slurs_are_dropped_and_matched_kept(self):
+        sp = spec.read_lines("m1 V v1: C4/24( D4/24\nm2 V v1: E4/24) F4/24(\nm3 V v1: G4/48\n")
+        self.assertEqual(spec.sanitize_slurs(sp, 3, ["V"]), 1)             # the dangling '(' on F4
+        self.assertIn("(", sp[(1, "V")][1])
+        self.assertNotIn("(", sp[(2, "V")][1])
+
+    def test_whole_measure_rest_and_total(self):
+        self.assertEqual(spec.parse_tokens("R"), "R")
+        self.assertEqual(spec.total(spec.parse_tokens("C4/12 r/12 D4/24")), 48)
+
+
+class Builder(unittest.TestCase):
+    TEXT = ("m1 V v1: C4/24 D4~/12 D4/12\nm1 RH v1: C5+E5/48\nm1 LH v1: C3/48\n"
+            "m2 V v1: D4/24 r/24\nm2 RH v1: R\nm2 LH v1: R\n"
+            "m3 V v1: r/8t E4/8t F4/8t G4/24\nm3 RH v1: R\nm3 LH v1: R\n")
+
+    def test_clean_score_passes_structure_checks(self):
+        self.assertEqual(checks.structure(built(self.TEXT)), [])
+
+    def test_short_bar_and_dangling_tie_are_reported(self):
+        problems = checks.structure(built(self.TEXT.replace("G4/24", "G4/12").replace("D4/24 r/24", "D4~/24 r/24")))
+        self.assertTrue(any("bar is 36/48" in p for p in problems), problems)
+        self.assertTrue(any("tie" in p for p in problems), problems)
+
+    def test_tie_across_bars_is_paired_automatically(self):
+        text = "m1 V v1: C4/36 D4~/12\nm2 V v1: D4/48\nm3 V v1: R\n" + "".join(f"m{n} {s} v1: R\n" for n in (1, 2, 3) for s in ("RH", "LH"))
+        root = ET.parse(built(text)).getroot()
+        ties = [(m.get("number"), t.get("type")) for m in root.find("part").findall("measure") for t in m.iter("tie")]
+        self.assertEqual(ties, [("1", "start"), ("2", "stop")])
+        self.assertEqual(checks.structure(built(text)), [])
+
+    def test_triplets_get_a_bracket_and_time_modification(self):
+        root = ET.parse(built(self.TEXT)).getroot()
+        m3 = root.find("part").findall("measure")[2]
+        self.assertEqual(len(list(m3.iter("time-modification"))), 3)
+        self.assertEqual([t.get("type") for t in m3.iter("tuplet")], ["start", "stop"])
+
+    def test_meter_key_and_repeat_maps(self):
+        project = dict(PROJECT, time=[[1, [4, 4]], [3, [3, 4]]], key=[[1, 0], [2, -3]],
+                       barlines={"2": {"right": {"style": "light-heavy", "repeat": "backward"}}})
+        text = ("m1 V v1: R\nm2 V v1: R\nm3 V v1: C4/36\n" + "".join(f"m{n} {s} v1: R\n" for n in (1, 2, 3) for s in ("RH", "LH")))
+        root = ET.parse(built(text, project)).getroot()
+        ms = root.find("part").findall("measure")
+        self.assertEqual(ms[1].findtext("attributes/key/fifths"), "-3")
+        self.assertEqual(ms[2].findtext("attributes/time/beats"), "3")
+        self.assertEqual(ms[1].find("barline/repeat").get("direction"), "backward")
+        self.assertEqual(checks.structure(built(text, project)), [])
+
+    def test_dyad_measures_split_into_two_voices(self):
+        project = dict(PROJECT, staves=[dict(PROJECT["staves"][0], dyad=[1])] + PROJECT["staves"][1:])
+        text = "m1 V v1: C4+E4/48\n" + "".join(f"m{n} {s} v1: R\n" for n in (1,) for s in ("RH", "LH")) + "m2 V v1: R\nm3 V v1: R\n"
+        root = ET.parse(built(text, project)).getroot()
+        voices = {n.findtext("voice") for n in root.find("part").find("measure").findall("note")}
+        self.assertEqual(voices, {"1", "2"})
+
+    def test_clef_octave_change_for_tenor_staff(self):
+        project = dict(PROJECT, staves=[dict(PROJECT["staves"][0], clef="G8")] + PROJECT["staves"][1:])
+        root = ET.parse(built("m1 V v1: R\n", project)).getroot()
+        self.assertEqual(root.find("part").find("measure").findtext("attributes/clef/clef-octave-change"), "-1")
+
+
+class Checks(unittest.TestCase):
+    def test_staff_step_and_clef(self):
+        # bottom line y=100, line gap 4: a head at y=100 sits on the bottom line, y=98 in the first space
+        self.assertEqual(checks.staff_step(100, 100, 4), 0)
+        self.assertEqual(checks.staff_step(98, 100, 4), 1)
+        self.assertEqual(checks.name(checks.pitch_from_step(0, "T")), "E4")
+        self.assertEqual(checks.name(checks.pitch_from_step(0, "B")), "G2")
+        self.assertEqual(checks.name(checks.pitch_from_step(2, "T", g_octave=3)), "G3")   # tenor 8vb clef
+
+    def test_key_defaults(self):
+        self.assertEqual({k: v for k, v in checks.key_defaults(-3).items() if v}, {"E": -1, "A": -1, "B": -1})
+        self.assertEqual({k: v for k, v in checks.key_defaults(2).items() if v}, {"F": 1, "C": 1})
+
+    def test_compare_reports_pitch_and_spelling_differences_and_honours_skipped_stacks(self):
+        pdf = {1: {"voc": [("C", 4, 0)]}, 2: {"voc": [("D", 4, 0)]}, 3: {"voc": [("E", 4, 0)]}}
+        xml = {1: {"voc": [("C", 4, 0)]}, 2: {"voc": [("E", 4, 0)]}}
+        self.assertEqual(checks.compare(pdf, xml, skip_stacks=[2], nmeas=2), [])                      # stack 2 was a phantom
+        xml_sharp = {1: {"voc": [("C", 4, 1)]}}
+        self.assertTrue(any("accidentals" in p for p in checks.compare({1: {"voc": [("C", 4, 0)]}}, xml_sharp, nmeas=1)))
+        self.assertTrue(any("PDF only" in p for p in checks.compare({1: {"voc": [("C", 4, 0)]}}, {1: {"voc": [("D", 4, 0)]}}, nmeas=1)))
+
+
+class Omr(unittest.TestCase):
+    def test_roles_and_names(self):
+        self.assertEqual(omr.staff_roles(4, 2), ["voc", "voc", "rh", "lh"])
+        self.assertEqual(omr.staff_roles(3, 0), ["voc", "voc", "voc"])
+        self.assertEqual(omr.default_staff_names(2), ["V2", "VOICE"])      # lowest vocal staff is the main VOICE
+        self.assertEqual(omr.default_staff_names(1), ["VOICE"])
+
+
+if __name__ == "__main__":
+    unittest.main()

@@ -42,8 +42,11 @@ SHEET_MUSIC = Path("/Users/carlosdeleon/Library/Mobile Documents/com~apple~Cloud
 NEWSPARE = Path("/Volumes/NewSpare")
 M2_01 = Path("/Volumes/M2_01")
 
+MY_SCORES = Path("/Users/carlosdeleon/Library/Mobile Documents/com~apple~CloudDocs/My Arrangements/My Scores")   # finished .mscz files (iCloud Drive)
+
 # Untracked run output kept beside the repo (see README, docs/decisions/0003)
 LOCAL_DATA = REPO_ROOT / "_local_data"
+PDF_TO_MUSESCORE = LOCAL_DATA / "pdf_to_musescore"                                  # per-score work folders (Audiveris output, spec, overrides, renders)
 
 VLOG_VALIDATED = RAW_SOURCE_DATA / "Vlog Transcripts" / "Validated Transcripts"   # 1,105 validated vlog transcripts (read-only)
 VLOG_EXTRACTION_PILOT = ARCHIVE_INDEX / "vlog_extraction_pilot"                  # Requirement 3 pilot sidecars (35-file sample)

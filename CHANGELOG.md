@@ -1,6 +1,15 @@
 # Changelog
 Code-only. Newest first. See `docs/CONVENTIONS.md`.
 
+## 2026-10-26 (pdf -> MuseScore 2.0: the spec / overrides / check pipeline made permanent; no data touched)
+### Added
+- `lib/scorekit/` (tests: `tests/test_scorekit.py`, 20 tests): `grid.py` (durations on a configurable unit grid, rest splitting), `spec.py` (the text spec: parse/format, generation from Audiveris MusicXML, overrides with `DELETE`, slur clean-up), `builder.py` (MusicXML from spec + project: meter/key/clef maps, tuplets incl. rests, ties across bars, dyad measures, repeats/endings, marks), `checks.py` (bar lengths, tie continuity per voice, slur pairing, and for vector PDFs every pitch and accidental against the PDF's music-font heads), `fonts.py` (Doremi / MScore / Maestro profiles), `omr.py` (Audiveris runner and `.omr` layout reader), `render.py` (MuseScore conversion, page PNGs, labelled PDF crops).
+- `py scripts/pdf_to_musescore/p2m.py` (`init / build / check / render / crops / deliver`): one work folder per score under `_local_data/pdf_to_musescore/<name>/` (`project.json`, `spec_auto.txt`, `overrides.txt`, `changelog.md`); corrections are lines of text that survive a rebuild. `pa/paths.py`: `PDF_TO_MUSESCORE`, `MY_SCORES`.
+### Notes
+- Equivalence: Chandelier rebuilt from scratch with this tool (init + 67 override lines) matches the previously delivered `.mscz` note for note (pitch, spelling, duration, all 114 measures), with 0 structure problems and 0 glyph mismatches.
+- The stricter tie check found one dangling tie in the delivered Chandelier (m105 D4 into m106, where that note continues in another voice); the work-folder version fixes it, the delivered file was not changed.
+- The older Chandelier-only `py scripts/p2m_*.py` helpers are unchanged and not yet retired (convention 11: retire only after golden tests); they are superseded in intent by `p2m.py`.
+
 ## 2026-10-16 (Requirement 3: the five dry-run decisions implemented; sidecars regenerated, nothing in Raw touched)
 ### Changed — `pa/journal_units.py` (`SEGMENTER_VERSION` regex-3) and `py scripts/vlog_extraction_pilot.py` (Carlos, 2026-10-15)
 - **Behaviour change: ids carry a kind marker**, `<source-uid>:u:<start>-<end>` for units and `<source-uid>:p:<start>-<end>` for paragraphs, so a one-unit paragraph no longer shares its unit's id. All ids from regex-2 are gone; sidecars regenerated.

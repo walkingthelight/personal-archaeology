@@ -1,0 +1,7 @@
+# 0005 — PDF → MuseScore: edit a text spec, not Audiveris's MusicXML
+
+**Context.** Converting scores with Audiveris needs heavy correction (dropped notes, triplets read as plain notes, wrong clefs, phantom measures). Editing its MusicXML in place did not scale past one score, and the throwaway scripts used for 15 scores were lost when scratch folders were cleared.
+
+**Decision.** Per score, Audiveris's output is turned into a plain-text spec (one line per measure / staff / voice, durations on an integer grid). Corrections live in `overrides.txt` in the same format and are re-applied on every build; the builder writes MusicXML; checks (bar sums, ties, slurs, and for vector PDFs every pitch and accidental against the PDF's music-font note heads) run on the result. Shared code is `lib/scorekit/` with tests; the CLI is `py scripts/pdf_to_musescore/p2m.py`; work folders are `_local_data/pdf_to_musescore/<name>/`.
+
+**Consequences.** Re-running Audiveris never loses manual work; corrections are reviewable text; the pipeline is tested and reproduces the first score (Chandelier) note for note. Limits: glyph checks need a vector PDF with a known music font (scans are checked by eye with `crops`); lyrics, chord symbols and articulations are out of scope here (planned as a separate stage); measure numbers in overrides/project are score numbers (after `skip_stacks`), Audiveris numbers in `crops`.

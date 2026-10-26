@@ -4,7 +4,7 @@
 
 Status values: `active`, `blocked`, `done` (re-runnable / one-shot / finished experiment), `paused`, `dormant`, `superseded`, `unfinished`. Statuses were assigned in the 2026-09-30 script review (see `docs/review/`) and are the owner's to adjust. **Paths:** `pa.paths` = reads locations from `pa/paths.py` (enforced by `tests/test_no_hardcoded_paths.py`); `hardcoded` would mean absolute paths in the code. `Needs:` is derived from the code (third-party imports, external programs, API key, Ollama, drives) and checked against the header.
 
-**283 scripts and modules** — 104 active, 104 done, 39 dormant, 23 paused, 7 unfinished, 3 blocked, 3 superseded.
+**284 scripts and modules** — 105 active, 104 done, 39 dormant, 23 paused, 7 unfinished, 3 blocked, 3 superseded.
 
 ## Environment
 
@@ -444,6 +444,12 @@ Status values: `active`, `blocked`, `done` (re-runnable / one-shot / finished ex
 | Script | Status | What it does | Needs | Paths |
 |---|---|---|---|---:|
 | `py scripts/smi_seed_books.py` | superseded | Seed the `books` table (schema.sql) from the current Sheet Music Box file tree, carrying over per-file metadata from the legacy Sheet_Music_Inventory v2.xlsx / full_run/f | pip: openpyxl | pa.paths |
+
+## pdf -> MuseScore
+
+| Script | Status | What it does | Needs | Paths |
+|---|---|---|---|---:|
+| `py scripts/pdf_to_musescore/p2m.py` | active | PDF score -> MuseScore, version 2: a work folder per score holding Audiveris's output, an editable text spec, an overrides file and the checks, so every correction is a l | Audiveris, MuseScore 4, pdftoppm; pip: pdfplumber, Pillow | pa.paths |
 
 ## pdf → MuseScore
 
