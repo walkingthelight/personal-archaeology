@@ -4,7 +4,7 @@
 
 Status values: `active`, `blocked`, `done` (re-runnable / one-shot / finished experiment), `paused`, `dormant`, `superseded`, `unfinished`. Statuses were assigned in the 2026-09-30 script review (see `docs/review/`) and are the owner's to adjust. **Paths:** `pa.paths` = reads locations from `pa/paths.py` (enforced by `tests/test_no_hardcoded_paths.py`); `hardcoded` would mean absolute paths in the code. `Needs:` is derived from the code (third-party imports, external programs, API key, Ollama, drives) and checked against the header.
 
-**284 scripts and modules** — 105 active, 104 done, 39 dormant, 23 paused, 7 unfinished, 3 blocked, 3 superseded.
+**274 scripts and modules** — 104 done, 95 active, 39 dormant, 23 paused, 7 unfinished, 3 blocked, 3 superseded.
 
 ## Environment
 
@@ -451,21 +451,6 @@ Status values: `active`, `blocked`, `done` (re-runnable / one-shot / finished ex
 |---|---|---|---|---:|
 | `py scripts/pdf_to_musescore/p2m.py` | active | PDF score -> MuseScore, version 2: a work folder per score holding Audiveris's output, an editable text spec, an overrides file and the checks, so every correction is a l | Audiveris, MuseScore 4, pdftoppm; pip: pdfplumber, Pillow | pa.paths |
 
-## pdf → MuseScore
-
-| Script | Status | What it does | Needs | Paths |
-|---|---|---|---|---:|
-| `py scripts/p2m_cleanup.py` | active | Stage 1 repair of Audiveris's MusicXML for Chandelier: strips invented articulations, tuplets and dynamics, restores dropped notes (tied whole notes, clap noteheads, trip | pip: pdfplumber; programs: Audiveris | — |
-| `py scripts/p2m_glyphs.py` | active | Prints the note heads (x position, pitch, glyph) read straight from the PDF for the measures given on the command line, as ground truth when repairing a measure. | pip: pdfplumber | — |
-| `py scripts/p2m_mont.py` | active | Builds a side-by-side image of the page crops for the measure numbers given on the command line (usage: name, then measures; vocal staves only if the name contains 'v') a | pip: Pillow | — |
-| `py scripts/p2m_omrgeo.py` | active | Reads the Audiveris sheet XML for pages 2-9 of the Chandelier score and saves each system's measures, staves, note heads and rests with pixel coordinates to `omrgeo.json` | stdlib only | — |
-| `py scripts/p2m_stage2.py` | active | Stage 2: adds part names, key, tempo text, the opening dynamic, character-name labels and title credits to `stage1.musicxml`, writing `stage2.musicxml`. | stdlib only | — |
-| `py scripts/p2m_stage3.py` | active | Stage 3: puts a red 'CHECK vs PDF' marker on every measure flagged by `suspects.json` or `verify_bad.json` (except ones already verified) and writes `Chandelier_checkpoin | stdlib only | — |
-| `py scripts/p2m_suspects.py` | active | Flags measures where Audiveris's output looks wrong (note-onset count differing from the detected note heads, or a bar that does not add up to four quarters) and writes t | stdlib only | — |
-| `py scripts/p2m_textmap.py` | active | Classifies every text word on the Chandelier PDF (lyric, chord, character name, tuplet numeral, other) by where it falls relative to the Audiveris staves and measures, an | pip: pdfplumber | — |
-| `py scripts/p2m_tuplets.py` | active | Compares the tuplet numerals actually printed in the Chandelier PDF with the tuplets Audiveris wrote, listing invented and missed ones per measure and part, and writes `t | pip: pdfplumber | — |
-| `py scripts/p2m_verify.py` | active | Checks every note pitch in a MusicXML file against the note heads actually printed in the PDF (by staff position and clef) and writes the mismatched staff-measures to `ve | pip: pdfplumber | — |
-
 ## text/transcript tools
 
 | Script | Status | What it does | Needs | Paths |
@@ -489,6 +474,7 @@ Nothing is deleted; see `_deprecated/README.md` for why each group was retired.
 | `batch_scripts_replaced_by_pa_batch/` | 33 |
 | `livejournal/` | 12 |
 | `ljaparse_attempt/` | 4 |
+| `pdf_to_musescore_v1/` | 11 |
 | `proofread_psych/` | 8 |
 | `sheet_music_vision_pipeline/` | 10 |
 

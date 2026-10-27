@@ -1,3 +1,5 @@
+# DEPRECATED 2026-10-26 — Chandelier-only scripts of the first pdf-to-musescore run, replaced by lib/scorekit + py scripts/pdf_to_musescore/p2m.py (equivalence shown on Chandelier: all 1,988 pitches, 1,180 chords and the ties identical; ADR 0005).
+# Moved from: py scripts/p2m_textmap.py. Not maintained; paths point at the old scratch folders.
 """
 Classifies every text word on the Chandelier PDF (lyric, chord, character name, tuplet numeral, other) by where it falls relative to the Audiveris staves and measures, and writes `textmap.json`.
 

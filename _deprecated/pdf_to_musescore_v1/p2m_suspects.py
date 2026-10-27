@@ -1,3 +1,5 @@
+# DEPRECATED 2026-10-26 — Chandelier-only scripts of the first pdf-to-musescore run, replaced by lib/scorekit + py scripts/pdf_to_musescore/p2m.py (equivalence shown on Chandelier: all 1,988 pitches, 1,180 chords and the ties identical; ADR 0005).
+# Moved from: py scripts/p2m_suspects.py. Not maintained; paths point at the old scratch folders.
 """
 Flags measures where Audiveris's output looks wrong (note-onset count differing from the detected note heads, or a bar that does not add up to four quarters) and writes them to `suspects.json`.
 

@@ -1,6 +1,11 @@
 # Changelog
 Code-only. Newest first. See `docs/CONVENTIONS.md`.
 
+## 2026-10-26 (pdf -> MuseScore 2.0 cleanup; delivered Chandelier replaced)
+### Changed
+- Retired the 10 Chandelier-only `py scripts/p2m_*.py` and `p2m_style.mss` to `_deprecated/pdf_to_musescore_v1/` (convention 11: the 2.0 tool reproduces the delivered Chandelier; see ADR 0005).
+- Re-delivered Chandelier from the 2.0 tool: identical to the 2026-10-22 file except one dangling tie removed (m105). The old file and log went to the Trash.
+
 ## 2026-10-26 (pdf -> MuseScore 2.0, text stage; no data touched)
 ### Added
 - `lib/scorekit/text.py` (6 tests): chord symbols from the sheet data, lyric and chord checks, PDF text-layer comparison for vector scores; ADR 0010.

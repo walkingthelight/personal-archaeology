@@ -1,3 +1,5 @@
+# DEPRECATED 2026-10-26 — Chandelier-only scripts of the first pdf-to-musescore run, replaced by lib/scorekit + py scripts/pdf_to_musescore/p2m.py (equivalence shown on Chandelier: all 1,988 pitches, 1,180 chords and the ties identical; ADR 0005).
+# Moved from: py scripts/p2m_cleanup.py. Not maintained; paths point at the old scratch folders.
 """
 Stage 1 repair of Audiveris's MusicXML for Chandelier: strips invented articulations, tuplets and dynamics, restores dropped notes (tied whole notes, clap noteheads, triplets), rebuilds lyrics and chord symbols from the PDF text layer, and writes `stage1.musicxml` with a change log.
 

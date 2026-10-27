@@ -1,3 +1,5 @@
+# DEPRECATED 2026-10-26 — Chandelier-only scripts of the first pdf-to-musescore run, replaced by lib/scorekit + py scripts/pdf_to_musescore/p2m.py (equivalence shown on Chandelier: all 1,988 pitches, 1,180 chords and the ties identical; ADR 0005).
+# Moved from: py scripts/p2m_verify.py. Not maintained; paths point at the old scratch folders.
 """
 Checks every note pitch in a MusicXML file against the note heads actually printed in the PDF (by staff position and clef) and writes the mismatched staff-measures to `verify_bad.json`.
 

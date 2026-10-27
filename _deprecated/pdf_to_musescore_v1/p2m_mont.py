@@ -1,3 +1,5 @@
+# DEPRECATED 2026-10-26 — Chandelier-only scripts of the first pdf-to-musescore run, replaced by lib/scorekit + py scripts/pdf_to_musescore/p2m.py (equivalence shown on Chandelier: all 1,988 pitches, 1,180 chords and the ties identical; ADR 0005).
+# Moved from: py scripts/p2m_mont.py. Not maintained; paths point at the old scratch folders.
 """
 Builds a side-by-side image of the page crops for the measure numbers given on the command line (usage: name, then measures; vocal staves only if the name contains 'v') and saves it as `crops/<name>.png`.
 

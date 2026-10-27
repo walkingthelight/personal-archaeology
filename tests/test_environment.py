@@ -16,7 +16,7 @@ import unittest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-LIVE = [p for pat in ("py scripts/**/*.py", "pa/**/*.py", "lib/*.py") for p in ROOT.glob(pat) if "__pycache__" not in p.parts]
+LIVE = [p for pat in ("py scripts/**/*.py", "pa/**/*.py", "lib/**/*.py") for p in ROOT.glob(pat) if "__pycache__" not in p.parts]
 LOCAL = {p.stem for p in ROOT.glob("py scripts/**/*.py")} | {"pa", "lib", "tests", "fakes", "scenarios"}
 # import name -> distribution name in requirements files
 PIP_NAME = {"PIL": "pillow", "docx": "python-docx"}
