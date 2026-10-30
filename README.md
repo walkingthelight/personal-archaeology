@@ -12,6 +12,7 @@ Scripts operate on data that lives elsewhere (e.g. `_Claude Working Folder/_Pers
 | `tests/` | `python3 -m unittest discover -s tests` — golden-master tests for the shared code |
 | `lib/` | Shared Python modules (`from lib.fs import ...`; add this folder to `sys.path`) — see `lib/README.md` |
 | `py scripts/osxphotos_export/` | Photo-library export/verification scripts (a project subfolder of `py scripts/`) |
+| `py scripts/clean_the_play/` | Clean the Play: melody-anchored transcription of live piano MIDI against a benchmark `.mxl` (`run.py`; data folder `pa.paths.CLEAN_THE_PLAY`; spec in the project's `clean_the_play_brief.md`) |
 | `_local_data/` | **Untracked** run output (databases, csv, logs) for scripts that keep it beside them, e.g. `_local_data/osxphotos_export/`. Gitignored; not code |
 | `_deprecated/` | Retired scripts/experiments, kept for history (each has a header or `DEPRECATED.md` saying why) — currently `ljaparse_attempt/` |
 | `docs/decisions/` | Decision records (ADRs) — why non-obvious choices were made |

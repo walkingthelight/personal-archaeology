@@ -12,3 +12,4 @@ pdfplumber>=0.11      # PDF text/geometry (pdf-to-musescore p2m_*, text extracti
 Pillow>=12.3          # image handling (p2m_mont.py)
 tqdm>=4.67            # progress bars (dupe_reporter, export_video_metadata_csv)
 send2trash>=1.8      # same-source merge apply: older cards go to the Trash, never a hard delete
+mido>=1.3             # live MIDI files (py scripts/clean_the_play)

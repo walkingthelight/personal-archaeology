@@ -42,6 +42,7 @@ SHEET_MUSIC = Path("/Users/carlosdeleon/Library/Mobile Documents/com~apple~Cloud
 NEWSPARE = Path("/Volumes/NewSpare")
 M2_01 = Path("/Volumes/M2_01")
 
+CLEAN_THE_PLAY = WORKING_FOLDER / "projects in work" / "clean_the_play" / "working files"   # benchmark .mxl + live .mid in; _transcribed.mxl + report out (subfolders are archives)
 MY_SCORES = Path("/Users/carlosdeleon/Library/Mobile Documents/com~apple~CloudDocs/My Arrangements/My Scores")   # finished .mscz files (iCloud Drive)
 
 # Untracked run output kept beside the repo (see README, docs/decisions/0003)

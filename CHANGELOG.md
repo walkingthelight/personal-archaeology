@@ -1,6 +1,12 @@
 # Changelog
 Code-only. Newest first. See `docs/CONVENTIONS.md`.
 
+## 2026-10-29 (Clean the Play: scripts moved into the repo; no data touched)
+### Added
+- `py scripts/clean_the_play/` (`run.py`, `transcribe.py`, `align_lib.py`, `markers.py`, `notes_lib.py`, `report.py`): melody-anchored transcription of live piano MIDI against one benchmark `.mxl`; one `<stem>_transcribed.mxl` per MIDI file plus `<benchmark>_transcription_report.md` in the data folder. Meter, pickup bars and key-aware spelling come from the benchmark; MIDI 96+ markers split takes; pauses, re-struck held notes, bar-line carry and slot shifting place accompaniment (rules in the project's `clean_the_play_brief.md`). Moved here from the project folder, where it was developed and committed separately (the project folder keeps no scripts).
+- `pa/paths.py`: `CLEAN_THE_PLAY` (the project's `working files` folder; top level only, subfolders are archives and never read).
+- `tests/test_clean_the_play.py` (9 tests, synthetic inputs); `mido` added to `requirements.txt`.
+
 ## 2026-10-26 (pdf -> MuseScore 2.0 cleanup; delivered Chandelier replaced)
 ### Changed
 - Retired the 10 Chandelier-only `py scripts/p2m_*.py` and `p2m_style.mss` to `_deprecated/pdf_to_musescore_v1/` (convention 11: the 2.0 tool reproduces the delivered Chandelier; see ADR 0005).

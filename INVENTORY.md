@@ -4,7 +4,18 @@
 
 Status values: `active`, `blocked`, `done` (re-runnable / one-shot / finished experiment), `paused`, `dormant`, `superseded`, `unfinished`. Statuses were assigned in the 2026-09-30 script review (see `docs/review/`) and are the owner's to adjust. **Paths:** `pa.paths` = reads locations from `pa/paths.py` (enforced by `tests/test_no_hardcoded_paths.py`); `hardcoded` would mean absolute paths in the code. `Needs:` is derived from the code (third-party imports, external programs, API key, Ollama, drives) and checked against the header.
 
-**274 scripts and modules** — 104 done, 95 active, 39 dormant, 23 paused, 7 unfinished, 3 blocked, 3 superseded.
+**280 scripts and modules** — 104 done, 101 active, 39 dormant, 23 paused, 7 unfinished, 3 blocked, 3 superseded.
+
+## Clean the Play (melody-anchored MIDI transcription)
+
+| Script | Status | What it does | Needs | Paths |
+|---|---|---|---|---:|
+| `py scripts/clean_the_play/align_lib.py` | active | Melody-anchored alignment of a live MIDI performance to a melody score (MusicXML). | stdlib only (reads the benchmark MusicXML; sibling notes_lib needs mido) | — |
+| `py scripts/clean_the_play/markers.py` | active | Take markers: three or more very high notes (MIDI 96 and above) close together mean "starting over". | stdlib only | — |
+| `py scripts/clean_the_play/notes_lib.py` | active | Read a live MIDI file into (on_s, off_s, pitch, velocity) notes in absolute seconds. | pip: mido | — |
+| `py scripts/clean_the_play/report.py` | active | Markdown report for one run: one benchmark, any number of MIDI files. | stdlib only | — |
+| `py scripts/clean_the_play/run.py` | active | Folder-driven runner. | pip: mido; pa.paths | pa.paths |
+| `py scripts/clean_the_play/transcribe.py` | active | Melody-anchored transcription of a live MIDI performance into MusicXML. | pip: mido (through notes_lib) | — |
 
 ## Environment
 
