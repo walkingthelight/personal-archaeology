@@ -1,6 +1,10 @@
 # Changelog
 Code-only. Newest first. See `docs/CONVENTIONS.md`.
 
+## 2026-11-01 (Clean the Play: benchmark must be a single line)
+### Changed
+- `clean_the_play/align_lib.py`: `parse_score` stops with a clear message when a benchmark bar has stacked notes (`<chord/>`); test added.
+
 ## 2026-10-29 (Clean the Play: scripts moved into the repo; no data touched)
 ### Added
 - `py scripts/clean_the_play/` (`run.py`, `transcribe.py`, `align_lib.py`, `markers.py`, `notes_lib.py`, `report.py`): melody-anchored transcription of live piano MIDI against one benchmark `.mxl`; one `<stem>_transcribed.mxl` per MIDI file plus `<benchmark>_transcription_report.md` in the data folder. Meter, pickup bars and key-aware spelling come from the benchmark; MIDI 96+ markers split takes; pauses, re-struck held notes, bar-line carry and slot shifting place accompaniment (rules in the project's `clean_the_play_brief.md`). Moved here from the project folder, where it was developed and committed separately (the project folder keeps no scripts).
