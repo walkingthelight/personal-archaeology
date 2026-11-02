@@ -1,6 +1,11 @@
 # Changelog
 Code-only. Newest first. See `docs/CONVENTIONS.md`.
 
+## 2026-11-01 (Clean the Play: any even divisions; P2 bars always add up)
+### Changed
+- `align_lib.parse_score` accepts any even, constant `<divisions>` (was 4 only); triplets and dotted quarters parse to exact quarter-beat positions.
+- `transcribe`: output divisions = the benchmark's, doubled when not a multiple of 4 (P1 durations scaled); P2 rounds each note's end point instead of its length, so every P2 bar equals its P1 bar. Output for divisions-4 sets is unchanged (checked on all archived sets; LoCBM archives predate the accompaniment-aware placement).
+
 ## 2026-11-01 (Clean the Play: benchmark must be a single line)
 ### Changed
 - `clean_the_play/align_lib.py`: `parse_score` stops with a clear message when a benchmark bar has stacked notes (`<chord/>`); test added.
