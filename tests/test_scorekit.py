@@ -121,6 +121,14 @@ class Builder(unittest.TestCase):
         voices = {n.findtext("voice") for n in root.find("part").find("measure").findall("note")}
         self.assertEqual(voices, {"1", "2"})
 
+    def test_double_sharp_and_double_flat_get_alter_two(self):
+        text = "m1 V v1: F##3/24 Bbb3/24\nm2 V v1: R\nm3 V v1: R\n" + "".join(f"m{n} {s} v1: R\n" for n in (1, 2, 3) for s in ("RH", "LH"))
+        self.assertEqual(spec.format_tokens(spec.parse_tokens("F##3/24 Bbb3/24")), "F##3/24 Bbb3/24")
+        root = ET.parse(built(text)).getroot()
+        alters = [n.findtext("pitch/alter") for n in root.find("part").find("measure").findall("note")]
+        self.assertEqual(alters, ["2", "-2"])
+        self.assertEqual(checks._pn(root.find("part").find("measure").find("note")), "F##3")
+
     def test_clef_octave_change_for_tenor_staff(self):
         project = dict(PROJECT, staves=[dict(PROJECT["staves"][0], clef="G8")] + PROJECT["staves"][1:])
         root = ET.parse(built("m1 V v1: R\n", project)).getroot()

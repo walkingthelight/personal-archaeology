@@ -35,8 +35,8 @@ def _pick(table, n, default):
 
 
 def _pitchnum(p):
-    q = re.match(r"([A-G])([b#]?)(\d+)", p)
-    return int(q.group(3)) * 7 + "CDEFGAB".index(q.group(1))
+    q = re.match(r"([A-G])(?:##|bb|[b#])?(\d+)", p)
+    return int(q.group(2)) * 7 + "CDEFGAB".index(q.group(1))
 
 
 class _Voices:
@@ -74,11 +74,11 @@ class _Voices:
         n = _sub(parent, "note")
         if chord:
             _sub(n, "chord")
-        q = re.match(r"([A-G])([b#]?)(\d+)", pitch)
+        q = re.match(r"([A-G])((?:##|bb|[b#])?)(\d+)", pitch)
         pt = _sub(n, "pitch")
         _sub(pt, "step", q.group(1))
         if q.group(2):
-            _sub(pt, "alter", -1 if q.group(2) == "b" else 1)
+            _sub(pt, "alter", {"bb": -2, "b": -1, "#": 1, "##": 2}[q.group(2)])
         _sub(pt, "octave", q.group(3))
         _sub(n, "duration", dur)
         if tie_stop:

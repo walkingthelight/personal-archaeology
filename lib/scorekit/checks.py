@@ -36,7 +36,7 @@ def pitch_from_step(step, clef, g_octave=4):
 def _pn(note):
     pt = note.find("pitch")
     a = pt.findtext("alter") or "0"
-    return pt.findtext("step") + ("b" if a == "-1" else "#" if a == "1" else "") + pt.findtext("octave")
+    return pt.findtext("step") + {"-2": "bb", "-1": "b", "1": "#", "2": "##"}.get(a, "") + pt.findtext("octave")
 
 
 def structure(xml_path):
@@ -140,7 +140,7 @@ def read_pdf_heads(pdf_path, layout, prof, key_at=lambda stack: 0, positions=Non
     out = collections.defaultdict(lambda: collections.defaultdict(list))
     heads, cg, cf = set(prof["heads"]), prof["clef_g"], prof["clef_f"]
     acc = prof.get("acc")
-    alter_of = {ch: {"b": -1, "#": 1, "n": 0}[sym] for sym, ch in (acc or {}).items()}
+    alter_of = {ch: {"b": -1, "#": 1, "n": 0, "x": 2}[sym] for sym, ch in (acc or {}).items()}
     stack_no = 0
     with pdfplumber.open(pdf_path) as pdf:
         for pg_info in layout:
@@ -230,7 +230,7 @@ def compare(pdf_heads, xml, skip_stacks=(), nmeas=None, spelling=True):
         if stack in skip:
             continue
         pdf_by_score[stack - sum(1 for s in skip if s < stack)] = roles
-    fmt = lambda t: f"{t[0]}{'b' if t[2] < 0 else '#' if t[2] > 0 else ''}{t[1]}"
+    fmt = lambda t: f"{t[0]}{ {-2: 'bb', -1: 'b', 1: '#', 2: '##'}.get(t[2], '') }{t[1]}"
     for m in range(1, n + 1):
         for role in ("voc", "rh", "lh"):
             a = pdf_by_score.get(m, {}).get(role, [])

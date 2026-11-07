@@ -18,8 +18,8 @@ import unicodedata
 import xml.etree.ElementTree as ET
 
 LINE = re.compile(r"^m(\d+) (\w+) v(\d+): (.*)$")
-TOKEN = re.compile(r"^((?:[A-G][b#]?\d+[~*]*\+?)+|r|f)/(\d+)(t?)(\(?)(\)?)(?::(.*))?$")
-PITCH = re.compile(r"^([A-G])([b#]?)(\d+)([~*]*)$")
+TOKEN = re.compile(r"^((?:[A-G](?:##|bb|[b#])?\d+[~*]*\+?)+|r|f)/(\d+)(t?)(\(?)(\)?)(?::(.*))?$")
+PITCH = re.compile(r"^([A-G])((?:##|bb|[b#])?)(\d+)([~*]*)$")
 
 
 class Token:
@@ -137,7 +137,7 @@ def _pname(note):
     if pt is None:
         return "r"
     a = pt.findtext("alter")
-    acc = {"-1": "b", "1": "#"}.get(a, "") if a else ""
+    acc = {"-2": "bb", "-1": "b", "1": "#", "2": "##"}.get(a, "") if a else ""
     return pt.findtext("step") + acc + pt.findtext("octave")
 
 
@@ -204,7 +204,7 @@ def generate(xml_path, mapping, nmeas, measure_index=None, U=12, lyrics=False):
                         continue
                     tie = {t.get("type") for t in e.findall("tie")}
                     slur = [s.get("type") for s in e.findall("notations/slur")]
-                    lst = voices.setdefault(e.findtext("voice"), [])
+                    lst = voices.setdefault(e.findtext("voice") or "1", [])
                     if e.find("chord") is not None and lst:
                         lst[-1]["pitches"].append((_pname(e), "start" in tie, False))
                     else:

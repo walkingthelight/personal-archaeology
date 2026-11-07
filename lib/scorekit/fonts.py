@@ -13,7 +13,7 @@ PROFILES = {
     "MScore": {"font": "MScore", "heads": ["", "", ""], "clef_g": "", "clef_f": "", "g_octave": 4,
                "acc": None, "acc_min_size": 0},
     "Maestro": {"font": "Maestro", "heads": ["œ", "˙", "w"], "clef_g": "V", "clef_f": "?", "g_octave": 4,
-                "acc": {"b": "b", "#": "#", "n": "n"}, "acc_min_size": 15},
+                "acc": {"b": "b", "#": "#", "n": "n", "x": "‹"}, "acc_min_size": 15},
 }
 
 
