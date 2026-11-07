@@ -1,6 +1,10 @@
 # Changelog
 Code-only. Newest first. See `docs/CONVENTIONS.md`.
 
+## 2026-11-07 (Clean the Play: skip-rate bands in reports)
+### Added
+- `clean_the_play/report.py`: each file's summary line now ends with its skip rate and a band (under 10% excellent, up to 20% good, up to 25% not great but usable, up to 40% shaky, above 40% bad). Guidance only, from Carlos; test added.
+
 ## 2026-11-07 (Clean the Play: batch mode)
 ### Added
 - `clean_the_play/run.py --batch [FOLDER] [--out OUT]`: pairs `<song>_benchmark.mxl` with `<song>_play[N].mid` in a folder (default `_to_be_processed`), refuses to start if any file is unmatched, runs each song on its own (a refused benchmark stops that song only) and writes the usual `_transcribed.mxl` + report to OUT (default the project folder). Single-set mode is unchanged. `pa/paths.py`: `CLEAN_THE_PLAY_BATCH`, `CLEAN_THE_PLAY_PROJECT`. Test added.
