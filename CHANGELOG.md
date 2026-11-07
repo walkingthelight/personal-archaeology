@@ -1,6 +1,18 @@
 # Changelog
 Code-only. Newest first. See `docs/CONVENTIONS.md`.
 
+## 2026-11-07 (pdf -> MuseScore: fakebook page preparation)
+### Added
+- `lib/scorekit/prep.py` + ADR 0011 + `tests/test_prep.py` (13 tests, synthetic pages): straighten, crop to the staves, drop decorative title lines, and copy the first system's clef/key/time onto systems that lack one. `p2m.py init` runs it on fakebook-pattern scans (`--prep auto|off`), keeping the scan as `in_original.pdf`; new `p2m.py prep PDF [--out FILE]` previews it.
+- `p2m.py init --key / --time / --pickup / --clef`: facts read off the page by the person; `--key/--time/--pickup` override what Audiveris read, `--clef` corrects the octave Audiveris read for hand-drawn G clefs (`project.json` `octave_shift`, applied in `auto_spec`, so the text stage keeps it).
+- When a header cannot be read `init` stops with "I can't read the clef or the time signature ..., what is it?" (work folder removed, nothing changed).
+### Changed
+- A prepared scan whose verdict would be skip is reported risky (the missing-header cause is gone; rhythm is read by eye).
+
+## 2026-11-07 (Clean the Play: case-insensitive batch pairing)
+### Changed
+- `clean_the_play/run.py --batch`: `<song>_benchmark` / `<song>_play[N]` names are paired ignoring case (macOS filenames are case-insensitive); test extended.
+
 ## 2026-11-07 (Clean the Play: skip-rate bands in reports)
 ### Added
 - `clean_the_play/report.py`: each file's summary line now ends with its skip rate and a band (under 10% excellent, up to 20% good, up to 25% not great but usable, up to 40% shaky, above 40% bad). Guidance only, from Carlos; test added.
