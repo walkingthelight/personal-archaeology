@@ -44,6 +44,7 @@ M2_01 = Path("/Volumes/M2_01")
 
 CLEAN_THE_PLAY = WORKING_FOLDER / "projects in work" / "clean_the_play" / "working files"   # benchmark .mxl + live .mid in; _transcribed.mxl + report out (subfolders are archives)
 CLEAN_THE_PLAY_BATCH = CLEAN_THE_PLAY / "_to_be_processed"      # --batch input: <song>_benchmark.mxl + <song>_play[N].mid
+CLEAN_THE_PLAY_REPORTS = CLEAN_THE_PLAY / "_reports"            # transcription reports are saved here
 CLEAN_THE_PLAY_PROJECT = WORKING_FOLDER / "projects in work" / "clean_the_play"   # --batch output (reports + _transcribed.mxl)
 MY_SCORES = Path("/Users/carlosdeleon/Library/Mobile Documents/com~apple~CloudDocs/My Arrangements/My Scores")   # finished .mscz files (iCloud Drive)
 

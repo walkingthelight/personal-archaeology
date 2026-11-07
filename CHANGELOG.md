@@ -9,6 +9,10 @@ Code-only. Newest first. See `docs/CONVENTIONS.md`.
 ### Changed
 - A prepared scan whose verdict would be skip is reported risky (the missing-header cause is gone; rhythm is read by eye).
 
+## 2026-11-07 (Clean the Play: reports go to _reports)
+### Changed
+- `clean_the_play/run.py`: transcription reports are saved in `working files/_reports/` (`pa.paths.CLEAN_THE_PLAY_REPORTS`). `--batch` takes `--reports DIR` (default that folder; when `--out` is given without `--reports`, reports go to OUT). Single-set mode writes its report to FOLDER/_reports when that folder exists, else to FOLDER.
+
 ## 2026-11-07 (Clean the Play: case-insensitive batch pairing)
 ### Changed
 - `clean_the_play/run.py --batch`: `<song>_benchmark` / `<song>_play[N]` names are paired ignoring case (macOS filenames are case-insensitive); test extended.
