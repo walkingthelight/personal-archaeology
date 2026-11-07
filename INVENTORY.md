@@ -460,7 +460,7 @@ Status values: `active`, `blocked`, `done` (re-runnable / one-shot / finished ex
 
 | Script | Status | What it does | Needs | Paths |
 |---|---|---|---|---:|
-| `py scripts/pdf_to_musescore/p2m.py` | active | PDF score -> MuseScore, version 2: a work folder per score holding Audiveris's output, an editable text spec, an overrides file and the checks, so every correction is a l | Audiveris, MuseScore 4, pdftoppm; pip: pdfplumber, Pillow | pa.paths |
+| `py scripts/pdf_to_musescore/p2m.py` | active | PDF score -> MuseScore, version 2: a work folder per score holding Audiveris's output, an editable text spec, an overrides file and the checks, so every correction is a l | Audiveris, MuseScore 4, pdftoppm; pip: pdfplumber, Pillow, numpy, scipy | pa.paths |
 
 ## text/transcript tools
 

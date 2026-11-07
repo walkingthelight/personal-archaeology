@@ -3,14 +3,22 @@ file and the checks, so every correction is a line of text that survives a rebui
 
 Subcommands (NAME = work folder under pa.paths.PDF_TO_MUSESCORE):
   probe PDF       what kind of PDF (vector / scan, dpi, music font) and which pages hold music; no Audiveris
-  init NAME PDF [--pages 2-6] [--piano 2] [--font Doremi|MScore|Maestro]   run Audiveris (pages auto-detected unless given),
-                  write project.json + spec_auto.txt + triage.json and print the verdict: convert / risky / skip, with reasons
+  init NAME PDF [--pages 2-6] [--piano 2] [--font Doremi|MScore|Maestro] [--prep auto|off] [--key G] [--time 4/4] [--pickup BEATS]
+                  run Audiveris (pages auto-detected unless given), write project.json + spec_auto.txt + triage.json and print the
+                  verdict: convert / risky / skip, with reasons. On scans, --prep auto (default) straightens the pages, crops the
+                  title/footer and copies the first system's clef + key + time onto every system that lacks one (fakebook
+                  pages print them once), when the pages look like that; the prepared pages become in.pdf and the original is kept as
+                  in_original.pdf. If the header cannot be read it stops and asks: answer with --key / --time (pitches are then read by eye).
+                  --key / --time / --pickup record facts you give and override what Audiveris read.
+  prep PDF [--out FILE]   preview that step: per page, the staves found, which have a clef, and (with --out) write the prepared PDF
   triage NAME     re-print the verdict from triage.json
   build NAME      spec_auto.txt + overrides.txt -> spec_final.txt, out.musicxml; runs the structure checks
   check NAME      structure; pitches (vector: music-font glyphs; scans: heads Audiveris detected); rhythm (note onsets vs note-head
                   columns); tuplets (printed 3s vs triplet groups); writes review.html
   render NAME     out.musicxml -> <title>.mscz and page PNGs
   crops NAME M..  PDF crops for Audiveris measure numbers M (for reading a measure by eye)
+  strips NAME [--per-image 3] [--ruler]   one strip per system from in.pdf, labelled with page / system / how many bars Audiveris found there,
+                  stacked into NAME/strips/strips_NN.png (single-melody lead sheets; for reading a whole page by eye)
   (check also writes review.html: the PDF crop and spec text of every flagged measure, so only those need reading by eye)
   text NAME [--lyrics on|off] [--chords on|off]   the text stage (on by default): lyrics into the spec, chord symbols into marks; writes text_report.md
   structure NAME [--apply-all]   re-read pickups, repeats, endings (applied) and meter / key / clef changes (reported) from Audiveris's sheet data
@@ -26,7 +34,7 @@ Edit project.json (meter/key/clef maps, repeats, marks, skip_stacks) and overrid
 Usage: python3 "py scripts/pdf_to_musescore/p2m.py" init Chandelier chandelier.pdf --pages 2-9
 Project: pdf -> MuseScore
 Status: active
-Needs: Audiveris, MuseScore 4, pdftoppm; pip: pdfplumber, Pillow
+Needs: Audiveris, MuseScore 4, pdftoppm; pip: pdfplumber, Pillow, numpy, scipy
 """
 import argparse
 import json
@@ -37,7 +45,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 import re  # noqa: E402
-from lib.scorekit import budget, builder, checks, fonts, omr, render, review, spec, structure, text, triage  # noqa: E402
+from lib.scorekit import budget, builder, checks, fonts, omr, prep, render, review, spec, structure, text, triage  # noqa: E402
 from pa import paths  # noqa: E402
 
 
@@ -223,6 +231,66 @@ def run_text(name, lyrics=None, chords=None):
     print("\n".join(report))
 
 
+def run_prep(a, w, pdf):
+    """Fakebook-style scans: straighten, crop and copy the clef/key/time onto systems that lack them (lib/scorekit/prep.py).
+    Replaces w/in.pdf with the prepared pages and keeps the scan as in_original.pdf. Exits, with the work folder removed,
+    to ask the person when the header cannot be read and no key/time was given. Returns True when pages were replaced."""
+    report = prep.analyze(a.pdf)
+    if not prep.needs_prep(report):
+        return False
+    res = prep.prepare(a.pdf, w / "in_prepped.pdf")
+    if res["status"] == "need_user":
+        if getattr(a, "key", None) or getattr(a, "time", None):
+            print(f"PREP skipped ({res['why']}); using the key/time you gave, pitches will need to be read by eye")
+            return False
+        shutil.rmtree(w)
+        sys.exit(f"ASK: {res['ask']}  ({res['why']})\nAnswer with --key (e.g. G) and --time (e.g. 4/4), and --pickup BEATS if the piece starts with a pickup; nothing was changed.")
+    if res["status"] != "ok":
+        return False
+    shutil.copy(pdf, w / "in_original.pdf")
+    shutil.move(str(w / "in_prepped.pdf"), str(pdf))
+    for p in res["pages"]:
+        print(f"PREP page {p['page']}: {p['staves']} staves, header copied onto system(s) {p['injected'] or 'none'}" + ("; cropped" if p["cropped"] else ""))
+    return True
+
+
+def shift_octaves(text, n):
+    """Move every pitch in spec text up (n > 0) or down (n < 0) by n octaves."""
+    out = []
+    for line in text.splitlines():
+        head, sep, body = line.partition(": ")
+        if not sep:
+            out.append(line)
+            continue
+        tokens = spec.parse_tokens(body)
+        if tokens != "R":
+            for tk in tokens:
+                if tk.kind == "n":
+                    tk.pitches = [(re.sub(r"(\d+)$", lambda m: str(int(m.group(1)) + n), name), tie, x) for name, tie, x in tk.pitches]
+            body = spec.format_tokens(tokens)
+        out.append(head + sep + body)
+    return "\n".join(out) + "\n"
+
+
+def apply_facts(a, w):
+    """--key / --time / --pickup override what Audiveris read (stored in project.json)."""
+    key, time, pickup = getattr(a, "key", None), getattr(a, "time", None), getattr(a, "pickup", None)
+    if not (key or time or pickup):
+        return
+    project = json.loads((w / "project.json").read_text(encoding="utf-8"))
+    if key:
+        project["key"] = [[1, prep.key_to_fifths(key)]]
+    if time:
+        beats, beat = prep.parse_time(time)
+        project["time"] = [[1, [beats, beat]]]
+        project["cut_time"] = str(time).strip().lower() in ("cut", "alla breve", "c|")
+    if pickup:
+        project["pickups"] = [1]
+        project["pickup_beats"] = float(pickup)
+    (w / "project.json").write_text(json.dumps(project, indent=1), encoding="utf-8")
+    print("Using what you gave:", {k: v for k, v in (("key", key), ("time", time), ("pickup beats", pickup)) if v})
+
+
 def cmd_init(a):
     w = work(a.name)
     if (w / "project.json").exists():
@@ -234,6 +302,9 @@ def cmd_init(a):
     pdf = w / "in.pdf"
     shutil.copy(a.pdf, pdf)
     a.pages = pages
+    prepared = False
+    if getattr(a, "prep", "auto") != "off" and prof["kind"] == "scan":
+        prepared = run_prep(a, w, pdf)
     try:
         xml_path, mxls = omr.run_audiveris(pdf, w / "audiveris", a.pages)
     except RuntimeError as e:
@@ -246,6 +317,9 @@ def cmd_init(a):
     extra = [omr.unpack(x, w / "audiveris" / ("mx_" + x.stem)) for x in mxls[1:]]
     metrics = triage.analyze(xml_path, lay, log_text, a.piano, extra)
     kind, reasons = triage.verdict(prof, metrics)
+    if prepared and kind == "skip":
+        kind = "risky"
+        reasons = reasons + ["hand-lettered fakebook scan, header copied onto every system: rhythm needs to be read by eye (not skipped)"]
     (w / "triage.json").write_text(json.dumps({"verdict": kind, "reasons": reasons, "profile": prof, "metrics": metrics}, indent=1), encoding="utf-8")
     print_verdict(kind, reasons, metrics)
     nstacks = sum(len(s["stacks"]) for p in lay for s in p["systems"])
@@ -279,12 +353,20 @@ def cmd_init(a):
     (w / "project.json").write_text(json.dumps(project, indent=1), encoding="utf-8")
     (w / "layout.json").write_text(json.dumps(lay), encoding="utf-8")
     (w / "overrides.txt").write_text("# spec lines that replace a voice; `DELETE` removes one\n", encoding="utf-8")
+    wanted = prep.parse_clef(a.clef) if getattr(a, "clef", None) else (0 if prepared else None)
+    seen = prep.clef_octave(xml_path)
+    if wanted is not None and seen is not None and wanted != seen:
+        project["octave_shift"] = wanted - seen
+        (w / "project.json").write_text(json.dumps(project, indent=1), encoding="utf-8")
+        print(f"Clef: Audiveris read the G clef with octave change {seen:+d}; pitches moved {wanted - seen:+d} octave(s) to match the clef you gave"
+              + ("" if getattr(a, "clef", None) else " (treble assumed)"))
     text = auto_spec(project, lay, xml_path)
     (w / "spec_auto.txt").write_text(text, encoding="utf-8")
     (w / "xml_path.txt").write_text(str(xml_path), encoding="utf-8")
     budget.start(w, state="skipped" if kind == "skip" else "active")
     run_structure(a.name)
     run_text(a.name)
+    apply_facts(a, w)
     print(f"Audiveris: {nstacks} measures, {most_vocal} vocal staff/staves, font profile: {prof_name or 'none (scan or unknown font: no glyph check)'}")
     print("Wrote", w / "project.json", "and spec_auto.txt. Edit project.json (title, credits, meter/key, repeats), then: build")
     report_structure(spec.read_lines(text), project)
@@ -296,6 +378,25 @@ def print_verdict(kind, reasons, metrics=None):
         print("  -", r)
     if metrics:
         print(f"  ({metrics['irregular']}/{metrics['measures']} measures do not add up; first two systems {metrics['spot_irregular']}/{metrics['spot_measures']})")
+
+
+def cmd_prep(a):
+    report = prep.analyze(a.pdf)
+    for p in report:
+        print(f"page {p['page']}: skew {p['skew']} deg, {p['staves']} staves" + ("" if p["consistent"] else " (not a single-melody layout: left alone)")
+              + (f", clef on staff/staves {[i + 1 for i, h in enumerate(p['headers']) if h]}" if p["staves"] else ""))
+    print("fakebook pattern (some systems have a clef, some do not):", prep.needs_prep(report))
+    if a.out:
+        res = prep.prepare(a.pdf, a.out)
+        print(res.get("ask") or f"status {res['status']}" + (f", wrote {a.out}" if res["status"] == "ok" else ""))
+
+
+def cmd_strips(a):
+    w = work(a.name)
+    lay = json.loads((w / "layout.json").read_text(encoding="utf-8"))
+    bars = [[len(s["stacks"]) for s in pg["systems"]] for pg in lay]
+    paths = prep.strips(w / "in.pdf", w / "strips", bars, per_image=a.per_image, ruler=a.ruler)
+    print("\n".join(str(p) for p in paths))
 
 
 def cmd_probe(a):
@@ -341,7 +442,8 @@ def auto_spec(project, lay, xml_path):
         return fn
     mapping = {s["key"]: staff_fn(s["key"]) for s in project["staves"]}
     project["nmeas_scored"] = len(idx)
-    return spec.generate(xml_path, mapping, len(idx), idx, project["U"], lyrics=project.get("text", {}).get("lyrics", True))
+    text = spec.generate(xml_path, mapping, len(idx), idx, project["U"], lyrics=project.get("text", {}).get("lyrics", True))
+    return shift_octaves(text, project["octave_shift"]) if project.get("octave_shift") else text
 
 
 def report_structure(sp, project):
@@ -522,7 +624,15 @@ def main(argv=None):
     p.add_argument("--pages")
     p.add_argument("--piano", type=int, default=2, choices=(0, 1, 2), help="piano staves at the bottom of each system")
     p.add_argument("--font")
+    p.add_argument("--prep", choices=("auto", "off"), default="auto", help="scans: straighten/crop/copy the header onto every system")
+    p.add_argument("--key", help="key signature you read off the page: G, Bb, 'E minor', or sharps (+) / flats (-)")
+    p.add_argument("--time", help="time signature: 4/4, 6/8, C (common time) or cut")
+    p.add_argument("--pickup", type=float, help="length of the opening pickup measure in beats")
+    p.add_argument("--clef", help="G clef as printed: treble (default), tenor / treble8vb, treble8va; fixes the octave Audiveris read")
     sub.add_parser("probe").add_argument("pdf")
+    p = sub.add_parser("prep")
+    p.add_argument("pdf")
+    p.add_argument("--out", help="write the prepared pages to this PDF")
     for c in ("build", "check", "render"):
         q = sub.add_parser(c)
         q.add_argument("name")
@@ -552,6 +662,10 @@ def main(argv=None):
     p = sub.add_parser("crops")
     p.add_argument("name")
     p.add_argument("measures", type=int, nargs="+")
+    p = sub.add_parser("strips")
+    p.add_argument("name")
+    p.add_argument("--per-image", type=int, default=3)
+    p.add_argument("--ruler", action="store_true", help="draw note-position lines and names (treble staff) so pitches can be read off")
     p = sub.add_parser("deliver")
     p.add_argument("name")
     p.add_argument("--as", dest="as_name", required=True)
@@ -561,6 +675,10 @@ def main(argv=None):
         cmd_init(a)
     elif a.cmd == "probe":
         cmd_probe(a)
+    elif a.cmd == "prep":
+        cmd_prep(a)
+    elif a.cmd == "strips":
+        cmd_strips(a)
     elif a.cmd == "triage":
         cmd_triage(a)
     elif a.cmd == "build":
