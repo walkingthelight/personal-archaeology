@@ -9,6 +9,12 @@ Code-only. Newest first. See `docs/CONVENTIONS.md`.
 ### Changed
 - A prepared scan whose verdict would be skip is reported risky (the missing-header cause is gone; rhythm is read by eye).
 
+## 2026-11-07 (Clean the Play: processing log and --pending runs)
+### Added
+- `clean_the_play/ledger.py`: the processing log (`clean_the_play_log.md`, a Markdown table: when, play, benchmark, bars, skipped, output, report, content hash) and the pending-plays logic.
+- `run.py --pending [--list] [PLAYS [BENCHMARKS]] [--out] [--reports] [--log]`: runs every play in `_plays/` that is not in the log, pairing each with `<song>_benchmark.mxl` in `_benchmarks/`; plays without a benchmark wait. A play counts as done when its name and content hash are in the log. `--list` only reports. Reports from this mode are dated (`..._transcription_report_<date>.md`, `_2` for a second run the same day) so a later run for the same benchmark never overwrites an earlier report. `process_set` is now a thin wrapper over `process_paths` (output unchanged; single-set and `--batch` modes checked identical).
+- `pa/paths.py`: `CLEAN_THE_PLAY_BENCHMARKS`, `CLEAN_THE_PLAY_PLAYS`, `CLEAN_THE_PLAY_LOG`. Tests added.
+
 ## 2026-11-07 (Clean the Play: reports go to _reports)
 ### Changed
 - `clean_the_play/run.py`: transcription reports are saved in `working files/_reports/` (`pa.paths.CLEAN_THE_PLAY_REPORTS`). `--batch` takes `--reports DIR` (default that folder; when `--out` is given without `--reports`, reports go to OUT). Single-set mode writes its report to FOLDER/_reports when that folder exists, else to FOLDER.
