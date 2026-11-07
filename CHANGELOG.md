@@ -1,6 +1,10 @@
 # Changelog
 Code-only. Newest first. See `docs/CONVENTIONS.md`.
 
+## 2026-11-07 (Clean the Play: batch mode)
+### Added
+- `clean_the_play/run.py --batch [FOLDER] [--out OUT]`: pairs `<song>_benchmark.mxl` with `<song>_play[N].mid` in a folder (default `_to_be_processed`), refuses to start if any file is unmatched, runs each song on its own (a refused benchmark stops that song only) and writes the usual `_transcribed.mxl` + report to OUT (default the project folder). Single-set mode is unchanged. `pa/paths.py`: `CLEAN_THE_PLAY_BATCH`, `CLEAN_THE_PLAY_PROJECT`. Test added.
+
 ## 2026-11-01 (Clean the Play: any even divisions; P2 bars always add up)
 ### Changed
 - `align_lib.parse_score` accepts any even, constant `<divisions>` (was 4 only); triplets and dotted quarters parse to exact quarter-beat positions.
