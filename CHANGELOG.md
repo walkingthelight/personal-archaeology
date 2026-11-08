@@ -1,6 +1,11 @@
 # Changelog
 Code-only. Newest first. See `docs/CONVENTIONS.md`.
 
+## 2026-11-08 (Clean the Play: --pending reads _to_be_processed)
+### Changed
+- `run.py --pending`: the jobs are the plays in `working files/_to_be_processed/` (no longer "plays in `_plays/` not in the log"). Each is paired by name with `<song>_benchmark.mxl` in `_benchmarks/` (benchmarks stay there), written to `_transcripts/`, then moved to `_plays/` (a name already in `_plays/` is filed with the date added; nothing is overwritten). Plays with no benchmark, and plays whose benchmark is refused, stay in `_to_be_processed/`. The log is now a record only. New `--archive DIR`; default `--out` is `_transcripts/`; `pa/paths.py` gains `CLEAN_THE_PLAY_TRANSCRIPTS`. Test added.
+- After a play is transcribed, `--pending` renames it `<song>_play_<YYYYMMDD>.mid` (the file's creation date, `st_birthtime`; `_2`, `_3` for the same song and day, never overwriting) before filing it in `_plays/`; outputs carry the new name. Plays may arrive under any `<song>_play...` name (`ledger.PLAY_SUFFIX`, also used by `--batch`). `--list` shows the new names. `ledger.created_date` / `final_names`; `process_paths(stems=)`; `file_play` refuses to overwrite. Tests updated.
+
 ## 2026-11-07 (pdf -> MuseScore: fakebook page preparation)
 ### Added
 - `lib/scorekit/prep.py` + ADR 0011 + `tests/test_prep.py` (13 tests, synthetic pages): straighten, crop to the staves, drop decorative title lines, and copy the first system's clef/key/time onto systems that lack one. `p2m.py init` runs it on fakebook-pattern scans (`--prep auto|off`), keeping the scan as `in_original.pdf`; new `p2m.py prep PDF [--out FILE]` previews it.
