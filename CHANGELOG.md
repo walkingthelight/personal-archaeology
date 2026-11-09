@@ -5,6 +5,10 @@ Code-only. Newest first. See `docs/CONVENTIONS.md`.
 ### Fixed
 - `p2m.py init` now stops with a clear message when Audiveris writes `<divisions>0</divisions>` (it exports almost nothing when a system, typically a coda, has no time signature) and records a skip verdict, instead of dividing by zero; advice: crop that system off into Cropped_PDFs and re-run. `triage._bar_totals` also guards a zero `divisions`.
 
+## 2026-11-08 (Clean the Play: best transcription ranked by skip share)
+### Changed
+- `best_transcripts.py`: the winner of a song is the transcription with the lowest percentage of skipped bars (was the lowest count, which favoured short fragments). A file in `_best` that stops being its song's winner is moved back to `_transcripts/`. New flags: SHORT (a zero-skip winner with under half the bars of the song's longest take; still moved) and BAD (the song's best take is over 40% skipped; nothing moved). Tests updated.
+
 ## 2026-11-08 (Clean the Play: bad runs are flagged)
 ### Added
 - `run.py --pending` flags a play with more than 40% of its bars skipped (or nothing aligned): a `FLAG bad run` line as it is filed, a closing `BAD RUNS` list, and `BAD RUN, <n>% skipped: bad` in the log's Note column. Nothing is deleted or held back; the flag is only a signal.
