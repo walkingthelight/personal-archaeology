@@ -1,6 +1,10 @@
 # Changelog
 Code-only. Newest first. See `docs/CONVENTIONS.md`.
 
+## 2026-11-08 (Clean the Play: best transcription per song)
+### Added
+- `clean_the_play/best_transcripts.py`: on-demand post-process, not part of the run. Groups the transcripts by song (benchmark in the log, old and new benchmark names unified), picks the one with the fewest skipped bars (counted from the file; ties go to more bars), and moves it to `_transcripts/_best/` (files already in `_best` count as candidates, so a re-run never moves a worse take over a better one). `--list` only prints the choice. Tests added.
+
 ## 2026-11-08 (Clean the Play: --pending reads _to_be_processed)
 ### Changed
 - `run.py --pending`: the jobs are the plays in `working files/_to_be_processed/` (no longer "plays in `_plays/` not in the log"). Each is paired by name with `<song>_benchmark.mxl` in `_benchmarks/` (benchmarks stay there), written to `_transcripts/`, then moved to `_plays/` (a name already in `_plays/` is filed with the date added; nothing is overwritten). Plays with no benchmark, and plays whose benchmark is refused, stay in `_to_be_processed/`. The log is now a record only. New `--archive DIR`; default `--out` is `_transcripts/`; `pa/paths.py` gains `CLEAN_THE_PLAY_TRANSCRIPTS`. Test added.
