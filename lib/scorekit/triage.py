@@ -96,7 +96,7 @@ def _bar_totals(xml_path):
         for k, m in enumerate(part.findall("measure"), 1):
             a = m.find("attributes")
             if a is not None and a.findtext("divisions"):
-                div = int(a.findtext("divisions"))
+                div = int(a.findtext("divisions")) or 1      # Audiveris writes 0 when it found no time signature
             cur, per, pitched = 0, {}, False
             for e in m:
                 if e.tag == "backup":

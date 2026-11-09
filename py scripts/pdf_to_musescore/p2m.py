@@ -315,6 +315,14 @@ def cmd_init(a):
     prof_name = a.font or prof["font_profile"]
     log_text = (w / "audiveris" / "audiveris.log").read_text(encoding="utf-8", errors="replace")
     extra = [omr.unpack(x, w / "audiveris" / ("mx_" + x.stem)) for x in mxls[1:]]
+    if re.search(r"<divisions>\s*0\s*</divisions>", Path(xml_path).read_text(encoding="utf-8", errors="replace")):
+        # Audiveris writes divisions 0 and exports almost nothing when a system has no time signature to size its bars
+        # against (seen on Tears in Heaven: only the CODA system, which carries none, came out).
+        stacks = sum(len(s["stacks"]) for pg in lay for s in pg["systems"])
+        why = (f"Audiveris saw {stacks} bars but exported almost none: a system without a time signature (often a coda) "
+               "can make it drop the rest. Crop that system off into Cropped_PDFs and run init again.")
+        (w / "triage.json").write_text(json.dumps({"verdict": "skip", "reasons": [why], "profile": prof}, indent=1), encoding="utf-8")
+        sys.exit("SKIP: " + why)
     metrics = triage.analyze(xml_path, lay, log_text, a.piano, extra)
     kind, reasons = triage.verdict(prof, metrics)
     if prepared and kind == "skip":
