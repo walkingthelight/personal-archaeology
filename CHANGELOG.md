@@ -5,6 +5,10 @@ Code-only. Newest first. See `docs/CONVENTIONS.md`.
 ### Fixed
 - `p2m.py init` now stops with a clear message when Audiveris writes `<divisions>0</divisions>` (it exports almost nothing when a system, typically a coda, has no time signature) and records a skip verdict, instead of dividing by zero; advice: crop that system off into Cropped_PDFs and re-run. `triage._bar_totals` also guards a zero `divisions`.
 
+## 2026-11-09 (Clean the Play: any benchmark divisions)
+### Changed
+- `align_lib.parse_score` no longer requires the benchmark's `<divisions>` to be even, only constant: MuseScore writes `divisions=1` for a score with nothing shorter than a quarter note (abide-with-me), and a re-export does not change that. `transcribe.build_score` scales the output grid to the smallest multiple of the benchmark's divisions that holds a sixteenth (1->4, 2->4, 3->12, 6->12). Test added.
+
 ## 2026-11-08 (Clean the Play: best transcription ranked by skip share)
 ### Changed
 - `best_transcripts.py`: the winner of a song is the transcription with the lowest percentage of skipped bars (was the lowest count, which favoured short fragments). A file in `_best` that stops being its song's winner is moved back to `_transcripts/`. New flags: SHORT (a zero-skip winner with under half the bars of the song's longest take; still moved) and BAD (the song's best take is over 40% skipped; nothing moved). Tests updated.
