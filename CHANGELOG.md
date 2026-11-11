@@ -5,6 +5,12 @@ Code-only. Newest first. See `docs/CONVENTIONS.md`.
 ### Fixed
 - `p2m.py init` now stops with a clear message when Audiveris writes `<divisions>0</divisions>` (it exports almost nothing when a system, typically a coda, has no time signature) and records a skip verdict, instead of dividing by zero; advice: crop that system off into Cropped_PDFs and re-run. `triage._bar_totals` also guards a zero `divisions`.
 
+## 2026-11-10 (Clean the Play: matches file instead of exact names)
+### Added
+- `run.py --pending --matches FILE`: the pairs come from a JSON `{play file: benchmark file}` made before the run (by Claude, who leaves out anything that is not a high-confidence match), so file names need not follow `<song>_play` / `<song>_benchmark`. The file is checked whole first and one wrong entry (missing play or benchmark) refuses the run. Only listed plays run; the rest stay in `_to_be_processed/`. A filed play is named after its benchmark's song (`<song>_play_<YYYYMMDD>.mid`). Without `--matches` the name-based pairing is unchanged.
+- `run.py --suggest [PLAYS [BENCHMARKS]]`: ranks the benchmarks for each play (1.0 same name, 0.9 one name is the other plus whole words, lower is spelling-level only) to help write the matches file; changes nothing.
+- `ledger.read_matches / suggest / song_key / play_key`; `final_names(song_of=)`; `pa/paths.py`: `CLEAN_THE_PLAY_MATCHES`. `best_transcripts` now uses `ledger.song_key`. Tests added.
+
 ## 2026-11-09 (Clean the Play: any benchmark divisions)
 ### Changed
 - `align_lib.parse_score` no longer requires the benchmark's `<divisions>` to be even, only constant: MuseScore writes `divisions=1` for a score with nothing shorter than a quarter note (abide-with-me), and a re-export does not change that. `transcribe.build_score` scales the output grid to the smallest multiple of the benchmark's divisions that holds a sixteenth (1->4, 2->4, 3->12, 6->12). Test added.

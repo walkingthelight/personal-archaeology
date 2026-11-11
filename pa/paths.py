@@ -49,6 +49,7 @@ CLEAN_THE_PLAY_REPORTS = CLEAN_THE_PLAY / "_reports"            # transcription 
 CLEAN_THE_PLAY_PROJECT = WORKING_FOLDER / "projects in work" / "clean_the_play"   # --batch output (_transcribed.mxl)
 CLEAN_THE_PLAY_BENCHMARKS = CLEAN_THE_PLAY / "_benchmarks"      # --pending: benchmarks stay here, <song>_benchmark.mxl
 CLEAN_THE_PLAY_PLAYS = CLEAN_THE_PLAY / "_plays"                # --pending: plays are filed here once transcribed
+CLEAN_THE_PLAY_MATCHES = CLEAN_THE_PLAY_PROJECT / "clean_the_play_matches.json"   # --matches: {play file: benchmark file}, written before a run
 CLEAN_THE_PLAY_LOG = CLEAN_THE_PLAY_PROJECT / "clean_the_play_log.md"   # which plays have been processed, and when
 MY_SCORES = Path("/Users/carlosdeleon/Library/Mobile Documents/com~apple~CloudDocs/My Arrangements/My Scores")   # finished .mscz files (iCloud Drive)
 
