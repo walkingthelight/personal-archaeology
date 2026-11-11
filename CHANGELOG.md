@@ -1,6 +1,10 @@
 # Changelog
 Code-only. Newest first. See `docs/CONVENTIONS.md`.
 
+## 2026-11-11 (Clean the Play: rounded-down chords fixed in the run)
+### Changed
+- `run.py` (`process_paths`, new `extend=True` argument): every transcription is passed through `extend_notes.process_score` before it is written, so P2 chords rounded down to the benchmark note are already lengthened in new outputs; the per-play line reports how many. `extend=False` reproduces the old output exactly (use it to compare against archived sets). Checked on Alone: the run's output equals the file corrected afterwards by `extend_notes.py`. `extend_notes.py` is still the tool for existing files and is idempotent.
+
 ## 2026-11-11 (Clean the Play: mxl_to_mp3)
 ### Added
 - `clean_the_play/mxl_to_mp3.py SRC [--out DIR] [--force]`: exports every `.mxl` in SRC to MP3 with MuseScore 4 in two single-launch `-j` batches (.mxl -> temporary .mscz, then .mscz -> .mp3), writing the Muse Sounds Grand Piano into each temporary score's `audiosettings.json` for both parts (the benchmark melody otherwise plays on the MS Basic soundfont). Output default `SRC/mp3_muse`; existing MP3s skipped.

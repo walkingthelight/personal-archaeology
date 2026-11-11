@@ -12,7 +12,7 @@ Status values: `active`, `blocked`, `done` (re-runnable / one-shot / finished ex
 |---|---|---|---|---:|
 | `py scripts/clean_the_play/align_lib.py` | active | Melody-anchored alignment of a live MIDI performance to a melody score (MusicXML). | stdlib only (reads the benchmark MusicXML; sibling notes_lib needs mido) | — |
 | `py scripts/clean_the_play/best_transcripts.py` | active | On-demand post-process: move the best transcription of each song into _transcripts/_best. | stdlib only; pa.paths | pa.paths |
-| `py scripts/clean_the_play/extend_notes.py` | active | Lengthen P2 chords that were "rounded down" to the benchmark note they sit under, writing corrected COPIES. | stdlib only; pa.paths | pa.paths |
+| `py scripts/clean_the_play/extend_notes.py` | active | Lengthen P2 chords that were "rounded down" to the benchmark note they sit under. | stdlib only; pa.paths | pa.paths |
 | `py scripts/clean_the_play/ledger.py` | active | Processing log for Clean the Play: which play files have been transcribed, when, against which benchmark. | stdlib only | — |
 | `py scripts/clean_the_play/markers.py` | active | Take markers: three or more very high notes (MIDI 96 and above) close together mean "starting over". | stdlib only | — |
 | `py scripts/clean_the_play/mxl_to_mp3.py` | active | Export a folder of MusicXML (.mxl) files to MP3 with MuseScore 4, in two single-launch batches, with both parts played by the Muse Sounds "Grand Piano". | MuseScore 4 (/Applications/MuseScore 4.app) with Muse Sounds; stdlib only | — |
