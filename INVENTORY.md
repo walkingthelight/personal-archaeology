@@ -4,7 +4,7 @@
 
 Status values: `active`, `blocked`, `done` (re-runnable / one-shot / finished experiment), `paused`, `dormant`, `superseded`, `unfinished`. Statuses were assigned in the 2026-09-30 script review (see `docs/review/`) and are the owner's to adjust. **Paths:** `pa.paths` = reads locations from `pa/paths.py` (enforced by `tests/test_no_hardcoded_paths.py`); `hardcoded` would mean absolute paths in the code. `Needs:` is derived from the code (third-party imports, external programs, API key, Ollama, drives) and checked against the header.
 
-**282 scripts and modules** — 104 done, 103 active, 39 dormant, 23 paused, 7 unfinished, 3 blocked, 3 superseded.
+**284 scripts and modules** — 105 active, 104 done, 39 dormant, 23 paused, 7 unfinished, 3 blocked, 3 superseded.
 
 ## Clean the Play (melody-anchored MIDI transcription)
 
@@ -12,8 +12,10 @@ Status values: `active`, `blocked`, `done` (re-runnable / one-shot / finished ex
 |---|---|---|---|---:|
 | `py scripts/clean_the_play/align_lib.py` | active | Melody-anchored alignment of a live MIDI performance to a melody score (MusicXML). | stdlib only (reads the benchmark MusicXML; sibling notes_lib needs mido) | — |
 | `py scripts/clean_the_play/best_transcripts.py` | active | On-demand post-process: move the best transcription of each song into _transcripts/_best. | stdlib only; pa.paths | pa.paths |
+| `py scripts/clean_the_play/extend_notes.py` | active | Lengthen P2 chords that were "rounded down" to the benchmark note they sit under, writing corrected COPIES. | stdlib only; pa.paths | pa.paths |
 | `py scripts/clean_the_play/ledger.py` | active | Processing log for Clean the Play: which play files have been transcribed, when, against which benchmark. | stdlib only | — |
 | `py scripts/clean_the_play/markers.py` | active | Take markers: three or more very high notes (MIDI 96 and above) close together mean "starting over". | stdlib only | — |
+| `py scripts/clean_the_play/mxl_to_mp3.py` | active | Export a folder of MusicXML (.mxl) files to MP3 with MuseScore 4, in two single-launch batches, with both parts played by the Muse Sounds "Grand Piano". | MuseScore 4 (/Applications/MuseScore 4.app) with Muse Sounds; stdlib only | — |
 | `py scripts/clean_the_play/notes_lib.py` | active | Read a live MIDI file into (on_s, off_s, pitch, velocity) notes in absolute seconds. | pip: mido | — |
 | `py scripts/clean_the_play/report.py` | active | Markdown report for one run: one benchmark, any number of MIDI files. | stdlib only | — |
 | `py scripts/clean_the_play/run.py` | active | Folder-driven runner. | pip: mido; pa.paths | pa.paths |

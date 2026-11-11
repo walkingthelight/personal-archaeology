@@ -1,6 +1,14 @@
 # Changelog
 Code-only. Newest first. See `docs/CONVENTIONS.md`.
 
+## 2026-11-11 (Clean the Play: mxl_to_mp3)
+### Added
+- `clean_the_play/mxl_to_mp3.py SRC [--out DIR] [--force]`: exports every `.mxl` in SRC to MP3 with MuseScore 4 in two single-launch `-j` batches (.mxl -> temporary .mscz, then .mscz -> .mp3), writing the Muse Sounds Grand Piano into each temporary score's `audiosettings.json` for both parts (the benchmark melody otherwise plays on the MS Basic soundfont). Output default `SRC/mp3_muse`; existing MP3s skipped.
+
+## 2026-11-11 (Clean the Play: extend_notes)
+### Added
+- `clean_the_play/extend_notes.py`: writes corrected COPIES (`_transcripts/_corrected/`, same file names; dry run unless `--apply`) of every `*_transcribed.mxl` in `_transcripts` and `_best`, lengthening a P2 chord that is shorter than the P1 (benchmark) note at the same beat and followed by a rest at least as long as the shortfall; the rest shrinks to match. Left alone: triplets/tuplets, chords with other chords played while the benchmark note is held (rest shorter than the shortfall), matches through an inner note only, tied chords, multi-voice bars. Skips files with a hand-corrected `.mscz` beside them. Checked against Carlos's own edits on 5 files (231 of 246 changes identical). Test added.
+
 ## 2026-11-08 (pdf -> MuseScore: no crash when Audiveris exports nothing)
 ### Fixed
 - `p2m.py init` now stops with a clear message when Audiveris writes `<divisions>0</divisions>` (it exports almost nothing when a system, typically a coda, has no time signature) and records a skip verdict, instead of dividing by zero; advice: crop that system off into Cropped_PDFs and re-run. `triage._bar_totals` also guards a zero `divisions`.
