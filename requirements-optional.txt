@@ -5,8 +5,5 @@
 osxphotos             # reads the Photos library
 photoscript           # drives Photos.app via AppleScript (create_delete_albums, tag_delete_keyword)
 
-# MakeMusic vocal stems: py scripts/extract_makemusic_vocals.py (also needs the `demucs` CLI)
-torch
-
 # lib/text_extract.py (shared-library seed; not used by active scripts)
 python-docx

@@ -42,20 +42,9 @@ SHEET_MUSIC = Path("/Users/carlosdeleon/Library/Mobile Documents/com~apple~Cloud
 NEWSPARE = Path("/Volumes/NewSpare")
 M2_01 = Path("/Volumes/M2_01")
 
-CLEAN_THE_PLAY = WORKING_FOLDER / "projects in work" / "clean_the_play" / "working files"   # benchmark .mxl + live .mid in; _transcribed.mxl + report out (subfolders are archives)
-CLEAN_THE_PLAY_BATCH = CLEAN_THE_PLAY / "_to_be_processed"      # --pending input: plays waiting to be run; (--batch input: <song>_benchmark.mxl + <song>_play[N].mid)
-CLEAN_THE_PLAY_TRANSCRIPTS = CLEAN_THE_PLAY / "_transcripts"    # --pending output: <play>_transcribed.mxl
-CLEAN_THE_PLAY_REPORTS = CLEAN_THE_PLAY / "_reports"            # transcription reports are saved here
-CLEAN_THE_PLAY_PROJECT = WORKING_FOLDER / "projects in work" / "clean_the_play"   # --batch output (_transcribed.mxl)
-CLEAN_THE_PLAY_BENCHMARKS = CLEAN_THE_PLAY / "_benchmarks"      # --pending: benchmarks stay here, <song>_benchmark.mxl
-CLEAN_THE_PLAY_PLAYS = CLEAN_THE_PLAY / "_plays"                # --pending: plays are filed here once transcribed
-CLEAN_THE_PLAY_MATCHES = CLEAN_THE_PLAY_PROJECT / "clean_the_play_matches.json"   # --matches: {play file: benchmark file}, written before a run
-CLEAN_THE_PLAY_LOG = CLEAN_THE_PLAY_PROJECT / "clean_the_play_log.md"   # which plays have been processed, and when
-MY_SCORES = Path("/Users/carlosdeleon/Library/Mobile Documents/com~apple~CloudDocs/My Arrangements/My Scores")   # finished .mscz files (iCloud Drive)
 
 # Untracked run output kept beside the repo (see README, docs/decisions/0003)
 LOCAL_DATA = REPO_ROOT / "_local_data"
-PDF_TO_MUSESCORE = LOCAL_DATA / "pdf_to_musescore"                                  # per-score work folders (Audiveris output, spec, overrides, renders)
 
 VLOG_VALIDATED = RAW_SOURCE_DATA / "Vlog Transcripts" / "Validated Transcripts"   # 1,105 validated vlog transcripts (read-only)
 VLOG_EXTRACTION_PILOT = ARCHIVE_INDEX / "vlog_extraction_pilot"                  # Requirement 3 pilot sidecars (35-file sample)

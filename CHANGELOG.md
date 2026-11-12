@@ -1,6 +1,13 @@
 # Changelog
 Code-only. Newest first. See `docs/CONVENTIONS.md`.
 
+## 2026-11-11 (Split-out of four projects into their own repos)
+### Removed
+- `py scripts/clean_the_play/`, `py scripts/pdf_to_musescore/` + `lib/scorekit/`, `py scripts/smi_extract_works.py` + `smi_seed_books.py`, `py scripts/extract_makemusic_vocals.py`, their tests (`test_clean_the_play`, `test_extend_notes`, `test_prep`, `test_scorekit`) and the pdf-to-musescore ADRs 0005-0011: all now live in the private repos `clean-the-play`, `pdf-to-musescore`, `sheet-music-inventory` and `makemusic` under `walkingthelight`, with their history and a local `paths.py` each. Their older entries below stay as history; later entries for Clean the Play are in that repo's CHANGELOG.
+- `pa/paths.py`: `CLEAN_THE_PLAY*`, `PDF_TO_MUSESCORE`, `MY_SCORES` (they moved to the split repos' own `paths.py`). `requirements.txt`: `mido`, `Pillow`; `requirements-optional.txt`: `torch`.
+### Changed
+- `README.md`: a table of the four standalone repos replaces the Clean the Play row; the old repo name is now `personal-archaeology`.
+
 ## 2026-11-11 (Clean the Play: rounded-down chords fixed in the run)
 ### Changed
 - `run.py` (`process_paths`, new `extend=True` argument): every transcription is passed through `extend_notes.process_score` before it is written, so P2 chords rounded down to the benchmark note are already lengthened in new outputs; the per-play line reports how many. `extend=False` reproduces the old output exactly (use it to compare against archived sets). Checked on Alone: the run's output equals the file corrected afterwards by `extend_notes.py`. `extend_notes.py` is still the tool for existing files and is idempotent.
