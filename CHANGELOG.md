@@ -17,6 +17,16 @@ Code-only. Newest first. See `docs/CONVENTIONS.md`.
 ### Fixed
 - `p2m.py init` now stops with a clear message when Audiveris writes `<divisions>0</divisions>` (it exports almost nothing when a system, typically a coda, has no time signature) and records a skip verdict, instead of dividing by zero; advice: crop that system off into Cropped_PDFs and re-run. `triage._bar_totals` also guards a zero `divisions`.
 
+## 2026-11-11 (Clean the Play: file names `<song name> <YYMMDD>`)
+### Changed
+- `run.py --pending`: a run's plays are filed as `<song name> <YYMMDD>.mid` (creation date; `_2`, `_3` for the same song and day) and its transcriptions are named the same, `<song name> <YYMMDD>.mxl`, dropping `_play` and `_transcribed`. The song name is the benchmark's (`ledger.song_key`). Single-set and `--batch` modes still write `<midi stem>_transcribed.mxl`. Benchmark names are unchanged.
+- `best_transcripts.py` and `extend_notes.py` take any `.mxl` in the transcripts folder (old `_transcribed.mxl` names and new ones); `best_transcripts` still groups by the log's benchmark. Tests updated.
+
+## 2026-11-11 (Clean the Play: take-marker bars, benchmark instrument)
+### Changed
+- Take markers: between two takes the output now has two marker bars, each a full bar of the benchmark's meter. P2: a C major chord (C4 E4 G4) filling the first bar (a whole note in 4/4; the bar's own length in other meters, tied if needed), then an empty bar. P1: two bar rests, so both parts stay the same length. The first bar of P2's chord carries the label `take marker`. Marker bars are not counted in bars out, skip percentages, the log or `best_transcripts` (which subtracts them); the report has a `take marker` row. Bars out, skipped and the transcription of every real bar are unchanged.
+- Part 1 takes the benchmark's instrument name and MIDI program (`align_lib.benchmark_instrument` -> `info['instrument']`) instead of the fixed "Melody (benchmark)" / program 53; when the benchmark names none, the old values are used. Tests added.
+
 ## 2026-11-10 (Clean the Play: matches file instead of exact names)
 ### Added
 - `run.py --pending --matches FILE`: the pairs come from a JSON `{play file: benchmark file}` made before the run (by Claude, who leaves out anything that is not a high-confidence match), so file names need not follow `<song>_play` / `<song>_benchmark`. The file is checked whole first and one wrong entry (missing play or benchmark) refuses the run. Only listed plays run; the rest stay in `_to_be_processed/`. A filed play is named after its benchmark's song (`<song>_play_<YYYYMMDD>.mid`). Without `--matches` the name-based pairing is unchanged.
