@@ -101,6 +101,61 @@ def check(obj, transcript, words):
     return p
 
 
+def _alnum(text):
+    """(letters-and-digits lowercased, index of each in text) for matching that ignores case and punctuation."""
+    idx = [i for i, c in enumerate(text) if c.isalnum()]
+    return "".join(text[i].lower() for i in idx), idx
+
+
+def snap_piece(piece, transcript):
+    """Return the transcript's own text for a quote or anchor the model changed only in case or edge
+    punctuation ("We can't ... time." for "we can't ... time"), else the piece unchanged. Pieces that
+    already match, and pieces with real word changes, are returned as they are."""
+    norm = re.sub(r"\s+", " ", transcript)
+    if not piece or piece in transcript or re.sub(r"\s+", " ", piece).strip() in norm:
+        return piece
+    want, _ = _alnum(piece)
+    have, idx = _alnum(norm)
+    pos = have.find(want) if want else -1
+    if pos < 0:
+        return piece
+    st, en = idx[pos], idx[pos + len(want) - 1] + 1
+    tail = re.search(r"[^\w]*$", piece.strip()).group(0)           # trailing punctuation the model kept
+    if tail and norm[en:en + len(tail)] == tail:
+        en += len(tail)
+    head = re.match(r"[^\w]*", piece.strip()).group(0)             # leading punctuation (opening quote marks)
+    if head and st >= len(head) and norm[st - len(head):st] == head:
+        st -= len(head)
+    return norm[st:en]
+
+
+def snap(record, transcript):
+    """Replace quotes, span anchors and idea quotes that differ from the transcript only in case or edge
+    punctuation with the transcript's exact text. Returns how many pieces changed (also kept on the
+    record as `snapped_pieces`)."""
+    n = 0
+    for b in record["blocks"] if isinstance(record.get("blocks"), list) else []:
+        for k in ("span_start", "span_end"):
+            new = snap_piece(b.get(k) or "", transcript)
+            n += new != (b.get(k) or "")
+            b[k] = new
+        qs = []
+        for q in b.get("quotes") or []:
+            new = snap_piece(q, transcript)
+            n += new != q
+            qs.append(new)
+        b["quotes"] = qs
+    iq = record.get("idea_quotes")
+    if isinstance(iq, dict):
+        for t, q in list(iq.items()):
+            new = snap_piece(q or "", transcript)
+            n += new != (q or "")
+            iq[t] = new
+    if n:
+        record["snapped_pieces"] = record.get("snapped_pieces", 0) + n
+    return n
+
+
 def load_context():
     requests = json.loads((DATA_DIR / "vlog_summary_requests.json").read_text(encoding="utf-8"))
     return {r["custom_id"]: r["params"]["messages"][0]["content"] for r in requests}
@@ -108,6 +163,7 @@ def load_context():
 
 def postcheck(custom_id, record, context):
     transcript, words = split_request(context[custom_id])
+    snap(record, transcript)               # case / edge-punctuation drift is repaired to the transcript's own text
     return check(record, transcript, words)
 
 

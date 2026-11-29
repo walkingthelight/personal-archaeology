@@ -98,6 +98,7 @@ def merge(data, requests, replies):
             failed += 1
             continue
         transcript, words = vs.split_request(requests[cid]["params"]["messages"][0]["content"])
+        vs.snap(rec, transcript)
         probs = vs.check(rec, transcript, words)
         before, after = retryable(data["flagged"].get(cid, [])), retryable(probs)
         if len(after) < len(before):

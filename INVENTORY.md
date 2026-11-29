@@ -4,7 +4,7 @@
 
 Status values: `active`, `blocked`, `done` (re-runnable / one-shot / finished experiment), `paused`, `dormant`, `superseded`, `unfinished`. Statuses were assigned in the 2026-09-30 script review (see `docs/review/`) and are the owner's to adjust. **Paths:** `pa.paths` = reads locations from `pa/paths.py` (enforced by `tests/test_no_hardcoded_paths.py`); `hardcoded` would mean absolute paths in the code. `Needs:` is derived from the code (third-party imports, external programs, API key, Ollama, drives) and checked against the header.
 
-**285 scripts and modules** — 106 active, 104 done, 39 dormant, 23 paused, 7 unfinished, 3 blocked, 2 superseded, 1 ?.
+**286 scripts and modules** — 107 active, 104 done, 39 dormant, 23 paused, 7 unfinished, 3 blocked, 2 superseded, 1 ?.
 
 ## (no Project header)
 
@@ -116,6 +116,7 @@ Status values: `active`, `blocked`, `done` (re-runnable / one-shot / finished ex
 | `py scripts/vlog_summary_build_requests.py` | active (new 2026-11-29; dry-run default) | Build the Batch API requests for the vlog summary-card pass (Pass 1) over all validated vlog transcripts (1,105; sidecar `Archive Index/vlog_extraction_full/entries.jsonl | stdlib only (ANTHROPIC_API_KEY only for the pa_batch.py submit step it feeds) | pa.paths |
 | `py scripts/vlog_summary_pilot.py` | active (new 2026-11-29; dry-run default) | Pilot of the vlog summary-card pass (Pass 1) from `Phase 2 - Cataloguing - Journaling.md` ("Vlog exception and card format"). | pip: anthropic; ANTHROPIC_API_KEY | pa.paths |
 | `py scripts/vlog_summary_retry.py` | active (new 2026-11-29; dry-run default) | Mechanical retry for the vlog summary-card pass (Pass 1) after `pa_batch.py vlog_summary fetch`. | pip: anthropic; ANTHROPIC_API_KEY | pa.paths |
+| `py scripts/vlog_summary_snap.py` | active (new 2026-11-29; dry-run default) | One-time repair of the fetched vlog summary results (`Archive Index/vlog_summary_full/vlog_summary_parsed.json`): quotes, span anchors and idea quotes that differ from th | stdlib only (imports the retry module, which needs pip anthropic and ANTHROPIC_API_KEY only for its API calls; this script makes none) | pa.paths |
 | `py scripts/vlog_summary_write_cards.py` | active (new 2026-11-29; dry-run default) | Card writer for the vlog summary-card pass (Pass 1). | stdlib only (the imported pilot module needs pip anthropic and ANTHROPIC_API_KEY only for API calls, which this script never makes) | pa.paths |
 
 ## Personal Archaeology — Day One

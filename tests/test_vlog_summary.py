@@ -68,6 +68,27 @@ class Check(unittest.TestCase):
         self.assertEqual(vs.split_request(content), (TRANSCRIPT, 25))
 
 
+class Snap(unittest.TestCase):
+    T = "so we can't be that for ourselves all the time and not recognize what I'm going through. Next thing."
+
+    def test_case_and_edge_punctuation_drift_is_repaired_to_the_transcripts_text(self):
+        self.assertEqual(vs.snap_piece("We can't be that for ourselves all the time.", self.T),
+                         "we can't be that for ourselves all the time")
+        self.assertEqual(vs.snap_piece("not recognize what I'm going through.", self.T), "not recognize what I'm going through.")
+
+    def test_a_real_word_change_is_left_alone(self):
+        piece = "and recognize what I'm going through."
+        self.assertEqual(vs.snap_piece(piece, self.T), piece)
+
+    def test_exact_text_is_unchanged_and_the_record_counts_snaps(self):
+        self.assertEqual(vs.snap_piece("Next thing.", self.T), "Next thing.")
+        rec = {"blocks": [{"quotes": ["We can't be that for ourselves all the time."], "span_start": "Next thing.",
+                           "span_end": "SO WE CAN'T BE"}], "idea_quotes": {"essay-worthy": "Not recognize what I'm going through"}}
+        self.assertEqual(vs.snap(rec, self.T), 3)
+        self.assertEqual(rec["snapped_pieces"], 3)
+        self.assertIn(rec["blocks"][0]["quotes"][0], self.T)
+
+
 class Retry(unittest.TestCase):
     def test_length_notes_are_not_retried(self):
         probs = ["summary is 622 words, band 110-500", "title has 12 words", "block 2: span_end not an exact substring"]

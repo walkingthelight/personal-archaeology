@@ -141,6 +141,8 @@ def render(rec, item, card_uid, created, today):
           "", "## Cataloguing Notes",
           f"- Summary written by {pilot.MODEL} with prompt {item['prompt_version']} (`{PROMPT_FILE}`); quotes checked against the transcript by code.",
           f"- Source: {item['file']}"]
+    if rec.get("snapped_pieces"):
+        L.append(f"- {rec['snapped_pieces']} quote(s) or anchor(s) differed from the transcript only in case or edge punctuation and were replaced with the transcript's exact text.")
     held = [p for p in item["problems"]]
     if held:
         L.append("- Check notes kept: " + "; ".join(held))
