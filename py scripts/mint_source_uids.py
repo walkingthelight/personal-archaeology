@@ -23,6 +23,12 @@ Corpora covered (see the spec for why each anchor was chosen):
                  into Writings/paladincub/ and Writings/_Porn/cubtop/)
   vlog        -- sha256 of raw .txt bytes          (no native id; read from
                  Raw Source Data/Vlog Transcripts/Validated Transcripts/)
+  nonvlog     -- sha256 of raw .txt bytes          (no native id; spoken-word
+                 transcripts that are not vlogs -- phone recordings, talks,
+                 phone calls, walk-and-talks -- read from `Raw Source Data/
+                 non-vlog transcripts/`. Journaling material, added 2026-11-28.
+                 Zero-byte files are skipped (nothing to catalogue); byte-
+                 identical copies merge into one UID with several locators.)
   misc        -- sha256 of raw file bytes          (no native id -- one-off
                  sources that don't fit an existing corpus: idea briefs and
                  companion documents. Single folder `Raw Source Data/Misc Items/`;
@@ -133,7 +139,7 @@ ARCHAEOLOGY = paths.ARCHAEOLOGY
 RSD = paths.RAW_SOURCE_DATA
 OUT_PATH = paths.SOURCE_UID_INDEX
 LINEAGE_PATH = paths.SOURCE_UID_LINEAGE
-HASH_ANCHORED = {"writings", "gkeep", "vlog", "misc"}  # no native id: UID = sha256 of bytes
+HASH_ANCHORED = {"writings", "gkeep", "vlog", "misc", "nonvlog"}  # no native id: UID = sha256 of bytes
 DAYONE_FB_DUPLICATES = paths.DAYONE_FACEBOOK_DUPLICATES
 
 VLOG_EXCLUDED_NAMES = {"duplicate_hashes.txt", "duplicate_files.txt", "proofread_hashes.txt"}
@@ -317,6 +323,23 @@ def mint_vlog():
     return rows
 
 
+def mint_nonvlog():
+    rows = []
+    base = RSD / "non-vlog transcripts"
+    vlog_hashes = {r["content_hash"] for r in mint_vlog()}
+    for f in sorted(base.rglob("*.txt")):
+        b = f.read_bytes()
+        if not b:  # zero-byte file: no content, nothing to identify
+            continue
+        h = sha256_bytes(b)
+        if h in vlog_hashes:  # byte-identical to a vlog transcript: that one is the record
+            print(f"  nonvlog: skipped (byte-identical to a vlog transcript): {f.name}")
+            continue
+        rel = f"non-vlog transcripts/{f.relative_to(base)}"
+        rows.append(row("nonvlog", "transcript", None, h, rel, f"nonvlog:sha256:{h}"))
+    return rows
+
+
 def mint_misc():
     # Single folder "Misc Items" (the earlier "Misc" folder was merged into it
     # 2026-09-30; anchor is sha256 of bytes, so the move changed only the
@@ -428,7 +451,7 @@ def main():
         ("dayone", mint_dayone), ("livejournal", mint_livejournal),
         ("ohlife", mint_ohlife), ("mailbox", mint_mailbox),
         ("gkeep", mint_gkeep), ("writings", mint_writings),
-        ("vlog", mint_vlog), ("misc", mint_misc),
+        ("vlog", mint_vlog), ("nonvlog", mint_nonvlog), ("misc", mint_misc),
         ("facebook", mint_facebook), ("facebook_comment", mint_facebook_comments),
     ]
     all_rows = []
