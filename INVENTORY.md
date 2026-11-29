@@ -116,7 +116,7 @@ Status values: `active`, `blocked`, `done` (re-runnable / one-shot / finished ex
 | `py scripts/vlog_summary_build_requests.py` | active (new 2026-11-29; dry-run default) | Build the Batch API requests for the vlog summary-card pass (Pass 1) over all validated vlog transcripts (1,105; sidecar `Archive Index/vlog_extraction_full/entries.jsonl | stdlib only (ANTHROPIC_API_KEY only for the pa_batch.py submit step it feeds) | pa.paths |
 | `py scripts/vlog_summary_pilot.py` | active (new 2026-11-29; dry-run default) | Pilot of the vlog summary-card pass (Pass 1) from `Phase 2 - Cataloguing - Journaling.md` ("Vlog exception and card format"). | pip: anthropic; ANTHROPIC_API_KEY | pa.paths |
 | `py scripts/vlog_summary_retry.py` | active (new 2026-11-29; dry-run default) | Mechanical retry for the vlog summary-card pass (Pass 1) after `pa_batch.py vlog_summary fetch`. | pip: anthropic; ANTHROPIC_API_KEY | pa.paths |
-| `py scripts/vlog_summary_write_cards.py` | active (new 2026-11-29; dry-run default) | Card writer for the vlog summary-card pass (Pass 1). | stdlib only | pa.paths |
+| `py scripts/vlog_summary_write_cards.py` | active (new 2026-11-29; dry-run default) | Card writer for the vlog summary-card pass (Pass 1). | stdlib only (the imported pilot module needs pip anthropic and ANTHROPIC_API_KEY only for API calls, which this script never makes) | pa.paths |
 
 ## Personal Archaeology — Day One
 

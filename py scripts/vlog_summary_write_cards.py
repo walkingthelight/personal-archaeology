@@ -50,7 +50,7 @@ Usage:
 
 Project: Personal Archaeology — Cataloguing (Journaling, vlog)
 Status: active (new 2026-11-29; dry-run default)
-Needs: stdlib only
+Needs: stdlib only (the imported pilot module needs pip anthropic and ANTHROPIC_API_KEY only for API calls, which this script never makes)
 """
 import argparse
 import json
