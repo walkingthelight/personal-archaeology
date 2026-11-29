@@ -4,7 +4,7 @@
 
 Status values: `active`, `blocked`, `done` (re-runnable / one-shot / finished experiment), `paused`, `dormant`, `superseded`, `unfinished`. Statuses were assigned in the 2026-09-30 script review (see `docs/review/`) and are the owner's to adjust. **Paths:** `pa.paths` = reads locations from `pa/paths.py` (enforced by `tests/test_no_hardcoded_paths.py`); `hardcoded` would mean absolute paths in the code. `Needs:` is derived from the code (third-party imports, external programs, API key, Ollama, drives) and checked against the header.
 
-**276 scripts and modules** — 104 done, 97 active, 39 dormant, 23 paused, 7 unfinished, 3 blocked, 2 superseded, 1 ?.
+**277 scripts and modules** — 104 done, 98 active, 39 dormant, 23 paused, 7 unfinished, 3 blocked, 2 superseded, 1 ?.
 
 ## (no Project header)
 
@@ -162,6 +162,12 @@ Status values: `active`, `blocked`, `done` (re-runnable / one-shot / finished ex
 | `py scripts/facebook_dedup_batch4_execute.py` | done (one-shot, executed) | Executes Population 2's 138 never-individually-read CONFIRM pairs (2026-09-24) -- the "Card-Structuring dedup queue" bucket (new Facebook-sourced card vs. | stdlib only | pa.paths |
 | `py scripts/facebook_dedup_batch5_execute.py` | done (one-shot, executed) | Executes Population 1's confirmed duplicates (2026-09-24) -- the 18-group exact-title/same-subfolder print-time collision file (`facebook_print_within_batch_title_duplica | stdlib only | pa.paths |
 | `py scripts/facebook_dedup_batch6_execute.py` | done (one-shot, executed) | Executes Population 4's remaining confirmed duplicates (2026-09-24) -- the rebuilt Day One <-> Facebook cross-corpus check (`dayone_facebook_duplicates_rebuild_candidates | stdlib only | pa.paths |
+
+## Personal Archaeology — Google Keep
+
+| Script | Status | What it does | Needs | Paths |
+|---|---|---|---|---:|
+| `py scripts/gkeep_describe_notes.py` | active (new 2026-11-28; dry-run default) | Mechanical describer for Google Keep notes: a deterministic, no-model description of WHAT each note is, built from the structure the Takeout HTML keeps: the heading times | stdlib only | pa.paths |
 
 ## Personal Archaeology — LiveJournal
 
