@@ -4,7 +4,7 @@
 
 Status values: `active`, `blocked`, `done` (re-runnable / one-shot / finished experiment), `paused`, `dormant`, `superseded`, `unfinished`. Statuses were assigned in the 2026-09-30 script review (see `docs/review/`) and are the owner's to adjust. **Paths:** `pa.paths` = reads locations from `pa/paths.py` (enforced by `tests/test_no_hardcoded_paths.py`); `hardcoded` would mean absolute paths in the code. `Needs:` is derived from the code (third-party imports, external programs, API key, Ollama, drives) and checked against the header.
 
-**275 scripts and modules** — 104 done, 96 active, 39 dormant, 23 paused, 7 unfinished, 3 blocked, 2 superseded, 1 ?.
+**276 scripts and modules** — 104 done, 97 active, 39 dormant, 23 paused, 7 unfinished, 3 blocked, 2 superseded, 1 ?.
 
 ## (no Project header)
 
@@ -101,6 +101,12 @@ Status values: `active`, `blocked`, `done` (re-runnable / one-shot / finished ex
 | `pa/snapshot_gate.py` | active | Snapshot gate (Carlos, 2026-10-14): scripts that edit cards in bulk (the handle-correction apply, the resonance write-back) must not run unless a recent snapshot that INC | stdlib only | pa.paths |
 | `pa/writeback.py` | active | Resonance write-back (close-out brief, Steps 4-5): pure functions for assembling the final list and building the reciprocal note records. | stdlib only | — |
 | `pa/writeback_readiness.py` | active | Write-back readiness (Carlos, 2026-10-14: write back what is ready; do not wait for everything). | stdlib only | — |
+
+## Personal Archaeology — Day One
+
+| Script | Status | What it does | Needs | Paths |
+|---|---|---|---|---:|
+| `py scripts/dayone_describe_entries.py` | active (new 2026-11-28; dry-run default) | Mechanical describer for Day One entries: a deterministic, no-model description of WHAT each entry is, built from the structure the export keeps: journal name, creation d | stdlib only | pa.paths |
 
 ## Personal Archaeology — Extraction (Journaling, Requirement 3)
 
