@@ -4,7 +4,7 @@
 
 Status values: `active`, `blocked`, `done` (re-runnable / one-shot / finished experiment), `paused`, `dormant`, `superseded`, `unfinished`. Statuses were assigned in the 2026-09-30 script review (see `docs/review/`) and are the owner's to adjust. **Paths:** `pa.paths` = reads locations from `pa/paths.py` (enforced by `tests/test_no_hardcoded_paths.py`); `hardcoded` would mean absolute paths in the code. `Needs:` is derived from the code (third-party imports, external programs, API key, Ollama, drives) and checked against the header.
 
-**280 scripts and modules** — 104 done, 101 active, 39 dormant, 23 paused, 7 unfinished, 3 blocked, 2 superseded, 1 ?.
+**281 scripts and modules** — 104 done, 102 active, 39 dormant, 23 paused, 7 unfinished, 3 blocked, 2 superseded, 1 ?.
 
 ## (no Project header)
 
@@ -107,6 +107,12 @@ Status values: `active`, `blocked`, `done` (re-runnable / one-shot / finished ex
 | Script | Status | What it does | Needs | Paths |
 |---|---|---|---|---:|
 | `py scripts/archive_coverage_tally.py` | active (new 2026-11-28) | Tally of every in-scope source item by word-count tier and by whether any card references it (Carlos, 2026-11-28). | stdlib only | pa.paths |
+
+## Personal Archaeology — Cataloguing (Journaling, vlog)
+
+| Script | Status | What it does | Needs | Paths |
+|---|---|---|---|---:|
+| `py scripts/vlog_summary_pilot.py` | active (new 2026-11-29; dry-run default) | Pilot of the vlog summary-card pass (Pass 1) from `Phase 2 - Cataloguing - Journaling.md` ("Vlog exception and card format"). | pip: anthropic; ANTHROPIC_API_KEY | pa.paths |
 
 ## Personal Archaeology — Day One
 
