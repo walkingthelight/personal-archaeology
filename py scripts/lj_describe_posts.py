@@ -6,16 +6,19 @@ Mechanical describer for LiveJournal posts: a deterministic, no-model
 description of WHAT each post is, built from the structure the export keeps:
 subject, post time versus event time, security, current mood and music, the
 HTML features of `raw_html` (images, links, embeds, cuts, polls, user tags),
-the earlier `dont_bother` sweep's labels, the word count, and the comment
-thread (how many comments, how many are Carlos's own per `lj_source_labels.jsonl`).
+the earlier `dont_bother` sweep's labels, the word count, and how many comments
+Carlos himself left on the post.
 
 Sibling of facebook_describe_posts.py (Carlos, 2026-11-28: every item gets at
 least a lightweight record that says what it is, built mechanically where the
 raw record allows). A model-written gist is a separate field, added by triage.
 
-Comments are not described here, only counted for their post. A comment's
-thread is found by `post id >> 8 == comment jitemid` (checked: matches all
-3,988 posts that have comments).
+Other people's comments are ignored entirely (Carlos, 2026-11-28: always ignore
+comments or content from other people): only Carlos's own comments on the post
+are counted (raw `author` == paladincub21); his comments are described by
+lj_describe_comments.py. A comment's thread is found by
+`post id >> 8 == comment jitemid` (checked: matches all 3,988 posts that have
+comments).
 
 Output: Archive Index/lj_post_descriptions.jsonl, one row per minted
 LiveJournal post, keyed by source uid (derived exactly as mint_source_uids.py
@@ -46,7 +49,7 @@ from facebook_describe_posts import domain  # noqa: E402
 
 DESCRIBER_VERSION = "1"
 OUT_PATH = paths.ARCHIVE_INDEX / "lj_post_descriptions.jsonl"
-LABELS_PATH = paths.ARCHIVE_INDEX / "lj_source_labels.jsonl"
+CARLOS_HANDLE = "paladincub21"
 LJ_EXPORT = paths.RAW_SOURCE_DATA / "LiveJournal" / "export"
 
 DATE_RE = re.compile(r"^\d{4}-\d{2}-\d{2}( \d{2}:\d{2}:\d{2})?$")
@@ -63,38 +66,17 @@ REASON_LABELS = {
 }
 
 
-def comment_stats(labels):
-    """{jitemid: [total, by_carlos, by_others, unknown]} from comments-json and the author labels."""
+def comment_stats():
+    """{jitemid: number of Carlos's own comments} from comments-json (raw author handle)."""
     stats = {}
-    items = json.loads((LJ_EXPORT / "comments-json" / "all.json").read_text(encoding="utf-8"))
-
-    def walk(cs):
-        for c in cs:
+    for c in json.loads((LJ_EXPORT / "comments-json" / "all.json").read_text(encoding="utf-8")):
+        if c.get("author") == CARLOS_HANDLE:
             j = int(c["jitemid"])
-            who = labels.get(msu.mint(f"livejournal:comment:{c['jitemid']}:{c['id']}"))
-            s = stats.setdefault(j, [0, 0, 0, 0])
-            s[0] += 1
-            s[1 if who is True else 2 if who is False else 3] += 1
-            if c.get("children"):
-                walk(c["children"])
-
-    walk(items)
+            stats[j] = stats.get(j, 0) + 1
     return stats
 
 
-def load_labels():
-    out = {}
-    with LABELS_PATH.open(encoding="utf-8") as f:
-        for line in f:
-            r = json.loads(line)
-            if not r.get("uid"):  # a few non-unit rows (printed-book files) carry no uid
-                continue
-            v = r.get("author_is_carlos")
-            out[r["uid"]] = True if v in (True, "True") else False if v in (False, "False") else None
-    return out
-
-
-def describe(post, cstat=None):
+def describe(post, carlos_comments=0):
     """Return (facets, description) for one post dict (the `post` object of a posts-json file)."""
     subject = (post.get("subject") or "").strip()
     untitled = (not subject) or bool(DATE_RE.match(subject))
@@ -118,7 +100,7 @@ def describe(post, cstat=None):
         gap = (datetime.fromisoformat(event) - datetime.fromisoformat(posted)).days
     except ValueError:
         pass
-    total, mine, others, unk = cstat or (0, 0, 0, 0)
+    mine = carlos_comments
 
     facets = {
         "subject": None if untitled else subject, "untitled": untitled,
@@ -129,8 +111,7 @@ def describe(post, cstat=None):
         "lj_cuts": cuts, "lj_user_tags": users, "polls": polls,
         "earlier_sweep_flags": reasons,
         "posted": posted, "event_time": event, "event_vs_posted_days": gap,
-        "comments_total": total, "comments_by_carlos": mine,
-        "comments_by_others": others, "comments_author_unknown": unk,
+        "comments_by_carlos": mine,
         "tags": post.get("tags") or [],
     }
 
@@ -162,16 +143,8 @@ def describe(post, cstat=None):
         p.append("earlier sweep: " + ", ".join(REASON_LABELS.get(r, r) for r in reasons))
     if gap is not None and abs(gap) > 1:
         p.append(f"event time {abs(gap)} day{'s' if abs(gap) != 1 else ''} {'after' if gap > 0 else 'before'} post time")
-    if total:
-        c = f"{total} comment" + ("s" if total != 1 else "")
-        parts = []
-        if mine:
-            parts.append(f"{mine} by Carlos")
-        if others:
-            parts.append(f"{others} by others")
-        if unk:
-            parts.append(f"{unk} author unknown")
-        p.append(c + " (" + ", ".join(parts) + ")")
+    if mine:
+        p.append(f"{mine} comment" + ("s" if mine != 1 else "") + " by Carlos")
     return facets, ". ".join(p) + "."
 
 
@@ -182,8 +155,7 @@ def build():
             r = json.loads(line)
             if r["corpus"] == "livejournal" and r["item_type"] == "post" and r.get("status") != "missing":
                 minted.add(r["uid"])
-    labels = load_labels()
-    cstats = comment_stats(labels)
+    cstats = comment_stats()
     rows = []
     for pf in sorted((LJ_EXPORT / "posts-json").glob("*.json")):
         if pf.name == "all.json":
@@ -194,7 +166,7 @@ def build():
         if uid not in minted:
             continue
         post = d.get("post") or {}
-        facets, desc = describe(post, cstats.get(int(pid) >> 8))
+        facets, desc = describe(post, cstats.get(int(pid) >> 8, 0))
         rows.append({
             "uid": uid, "corpus": "livejournal", "item_type": "post",
             "date": (post.get("date") or "")[:10] or None,
@@ -217,7 +189,7 @@ def main():
           f"with mood {sum(bool(f['mood']) for f in F)}; with music {sum(bool(f['music']) for f in F)}")
     print(f"with images {sum(f['images'] > 0 for f in F)}; with links {sum(f['links'] > 0 for f in F)}; "
           f"with embeds {sum(f['embeds'] > 0 for f in F)}; with lj-cut {sum(f['lj_cuts'] > 0 for f in F)}; "
-          f"with comments {sum(f['comments_total'] > 0 for f in F)}")
+          f"with a Carlos comment {sum(f['comments_by_carlos'] > 0 for f in F)}")
     print("earlier-sweep flags:", dict(Counter(r for f in F for r in f["earlier_sweep_flags"])))
     notext = [r for r in rows if not r["facets"]["has_text"]]
     print(f"\nno text: {len(notext)}; under 30 words: {sum(f['word_count'] < 30 for f in F)}")

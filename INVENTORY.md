@@ -4,7 +4,7 @@
 
 Status values: `active`, `blocked`, `done` (re-runnable / one-shot / finished experiment), `paused`, `dormant`, `superseded`, `unfinished`. Statuses were assigned in the 2026-09-30 script review (see `docs/review/`) and are the owner's to adjust. **Paths:** `pa.paths` = reads locations from `pa/paths.py` (enforced by `tests/test_no_hardcoded_paths.py`); `hardcoded` would mean absolute paths in the code. `Needs:` is derived from the code (third-party imports, external programs, API key, Ollama, drives) and checked against the header.
 
-**273 scripts and modules** — 104 done, 94 active, 39 dormant, 23 paused, 7 unfinished, 3 blocked, 2 superseded, 1 ?.
+**275 scripts and modules** — 104 done, 96 active, 39 dormant, 23 paused, 7 unfinished, 3 blocked, 2 superseded, 1 ?.
 
 ## (no Project header)
 
@@ -119,6 +119,7 @@ Status values: `active`, `blocked`, `done` (re-runnable / one-shot / finished ex
 | `py scripts/facebook_comments_apply_population_rules.py` | done (re-runnable) | Step 3 of `Facebook Comments Extraction + Population Pruning — Spec for Code.md`: applies Carlos's three-bucket word-count rules and produces the pruned taggable populati | stdlib only | pa.paths |
 | `py scripts/facebook_comments_extract_text.py` | done (re-runnable) | Step 2 of `Facebook Comments Extraction + Population Pruning — Spec for Code.md`: fixes the same Facebook mojibake bug already confirmed in posts (UTF-8 decoded as Latin- | stdlib only | pa.paths |
 | `py scripts/facebook_dedup_autosort.py` | done (re-runnable) | Auto-classifies every candidate across all four duplicate populations (the existing 18-group file, the existing 345-item possible-duplicates queue, the 39 genuinely-new s | stdlib only | pa.paths |
+| `py scripts/facebook_describe_comments.py` | active (new 2026-11-28; dry-run default) | Mechanical describer for Carlos's own Facebook comments (corpus `facebook_comment`). | stdlib only | pa.paths |
 | `py scripts/facebook_describe_posts.py` | active (new 2026-11-28; dry-run default) | Mechanical describer for Facebook posts: builds a deterministic, no-model description of WHAT each post is (status update, shared link, photo upload, check-in, cross-post | stdlib only | pa.paths |
 | `py scripts/facebook_extract_text.py` | done (re-runnable) | Extraction-phase text conversion for the Facebook corpus: fixes the classic Facebook mojibake bug (post text is UTF-8 that got decoded as Latin-1 somewhere in Facebook's  | stdlib only | pa.paths |
 | `py scripts/facebook_pre_prune.py` | done (re-runnable) | Extraction-phase pre-pruning for the Facebook corpus: mechanically drops posts with zero real text (the "post" field, joined across the data[] array, is empty -- e.g. | stdlib only | pa.paths |
@@ -160,6 +161,7 @@ Status values: `active`, `blocked`, `done` (re-runnable / one-shot / finished ex
 
 | Script | Status | What it does | Needs | Paths |
 |---|---|---|---|---:|
+| `py scripts/lj_describe_comments.py` | active (new 2026-11-28; dry-run default) | Mechanical describer for Carlos's OWN LiveJournal comments. | stdlib only | pa.paths |
 | `py scripts/lj_describe_posts.py` | active (new 2026-11-28; dry-run default) | Mechanical describer for LiveJournal posts: a deterministic, no-model description of WHAT each post is, built from the structure the export keeps: subject, post time vers | stdlib only | pa.paths |
 
 ## Personal Archaeology — Phase A

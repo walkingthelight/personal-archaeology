@@ -31,9 +31,9 @@ class Describe(unittest.TestCase):
 
     def test_security_mood_music_sweep_comments(self):
         f, desc = d.describe(post(subject="T", security="usemask", current_mood="blah", current_music="Song",
-                                  dont_bother_reasons=["photo_link_dump"]), (3, 1, 1, 1))
+                                  dont_bother_reasons=["photo_link_dump"]), 3)
         for want in ("not public", 'mood "blah"', 'music "Song"', "photo or link dump",
-                     "3 comments (1 by Carlos, 1 by others, 1 author unknown)", "no text"):
+                     "3 comments by Carlos", "no text"):
             self.assertIn(want, desc)
 
     def test_event_time_gap_and_determinism(self):
