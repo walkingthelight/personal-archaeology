@@ -34,6 +34,13 @@ class Describe(unittest.TestCase):
         self.assertEqual((f["kind"], f["word_count"], f["attachments"]), ("forward", 1, 2))
         self.assertIn("2 attachments (image/jpeg)", d)
 
+    def test_text_like_attachment_flagged(self):
+        f, d = m.describe(row(), [{"mime_type": "application/rtf"}, {"mime_type": "image/jpeg"}])
+        self.assertEqual((f["text_attachments"], f["worth_looking_at"]), (1, True))
+        self.assertIn("worth looking at when cataloguing", d)
+        f2, _ = m.describe(row(), [{"mime_type": "image/jpeg"}])
+        self.assertFalse(f2["worth_looking_at"])
+
     def test_address_sets_do_not_overlap(self):
         self.assertFalse(m.CARLOS_ADDRESSES & m.AMBIGUOUS_ADDRESSES)
 

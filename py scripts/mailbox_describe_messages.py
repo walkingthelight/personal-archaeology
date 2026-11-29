@@ -55,9 +55,15 @@ DB_PATH = msu.RSD / "OhLife" / "MBOX_Work" / "archive" / "mail_archive.sqlite3"
 CARLOS_ADDRESSES = {
     "paladincub@rcn.com", "paladincub@gmail.com", "c-deleon@northwestern.edu",
     "cdeleon@expressvisa.com", "cad875@lulu.acns.nwu.edu", "carlosadeleon@gmail.com",
+    "carlos.deleon@abnamro.com", "paladincub21@pm.sprint.com",  # confirmed his by Carlos, 2026-11-28
 }
-# Could be his, cannot be confirmed from the data: skipped until Carlos says.
-AMBIGUOUS_ADDRESSES = {"carlos.deleon@abnamro.com", "paladincub21@pm.sprint.com"}
+# Addresses that might be his but cannot be confirmed from the data (none at present).
+AMBIGUOUS_ADDRESSES = set()
+# Attachment types that usually hold the writing itself (a letter or document sent as a file):
+# flagged as worth looking at when the Mailbox source is catalogued (Carlos, 2026-11-28).
+TEXT_LIKE_TYPES = {"application/rtf", "text/rtf", "text/plain", "application/pdf", "application/msword",
+                   "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+                   "application/vnd.oasis.opendocument.text", "text/html"}
 
 CUT_RES = [
     re.compile(r"^On .{5,200}?wrote:\s*$", re.M | re.S),
@@ -105,6 +111,7 @@ def describe(row, attachments):
     to = getaddresses([row["to_addrs"] or ""])
     cc = getaddresses([row["cc_addrs"] or ""])
     to_names = names_only(row["to_addrs"])
+    text_atts = sum(1 for a in attachments if (a["mime_type"] or "").lower() in TEXT_LIKE_TYPES)
     types = Counter((a["mime_type"] or "unknown").split("/")[0] + "/" + (a["mime_type"] or "unknown").split("/")[-1]
                     for a in attachments)
     facets = {
@@ -115,6 +122,7 @@ def describe(row, attachments):
         "recipients_to": len([a for _, a in to if a]), "recipients_cc": len([a for _, a in cc if a]),
         "recipient_names": to_names[:5],
         "attachments": len(attachments), "attachment_types": dict(types),
+        "text_attachments": text_atts, "worth_looking_at": text_atts > 0,
         "date": row["date"],
     }
     label = {"forward": "Forwarded email", "reply": "Reply email", "new": "New email"}[facets["kind"]]
@@ -131,6 +139,8 @@ def describe(row, attachments):
     if attachments:
         p.append(f"{len(attachments)} attachment" + ("s" if len(attachments) != 1 else "")
                  + " (" + ", ".join(sorted(types)[:3]) + ")")
+    if text_atts:
+        p.append(f"{text_atts} text-like attachment" + ("s" if text_atts != 1 else "") + " (worth looking at when cataloguing)")
     if cut and (forwarded or reply):
         p.append("quoted or forwarded text not counted")
     return facets, ". ".join(p) + "."
@@ -181,7 +191,7 @@ def main():
           f"ambiguous senders skipped: {dict(ambiguous)}; minted mailbox UIDs: {len(minted)}")
     print("kinds:", dict(Counter(f["kind"] for f in F)))
     print(f"no text of his own {sum(not f['has_text'] for f in F)}; under 30 words {sum(f['word_count'] < 30 for f in F)}; "
-          f"with attachments {sum(f['attachments'] > 0 for f in F)}; with links {sum(f['links'] > 0 for f in F)}")
+          f"with attachments {sum(f['attachments'] > 0 for f in F)}; worth looking at (text attachments) {sum(f['worth_looking_at'] for f in F)}; with links {sum(f['links'] > 0 for f in F)}")
     ds = sorted(r["date"] for r in rows if r["date"])
     print("dates:", ds[0], "to", ds[-1])
     print("\nsamples:")
