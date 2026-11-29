@@ -4,7 +4,7 @@
 
 Status values: `active`, `blocked`, `done` (re-runnable / one-shot / finished experiment), `paused`, `dormant`, `superseded`, `unfinished`. Statuses were assigned in the 2026-09-30 script review (see `docs/review/`) and are the owner's to adjust. **Paths:** `pa.paths` = reads locations from `pa/paths.py` (enforced by `tests/test_no_hardcoded_paths.py`); `hardcoded` would mean absolute paths in the code. `Needs:` is derived from the code (third-party imports, external programs, API key, Ollama, drives) and checked against the header.
 
-**278 scripts and modules** — 104 done, 99 active, 39 dormant, 23 paused, 7 unfinished, 3 blocked, 2 superseded, 1 ?.
+**279 scripts and modules** — 104 done, 100 active, 39 dormant, 23 paused, 7 unfinished, 3 blocked, 2 superseded, 1 ?.
 
 ## (no Project header)
 
@@ -175,6 +175,12 @@ Status values: `active`, `blocked`, `done` (re-runnable / one-shot / finished ex
 |---|---|---|---|---:|
 | `py scripts/lj_describe_comments.py` | active (new 2026-11-28; dry-run default) | Mechanical describer for Carlos's OWN LiveJournal comments. | stdlib only | pa.paths |
 | `py scripts/lj_describe_posts.py` | active (new 2026-11-28; dry-run default) | Mechanical describer for LiveJournal posts: a deterministic, no-model description of WHAT each post is, built from the structure the export keeps: subject, post time vers | stdlib only | pa.paths |
+
+## Personal Archaeology — Mailbox
+
+| Script | Status | What it does | Needs | Paths |
+|---|---|---|---|---:|
+| `py scripts/mailbox_describe_messages.py` | active (new 2026-11-28; dry-run default) | Mechanical describer for Carlos's own sent email in the consolidated mail archive (`OhLife/MBOX_Work/archive/mail_archive.sqlite3`, corpus `mailbox`). | stdlib only | pa.paths |
 
 ## Personal Archaeology — OhLife
 
