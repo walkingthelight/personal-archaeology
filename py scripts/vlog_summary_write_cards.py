@@ -27,8 +27,8 @@ Not written as Journaling cards:
   * conversations (CONVERSATIONS in vlog_summary_pilot.py; "Talk with Bryan"): held in
     `Archive Index/vlog_summary_full/Conversations/<name>/` (Carlos, 2026-11-29: not a journaling
     entry; likely future work), never in Catalog;
-  * entries with no usable record, or with problems a retry could still fix (an inexact quote or
-    span anchor, a missing idea quote, ...): listed in the report as held for review. Accepted
+  * entries with no usable record, or with problems a retry could still fix (an inexact quote, a missing
+    idea quote, a block with no quote, too few quotes; a bad span anchor alone does not hold a card): listed in the report as held for review. Accepted
     notes (summary over its length band, titles over 10 words) do not hold a card.
 
 Inputs: the batch result (`vlog_summary_parsed.json`, after fetch and retry) or, with
@@ -143,6 +143,8 @@ def render(rec, item, card_uid, created, today):
           f"- Source: {item['file']}"]
     if rec.get("snapped_pieces"):
         L.append(f"- {rec['snapped_pieces']} quote(s) or anchor(s) differed from the transcript only in case or edge punctuation and were replaced with the transcript's exact text.")
+    if rec.get("snapped_fuzzy"):
+        L.append(f"- {rec['snapped_fuzzy']} of those differed by a word or two from the transcript (a dropped or added filler word, or a transcription error the model had corrected) and now carry the transcript's wording.")
     held = [p for p in item["problems"]]
     if held:
         L.append("- Check notes kept: " + "; ".join(held))
@@ -175,19 +177,29 @@ def main():
         if Path(item["file"]).name in pilot.CONVERSATIONS:
             conv.append(item)
             continue
-        fix = vretry.retryable(item["problems"])
+        # A span anchor only locates a passage for later segmentation; it is not shown on the card. A card is held
+        # for a bad quote, not for a bad anchor (the anchor problem is kept in the card's Cataloguing Notes).
+        fix = [p for p in vretry.retryable(item["problems"]) if "span_start" not in p and "span_end" not in p]
         if fix and not args.include_held:
             held.append((item, fix))
             continue
         prior = registry.get(item["source_uid"])
         folder, stem = card_location(rec["title"], item["date"])
-        rel = prior["path"] if prior else f"{folder}/{stem}.md"
-        if not prior:
-            k, base = 2, rel
-            while rel in used:
-                rel = base[:-3] + f" ({k}).md"
-                k += 1
-                counts["collisions"] += 1
+        rel = f"{folder}/{stem}.md"
+        if prior and prior["path"] == rel:
+            used.add(rel)
+            plan.append((item, rel, prior))
+            counts["idea_true"] += bool(rec["idea"])
+            counts["undated"] += folder == "_undated"
+            continue
+        if prior:                                   # the model gave a new title: the file is renamed, the card UID kept
+            used.discard(prior["path"])
+            counts["renamed"] += 1
+        k, base = 2, rel
+        while rel in used:
+            rel = base[:-3] + f" ({k}).md"
+            k += 1
+            counts["collisions"] += 1
         used.add(rel)
         plan.append((item, rel, prior))
         counts["undated"] += folder == "_undated"
@@ -197,7 +209,7 @@ def main():
           f"({counts['new']} new, {len(plan) - counts['new']} already registered); "
           f"held for review {len(held)}; conversations {len(conv)}; no usable record {len(missing)}")
     print(f"Idea? TRUE {counts['idea_true']} of {len(plan)}; undated (in _undated/) {counts['undated']}; "
-          f"name collisions resolved {counts['collisions']}")
+          f"name collisions resolved {counts['collisions']}; renamed after a new title {counts['renamed']}")
     print(f"destination: {dest}{'' if not args.dest else '  (registry will not be updated)'}")
     for item, rel, _ in plan[:3]:
         print(f"  e.g. {rel}")
@@ -223,6 +235,8 @@ def main():
         if prior:
             card_uid = prior["card_uid"]
             created = prior.get("created", today)
+        if prior and prior["path"] != rel and not args.dest and (dest / prior["path"]).exists():
+            (dest / prior["path"]).unlink()           # renamed card: the old file goes (same UID, new name)
         path.write_text(render(item["record"], item, card_uid, created, today), encoding="utf-8")
         new_rows.append({"source_uid": item["source_uid"], "card_uid": card_uid, "path": rel, "created": created,
                          "prompt_version": item["prompt_version"]})

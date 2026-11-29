@@ -8,6 +8,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "py scripts"))
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from pa.passes import vlog_summary as vs  # noqa: E402
 import vlog_summary_retry as r  # noqa: E402
+import vlog_summary_rerun as rr  # noqa: E402
 
 TRANSCRIPT = "I think keys are circumstantial.\n\nIt depends on the moment and the voice. Use the key that works best for you."
 
@@ -87,6 +88,42 @@ class Snap(unittest.TestCase):
         self.assertEqual(vs.snap(rec, self.T), 3)
         self.assertEqual(rec["snapped_pieces"], 3)
         self.assertIn(rec["blocks"][0]["quotes"][0], self.T)
+
+
+class SnapFuzzy(unittest.TestCase):
+    T = "I wish he would try. So he is pretty happy about his performance and he should be. But um it's not his fault, and not recognize what I'm going through."
+
+    def test_a_dropped_word_is_repaired_from_the_transcript(self):
+        rec = {"blocks": [{"quotes": ["He is pretty happy about his performance and should be."], "span_start": "", "span_end": ""}]}
+        vs.snap(rec, self.T)
+        self.assertIn(rec["blocks"][0]["quotes"][0], self.T)
+        self.assertEqual(rec["snapped_fuzzy"], 1)
+
+    def test_a_negation_change_in_a_quote_is_not_snapped(self):
+        piece = "and recognize what I'm going through."
+        rec = {"blocks": [{"quotes": [piece], "span_start": "", "span_end": ""}]}
+        vs.snap(rec, self.T)
+        self.assertEqual(rec["blocks"][0]["quotes"][0], piece)
+
+    def test_a_negation_change_in_an_anchor_is_repaired(self):
+        rec = {"blocks": [{"quotes": [], "span_start": "and recognize what I'm going through.", "span_end": ""}]}
+        vs.snap(rec, self.T)
+        self.assertIn("not recognize", rec["blocks"][0]["span_start"])
+
+    def test_something_unlike_the_transcript_is_left_alone(self):
+        piece = "a sentence that was never said anywhere near here"
+        rec = {"blocks": [{"quotes": [piece], "span_start": "", "span_end": ""}]}
+        vs.snap(rec, self.T)
+        self.assertEqual(rec["blocks"][0]["quotes"][0], piece)
+
+
+class PronounAudit(unittest.TestCase):
+    def test_flags_she_in_a_summary_the_transcript_never_gendered(self):
+        req = lambda t: {"params": {"messages": [{"role": "user", "content": f"Entry date and time: x\nWord count: 9\n\nTranscript:\n{t}"}]}}
+        rec = lambda s: {"one_line": "x", "blocks": [{"summary": s, "specifics": []}], "idea_note": ""}
+        data = {"parsed": {"a": rec("He fears she will end it."), "b": rec("His mother says she is proud."), "c": rec("He fears they will end it.")}}
+        requests = {"a": req("I fear you will end it."), "b": req("My mother says she is proud."), "c": req("I fear you will end it.")}
+        self.assertEqual(rr.audit(data, requests), {"a": (1, 0)})
 
 
 class Retry(unittest.TestCase):
