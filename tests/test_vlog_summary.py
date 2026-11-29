@@ -1,0 +1,85 @@
+"""Vlog summary-card pass: JSON parsing, mechanical checks against the transcript, retry targeting."""
+import json
+import sys
+import unittest
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "py scripts"))
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from pa.passes import vlog_summary as vs  # noqa: E402
+import vlog_summary_retry as r  # noqa: E402
+
+TRANSCRIPT = "I think keys are circumstantial.\n\nIt depends on the moment and the voice. Use the key that works best for you."
+
+
+def reply(**over):
+    obj = {"title": "Why keys depend on the moment and voice", "one_line": "x",
+           "blocks": [{"summary": "He argues keys are circumstantial and depend on the voice and the moment " * 2,
+                       "specifics": [], "quotes": ["Use the key that works best for you."],
+                       "span_start": "I think keys are circumstantial.", "span_end": "works best for you."}],
+           "names": {}, "location_and_metadata": [], "voice": "single_voice", "idea": False,
+           "idea_types": ["essay-worthy"], "idea_quotes": {"essay-worthy": "keys are circumstantial"},
+           "idea_confidence": "clear", "idea_note": ""}
+    obj.update(over)
+    return json.dumps(obj)
+
+
+class Parse(unittest.TestCase):
+    def test_idea_is_derived_from_types_and_model_flag_kept(self):
+        rec, probs = vs.parse("noise " + reply())
+        self.assertEqual(probs, [])
+        self.assertTrue(rec["idea"])
+        self.assertFalse(rec["idea_model_flag"])
+
+    def test_talking_and_proto_essay_alone_are_not_an_idea(self):
+        rec, _ = vs.parse(reply(idea_types=["monologue: talking", "proto-essay"], idea_quotes={}))
+        self.assertFalse(rec["idea"])
+
+    def test_bad_json_and_missing_fields_are_unusable(self):
+        self.assertIsNone(vs.parse("no json here")[0])
+        self.assertIsNone(vs.parse('{"title": "x"}')[0])
+
+
+class Check(unittest.TestCase):
+    def test_clean_record_has_no_problems_except_possibly_length(self):
+        rec, _ = vs.parse(reply())
+        probs = vs.check(rec, TRANSCRIPT, 25)
+        self.assertEqual([p for p in probs if not p.startswith("summary is")], [])
+
+    def test_quote_may_span_a_paragraph_break(self):
+        rec, _ = vs.parse(reply(idea_quotes={"essay-worthy": "circumstantial. It depends on the moment"}))
+        self.assertFalse([p for p in vs.check(rec, TRANSCRIPT, 25) if "idea quote" in p])
+
+    def test_invented_quote_and_missing_idea_quote_are_flagged(self):
+        rec, _ = vs.parse(reply(idea_quotes={"essay-worthy": "words he never said"}))
+        rec["blocks"][0]["quotes"] = ["a line that is not in the transcript"]
+        probs = vs.check(rec, TRANSCRIPT, 25)
+        self.assertTrue(any("quote not an exact substring" in p for p in probs))
+        self.assertTrue(any("idea quote" in p for p in probs))
+
+    def test_long_title_is_accepted_short_one_is_not(self):
+        rec, _ = vs.parse(reply(title="a very long title with way more than ten words in it for sure yes"))
+        self.assertFalse([p for p in vs.check(rec, TRANSCRIPT, 25) if p.startswith("title")])
+        rec, _ = vs.parse(reply(title="Too short"))
+        self.assertTrue([p for p in vs.check(rec, TRANSCRIPT, 25) if p.startswith("title")])
+
+    def test_split_request_round_trip(self):
+        content = f"Entry date and time: 2024-01-01\nWord count: 25\n\nTranscript:\n{TRANSCRIPT}"
+        self.assertEqual(vs.split_request(content), (TRANSCRIPT, 25))
+
+
+class Retry(unittest.TestCase):
+    def test_length_notes_are_not_retried(self):
+        probs = ["summary is 622 words, band 110-500", "title has 12 words", "block 2: span_end not an exact substring"]
+        self.assertEqual(r.retryable(probs), ["block 2: span_end not an exact substring"])
+
+    def test_retry_message_shows_prior_reply_and_failed_checks(self):
+        rec, _ = vs.parse(reply())
+        msgs = r.retry_messages([{"role": "user", "content": "T"}], rec, ["block 0: quote not an exact substring: 'x'"])
+        self.assertEqual([m["role"] for m in msgs], ["user", "assistant", "user"])
+        self.assertIn("not an exact substring", msgs[2]["content"])
+        self.assertFalse(json.loads(msgs[1]["content"])["idea"])      # the model's own flag, not the derived one
+
+
+if __name__ == "__main__":
+    unittest.main()

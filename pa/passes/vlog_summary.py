@@ -1,0 +1,123 @@
+"""Vlog summary-card pass (Pass 1): one call per validated vlog transcript returns title, one line,
+topic blocks with exact quotes and span anchors, names, metadata, voice, and the Idea? fields.
+
+Output is JSON. parse() turns the reply into a record (None if no JSON object, which becomes a
+parse_failed error the runner can retry with a bigger token budget). postcheck() runs the signed-off
+mechanical checks against the transcript text the model was shown: every quote and span anchor an
+exact substring (whitespace-tolerant across line breaks), summary length inside its word-count
+band, quote minimums, voice value, and `idea` derived from `idea_types` (the model's own flag is
+kept as `idea_model_flag`). Checks mirror py scripts/vlog_summary_pilot.py.
+
+Request-building (the prompt) stays in py scripts/vlog_summary_build_requests.py, which reads
+`Briefs and Documentation/Vlog Summary Prompt - DRAFT for sign-off.md`.
+
+Status: active
+
+Project: Personal Archaeology shared layer (pa/)
+Needs: ANTHROPIC_API_KEY
+"""
+import json
+import re
+
+from pa import paths
+from pa.batch.spec import PassSpec
+
+DATA_DIR = paths.ARCHIVE_INDEX / "vlog_summary_full"
+NOT_AN_IDEA = {"monologue: talking", "proto-essay"}
+BANDS = [(300, 45, 150), (1500, 110, 500), (4000, 225, 750), (10 ** 9, 450, 1125)]
+NEED = {"title", "one_line", "blocks", "names", "location_and_metadata", "voice", "idea",
+        "idea_types", "idea_quotes", "idea_confidence", "idea_note"}
+
+
+def band(words):
+    for top, lo, hi in BANDS:
+        if words < top:
+            return lo, hi
+
+
+def found(piece, transcript, norm):
+    """Exact substring, or the same text with line breaks and runs of spaces collapsed."""
+    return bool(piece) and (piece in transcript or re.sub(r"\s+", " ", piece).strip() in norm)
+
+
+def parse(text):
+    m = re.search(r"\{.*\}", text, re.S)
+    if not m:
+        return None, ["no JSON object in reply"]
+    try:
+        obj = json.loads(m.group(0))
+    except ValueError as e:
+        return None, [f"JSON did not parse: {e}"]
+    if not isinstance(obj, dict) or NEED - set(obj):
+        return None, [f"missing fields: {sorted(NEED - set(obj)) if isinstance(obj, dict) else 'not an object'}"]
+    types = obj["idea_types"] if isinstance(obj["idea_types"], list) else []
+    obj["idea_model_flag"] = obj.get("idea")
+    obj["idea"] = any(t not in NOT_AN_IDEA for t in types)
+    return obj, []
+
+
+def split_request(content):
+    """(transcript, words) back out of the user message the model was shown."""
+    head, transcript = content.split("Transcript:\n", 1)
+    words = int(re.search(r"Word count: (\d+)", head).group(1))
+    return transcript, words
+
+
+def check(obj, transcript, words):
+    """Mechanical checks (no model). Returns a list of problem strings."""
+    p = []
+    norm = re.sub(r"\s+", " ", transcript)
+    if len((obj["title"] or "").split()) < 5:                  # long titles are left as-is (Carlos, 2026-11-29)
+        p.append(f"title has {len((obj['title'] or '').split())} words")
+    blocks = obj["blocks"] if isinstance(obj["blocks"], list) else []
+    if not blocks:
+        p.append("no blocks")
+    total_q = total_w = 0
+    for i, b in enumerate(blocks):
+        qs = b.get("quotes") or []
+        total_q += len(qs)
+        total_w += len((b.get("summary") or "").split())
+        if not qs:
+            p.append(f"block {i}: no quote")
+        for q in qs:
+            if not found(q, transcript, norm):
+                p.append(f"block {i}: quote not an exact substring: {q[:60]!r}")
+        for k in ("span_start", "span_end"):
+            if not found(b.get(k) or "", transcript, norm):
+                p.append(f"block {i}: {k} not an exact substring")
+    lo, hi = band(words)
+    if not lo <= total_w <= hi:
+        p.append(f"summary is {total_w} words, band {lo}-{hi}")
+    if total_q < max(1, words // 400):
+        p.append(f"{total_q} quotes, need {max(1, words // 400)}")
+    if obj["voice"] not in ("single_voice", "multi_voice", "uncertain"):
+        p.append(f"bad voice {obj['voice']!r}")
+    quotes = obj.get("idea_quotes") or {}
+    for t in obj["idea_types"] if isinstance(obj["idea_types"], list) else []:
+        if not found(quotes.get(t) or "", transcript, norm):
+            p.append(f"idea quote for {t!r} missing or not an exact substring")
+    if obj.get("idea_confidence") not in ("clear", "uncertain"):
+        p.append("bad idea_confidence")
+    return p
+
+
+def load_context():
+    requests = json.loads((DATA_DIR / "vlog_summary_requests.json").read_text(encoding="utf-8"))
+    return {r["custom_id"]: r["params"]["messages"][0]["content"] for r in requests}
+
+
+def postcheck(custom_id, record, context):
+    transcript, words = split_request(context[custom_id])
+    return check(record, transcript, words)
+
+
+SPEC = PassSpec(
+    name="vlog_summary",
+    data_dir=DATA_DIR,
+    parse=parse,
+    load_context=load_context,
+    postcheck=postcheck,
+    flagged_style="lines",
+    poll_interval=120,
+    retry_max_tokens=32000,
+)

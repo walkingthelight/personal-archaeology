@@ -15,7 +15,7 @@ Usage:
 
 Passes (modules in pa/passes/): essay_scoring, essay_draft, fiction_scoring, dtc, tag, treasuremap,
 treasuremap_dayone, facebook_tagging, facebook_essays_subfolder, facebook_vignette, resonance_production,
-resonance_smallmed, resonance_large_unit, resonance_large_unit_scaffold_test, resonance_new75 (prepared, not run). Facebook passes default to their
+resonance_smallmed, resonance_large_unit, resonance_large_unit_scaffold_test, resonance_new75 (prepared, not run), vlog_summary (vlog Pass 1; build requests with vlog_summary_build_requests.py, mechanical retry in vlog_summary_retry.py). Facebook passes default to their
 FULL run's files; use --requests/--state/--manifest/--parsed for the prototype/test-wave files.
 
 Needs: pip anthropic; ANTHROPIC_API_KEY (only for --apply / fetch).

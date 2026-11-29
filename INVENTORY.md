@@ -4,7 +4,7 @@
 
 Status values: `active`, `blocked`, `done` (re-runnable / one-shot / finished experiment), `paused`, `dormant`, `superseded`, `unfinished`. Statuses were assigned in the 2026-09-30 script review (see `docs/review/`) and are the owner's to adjust. **Paths:** `pa.paths` = reads locations from `pa/paths.py` (enforced by `tests/test_no_hardcoded_paths.py`); `hardcoded` would mean absolute paths in the code. `Needs:` is derived from the code (third-party imports, external programs, API key, Ollama, drives) and checked against the header.
 
-**281 scripts and modules** — 104 done, 102 active, 39 dormant, 23 paused, 7 unfinished, 3 blocked, 2 superseded, 1 ?.
+**284 scripts and modules** — 105 active, 104 done, 39 dormant, 23 paused, 7 unfinished, 3 blocked, 2 superseded, 1 ?.
 
 ## (no Project header)
 
@@ -96,6 +96,7 @@ Status values: `active`, `blocked`, `done` (re-runnable / one-shot / finished ex
 | `pa/passes/tag.py` | active | JTI Entry Tagging pass (catalog cards only): one call per card that tags it — category, quality scores, shape, motifs, provenance, lineage, status, persons — and proposes | ANTHROPIC_API_KEY | pa.paths |
 | `pa/passes/treasuremap.py` | active | LiveJournal treasure-map triage (Making Treasure Maps, seven-label taxonomy): one call covers a post and/or its comments, answered as `===POST:<id>===` / `===COMMENT:<id> | ANTHROPIC_API_KEY | pa.paths |
 | `pa/passes/treasuremap_dayone.py` | active | Day One treasure-map triage (second source under the same taxonomy): every call scores exactly one, already-known entry, so there is no ambiguity about which entry a bloc | ANTHROPIC_API_KEY | pa.paths |
+| `pa/passes/vlog_summary.py` | active | Vlog summary-card pass (Pass 1): one call per validated vlog transcript returns title, one line, topic blocks with exact quotes and span anchors, names, metadata, voice,  | ANTHROPIC_API_KEY | pa.paths |
 | `pa/paths.py` | active | Shared filesystem locations for Personal Archaeology scripts. | stdlib only (names, but does not require, the iCloud 'Sheet Music' folder and external drives NewSpare, M2_01 — mounted only while attached) | defines them |
 | `pa/same_source_merge.py` | active | Same-source essay merges (Addendum 6): the pure logic. | stdlib only | — |
 | `pa/snapshot_gate.py` | active | Snapshot gate (Carlos, 2026-10-14): scripts that edit cards in bulk (the handle-correction apply, the resonance write-back) must not run unless a recent snapshot that INC | stdlib only | pa.paths |
@@ -112,7 +113,9 @@ Status values: `active`, `blocked`, `done` (re-runnable / one-shot / finished ex
 
 | Script | Status | What it does | Needs | Paths |
 |---|---|---|---|---:|
+| `py scripts/vlog_summary_build_requests.py` | active (new 2026-11-29; dry-run default) | Build the Batch API requests for the vlog summary-card pass (Pass 1) over all validated vlog transcripts (1,105; sidecar `Archive Index/vlog_extraction_full/entries.jsonl | stdlib only (ANTHROPIC_API_KEY only for the pa_batch.py submit step it feeds) | pa.paths |
 | `py scripts/vlog_summary_pilot.py` | active (new 2026-11-29; dry-run default) | Pilot of the vlog summary-card pass (Pass 1) from `Phase 2 - Cataloguing - Journaling.md` ("Vlog exception and card format"). | pip: anthropic; ANTHROPIC_API_KEY | pa.paths |
+| `py scripts/vlog_summary_retry.py` | active (new 2026-11-29; dry-run default) | Mechanical retry for the vlog summary-card pass (Pass 1) after `pa_batch.py vlog_summary fetch`. | pip: anthropic; ANTHROPIC_API_KEY | pa.paths |
 
 ## Personal Archaeology — Day One
 
