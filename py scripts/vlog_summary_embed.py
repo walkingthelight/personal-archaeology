@@ -25,7 +25,7 @@ Usage:
 
 Project: Personal Archaeology — resonance (Journaling)
 Status: active (new 2026-11-29; dry-run default)
-Needs: Ollama (qwen3-embedding:4b)
+Needs: Ollama (qwen3-embedding:4b); imports a module that names ANTHROPIC_API_KEY, but this script makes no API call
 """
 import argparse
 import json

@@ -312,7 +312,7 @@ Status values: `active`, `blocked`, `done` (re-runnable / one-shot / finished ex
 
 | Script | Status | What it does | Needs | Paths |
 |---|---|---|---|---:|
-| `py scripts/vlog_summary_embed.py` | active (new 2026-11-29; dry-run default) | Resonance step 1 for the Journaling summary cards: embed each vlog summary card in pieces, locally, with the same model as the idea cards (Ollama qwen3-embedding:4b, 2560 | Ollama (qwen3-embedding:4b) | pa.paths |
+| `py scripts/vlog_summary_embed.py` | active (new 2026-11-29; dry-run default) | Resonance step 1 for the Journaling summary cards: embed each vlog summary card in pieces, locally, with the same model as the idea cards (Ollama qwen3-embedding:4b, 2560 | Ollama (qwen3-embedding:4b); imports a module that names ANTHROPIC_API_KEY, but this script makes no API call | pa.paths |
 | `py scripts/vlog_summary_find_candidates.py` | active (new 2026-11-29; dry-run default) | Resonance step 2 for the Journaling summary cards: shortlist candidate pairs from the local vectors (`vlog_summary_embeddings.jsonl`, from vlog_summary_embed.py, and the  | pip: numpy | pa.paths |
 
 ## Personal Archaeology — resonance (Phase B)
