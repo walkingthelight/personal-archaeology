@@ -4,7 +4,7 @@
 
 Status values: `active`, `blocked`, `done` (re-runnable / one-shot / finished experiment), `paused`, `dormant`, `superseded`, `unfinished`. Statuses were assigned in the 2026-09-30 script review (see `docs/review/`) and are the owner's to adjust. **Paths:** `pa.paths` = reads locations from `pa/paths.py` (enforced by `tests/test_no_hardcoded_paths.py`); `hardcoded` would mean absolute paths in the code. `Needs:` is derived from the code (third-party imports, external programs, API key, Ollama, drives) and checked against the header.
 
-**287 scripts and modules** — 108 active, 104 done, 39 dormant, 23 paused, 7 unfinished, 3 blocked, 2 superseded, 1 ?.
+**289 scripts and modules** — 110 active, 104 done, 39 dormant, 23 paused, 7 unfinished, 3 blocked, 2 superseded, 1 ?.
 
 ## (no Project header)
 
@@ -307,6 +307,13 @@ Status values: `active`, `blocked`, `done` (re-runnable / one-shot / finished ex
 | `py scripts/rename_kebab_card_filenames.py` | done (one-shot, executed) | Carlos, 2026-09-08: rename every card whose filename uses dashes in place of spaces (kebab-case slug, e.g. | stdlib only | pa.paths |
 | `py scripts/writings_fuller_draft_rewrite.py` | done (one-shot, executed) | Mechanical scaffold for `Writings Fuller-Draft Rewrite — Spec for Code.md` (Desktop, 2026-09-08). | pip: anthropic; ANTHROPIC_API_KEY | pa.paths |
 | `py scripts/writings_merge_write.py` | done (one-shot, executed) | Writings ingestion Step 1 hand-off: the dedup work (Steps 0-1b, adjudication closed 2026-09-06) found ~72 existing archive cards that have a Writings-archive file as an * | stdlib only | pa.paths |
+
+## Personal Archaeology — resonance (Journaling)
+
+| Script | Status | What it does | Needs | Paths |
+|---|---|---|---|---:|
+| `py scripts/vlog_summary_embed.py` | active (new 2026-11-29; dry-run default) | Resonance step 1 for the Journaling summary cards: embed each vlog summary card in pieces, locally, with the same model as the idea cards (Ollama qwen3-embedding:4b, 2560 | Ollama (qwen3-embedding:4b) | pa.paths |
+| `py scripts/vlog_summary_find_candidates.py` | active (new 2026-11-29; dry-run default) | Resonance step 2 for the Journaling summary cards: shortlist candidate pairs from the local vectors (`vlog_summary_embeddings.jsonl`, from vlog_summary_embed.py, and the  | pip: numpy | pa.paths |
 
 ## Personal Archaeology — resonance (Phase B)
 
