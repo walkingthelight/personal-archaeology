@@ -28,7 +28,7 @@ Not written as Journaling cards:
     `Archive Index/vlog_summary_full/Conversations/<name>/` (Carlos, 2026-11-29: not a journaling
     entry; likely future work), never in Catalog;
   * entries with no usable record, or with problems a retry could still fix (an inexact quote, a missing
-    idea quote, a block with no quote, too few quotes; a bad span anchor alone does not hold a card): listed in the report as held for review. Accepted
+    idea quote, a block with no quote; a bad span anchor alone, or a few quotes under the minimum, does not hold a card): listed in the report as held for review. Accepted
     notes (summary over its length band, titles over 10 words) do not hold a card.
 
 Inputs: the batch result (`vlog_summary_parsed.json`, after fetch and retry) or, with
@@ -179,7 +179,7 @@ def main():
             continue
         # A span anchor only locates a passage for later segmentation; it is not shown on the card. A card is held
         # for a bad quote, not for a bad anchor (the anchor problem is kept in the card's Cataloguing Notes).
-        fix = [p for p in vretry.retryable(item["problems"]) if "span_start" not in p and "span_end" not in p]
+        fix = [p for p in vretry.retryable(item["problems"]) if "span_start" not in p and "span_end" not in p and " quotes, need " not in p]   # a few quotes under the 1-per-400-words minimum is a note, not a hold (Carlos, 2026-11-29)
         if fix and not args.include_held:
             held.append((item, fix))
             continue
