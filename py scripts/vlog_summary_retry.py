@@ -18,13 +18,15 @@ Two kinds of target:
 Not retried (accepted by Carlos 2026-11-29): summaries over their length band, titles over 10
 words. Those stay flagged.
 
-Dry run by default: counts the targets by problem type and estimates the cost. --apply makes the
-real-time calls (spends credits; a few at a time) and writes the merged file after backing the
-old one up.
+Runs through the Batch API (half price; Carlos, 2026-11-29): `--submit --apply` sends one batch of
+retry requests, `--fetch` collects it, applies the "fewer problems" rule and writes the merged
+file after backing the old one up. Dry run by default: counts the targets by problem type and
+estimates the cost.
 
 Usage:
-    python3 "py scripts/vlog_summary_retry.py"             # dry run
-    python3 "py scripts/vlog_summary_retry.py" --apply
+    python3 "py scripts/vlog_summary_retry.py"                    # dry run: targets and estimate
+    python3 "py scripts/vlog_summary_retry.py" --submit --apply   # submit the retry batch (spends credits)
+    python3 "py scripts/vlog_summary_retry.py" --fetch            # poll, merge, write
 
 Project: Personal Archaeology — Cataloguing (Journaling, vlog)
 Status: active (new 2026-11-29; dry-run default)
@@ -36,16 +38,17 @@ import re
 import shutil
 import sys
 from collections import Counter
-from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))  # repo root, for `pa`
 from pa import models  # noqa: E402
-from pa.batch.runner import message_text  # noqa: E402
+from pa.batch.runner import iter_results, message_text, wait_for_batch  # noqa: E402
 from pa.passes import vlog_summary as vs  # noqa: E402
 
 PARSED = vs.SPEC.parsed_path
 REQUESTS = vs.DATA_DIR / "vlog_summary_requests.json"
+RETRY_REQUESTS = vs.DATA_DIR / "vlog_summary_retry_requests.json"
+RETRY_STATE = vs.DATA_DIR / "vlog_summary_retry_batch_state.json"
 ACCEPTED = re.compile(r"^(summary is \d+ words|title has (\d+) words)")   # length and title notes are accepted
 
 
@@ -79,21 +82,62 @@ def retry_messages(original_messages, record, problems):
         {"role": "user", "content": note}]
 
 
-def retry_one(client, request, record, problems):
+def build_request(request, record, problems):
     params = dict(request["params"])
     params["messages"] = retry_messages(params["messages"], record, problems)
     params["max_tokens"] = vs.SPEC.retry_max_tokens or params["max_tokens"]
-    resp = client.messages.create(**params)
-    return message_text(resp), resp.usage
+    return {"custom_id": request["custom_id"], "params": params}
+
+
+def merge(data, requests, replies):
+    """Apply the "fewer retryable problems" rule. replies: {custom_id: reply text}. Returns counts."""
+    fixed = improved = same = failed = 0
+    for cid, text in replies.items():
+        rec, probs = vs.parse(text)
+        if rec is None:
+            failed += 1
+            continue
+        transcript, words = vs.split_request(requests[cid]["params"]["messages"][0]["content"])
+        probs = vs.check(rec, transcript, words)
+        before, after = retryable(data["flagged"].get(cid, [])), retryable(probs)
+        if len(after) < len(before):
+            data["parsed"][cid] = rec
+            if probs:
+                data["flagged"][cid] = probs
+                improved += 1
+            else:
+                data["flagged"].pop(cid, None)
+                fixed += 1
+        else:
+            same += 1
+    return {"fixed": fixed, "improved": improved, "no better": same, "unusable reply": failed}
 
 
 def main():
-    ap = argparse.ArgumentParser(description="Mechanical retry for flagged vlog summaries; dry run unless --apply.")
-    ap.add_argument("--apply", action="store_true", help="make the real-time retry calls and write the merged file")
-    ap.add_argument("--workers", type=int, default=4)
+    ap = argparse.ArgumentParser(description="Mechanical retry for flagged vlog summaries (Batch API); dry run unless --apply.")
+    ap.add_argument("--submit", action="store_true", help="build and submit the retry batch (with --apply)")
+    ap.add_argument("--fetch", action="store_true", help="poll the retry batch, merge the improved records, write the parsed file")
+    ap.add_argument("--apply", action="store_true", help="with --submit: actually create the batch (spends credits)")
+    ap.add_argument("--no-wait", action="store_true", help="with --fetch: check status once")
     args = ap.parse_args()
     data = json.loads(PARSED.read_text(encoding="utf-8"))
     requests = {r["custom_id"]: r for r in json.loads(REQUESTS.read_text(encoding="utf-8"))}
+
+    if args.fetch:
+        import anthropic
+        client = anthropic.Anthropic()
+        state = json.loads(RETRY_STATE.read_text(encoding="utf-8"))
+        if not wait_for_batch(client, state["batch_id"], 120, args.no_wait):
+            return
+        replies = {cid: message_text(msg) for cid, t, msg in iter_results(client, state["batch_id"]) if msg is not None}
+        shutil.copy(PARSED, PARSED.with_suffix(".pre-retry.json"))
+        counts = merge(data, requests, replies)
+        PARSED.write_text(json.dumps(data, ensure_ascii=False, indent=2), encoding="utf-8")
+        print(f"replies {len(replies)} of {state['request_count']}; {counts}")
+        print(f"flagged now {len(data['flagged'])}; retryable still {sum(bool(retryable(p)) for p in data['flagged'].values())}")
+        print(f"wrote {PARSED} (previous copy: {PARSED.with_suffix('.pre-retry.json').name})")
+        return
+
     targets = {cid: retryable(p) for cid, p in data["flagged"].items() if retryable(p)}
     kinds = Counter(kind(p) for ps in targets.values() for p in ps)
     print(f"parsed {len(data['parsed'])}; flagged {len(data['flagged'])}; retryable flagged {len(targets)}; "
@@ -102,50 +146,19 @@ def main():
         print(f"  {n:>5}  {k}")
     est_in = sum(len(json.dumps(requests[c]["params"]["messages"])) // 4 + len(requests[c]["params"]["system"]) // 4 + 3000 for c in targets)
     est_out = len(targets) * 3500
-    print(f"estimate (real-time, standard price): ${est_in / 1e6 * 2 + est_out / 1e6 * 10:.2f} for {len(targets)} call(s)")
-    if not args.apply:
-        print("DRY RUN - nothing sent. Re-run with --apply.")
+    print(f"estimate at the batch rate: ${(est_in / 1e6 * 2 + est_out / 1e6 * 10) * 0.5:.2f} for {len(targets)} request(s)")
+    if not (args.submit and args.apply):
+        print("DRY RUN - nothing sent. Re-run with --submit --apply.")
         return
+    reqs = [build_request(requests[c], data["parsed"][c], targets[c]) for c in sorted(targets)]
+    RETRY_REQUESTS.write_text(json.dumps(reqs, ensure_ascii=False), encoding="utf-8")
     import anthropic
-    client = anthropic.Anthropic(timeout=600.0, max_retries=2)
-    shutil.copy(PARSED, PARSED.with_suffix(".pre-retry.json"))
-
-    def work(cid):
-        try:
-            text, usage = retry_one(client, requests[cid], data["parsed"][cid], targets[cid])
-            rec, probs = vs.parse(text)
-            if rec is None:
-                return cid, None, probs, usage
-            transcript, words = vs.split_request(requests[cid]["params"]["messages"][0]["content"])
-            return cid, rec, vs.check(rec, transcript, words), usage
-        except Exception as e:
-            return cid, None, [f"retry call failed: {e!r}"], None
-
-    fixed = improved = worse = failed = 0
-    tin = tout = 0
-    with ThreadPoolExecutor(max_workers=args.workers) as ex:
-        for cid, rec, probs, usage in ex.map(work, sorted(targets)):
-            if usage:
-                tin += usage.input_tokens
-                tout += usage.output_tokens
-            if rec is None:
-                failed += 1
-                continue
-            before, after = retryable(data["flagged"][cid]), retryable(probs)
-            if len(after) < len(before):
-                data["parsed"][cid] = rec
-                if probs:
-                    data["flagged"][cid] = probs
-                    improved += 1
-                else:
-                    data["flagged"].pop(cid, None)
-                    fixed += 1
-            else:
-                worse += 1
-    PARSED.write_text(json.dumps(data, ensure_ascii=False, indent=2), encoding="utf-8")
-    print(f"fixed {fixed}; improved {improved}; no better {worse}; call failed {failed}; "
-          f"tokens in {tin:,} out {tout:,} = ${tin / 1e6 * 2 + tout / 1e6 * 10:.2f}")
-    print(f"wrote {PARSED} (previous copy: {PARSED.with_suffix('.pre-retry.json').name})")
+    from anthropic.types.message_create_params import MessageCreateParamsNonStreaming
+    from anthropic.types.messages.batch_create_params import Request
+    batch = anthropic.Anthropic().messages.batches.create(requests=[
+        Request(custom_id=r["custom_id"], params=MessageCreateParamsNonStreaming(**r["params"])) for r in reqs])
+    RETRY_STATE.write_text(json.dumps({"batch_id": batch.id, "request_count": len(reqs)}, indent=2), encoding="utf-8")
+    print(f"Batch created: {batch.id} ({len(reqs)} requests); wrote {RETRY_STATE.name}")
 
 
 if __name__ == "__main__":

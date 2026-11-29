@@ -81,5 +81,22 @@ class Retry(unittest.TestCase):
         self.assertFalse(json.loads(msgs[1]["content"])["idea"])      # the model's own flag, not the derived one
 
 
+class Merge(unittest.TestCase):
+    def test_a_retry_replaces_the_record_only_when_it_has_fewer_problems(self):
+        good, _ = vs.parse(reply())
+        bad = json.loads(reply())
+        bad["blocks"][0]["quotes"] = ["invented line"]
+        bad_rec, _ = vs.parse(json.dumps(bad))
+        content = f"Entry date and time: 2024-01-01\nWord count: 25\n\nTranscript:\n{TRANSCRIPT}"
+        requests = {"c": {"custom_id": "c", "params": {"messages": [{"role": "user", "content": content}]}}}
+        data = {"parsed": {"c": bad_rec}, "flagged": {"c": ["block 0: quote not an exact substring: 'invented line'"]}}
+        counts = r.merge(data, requests, {"c": reply()})
+        self.assertEqual(counts["fixed"] + counts["improved"], 1)
+        self.assertEqual(r.retryable(data["flagged"].get("c", [])), [])
+        again = r.merge(data, requests, {"c": json.dumps(bad)})              # a worse retry changes nothing
+        self.assertEqual(again["no better"], 1)
+        self.assertEqual(data["parsed"]["c"]["blocks"][0]["quotes"], good["blocks"][0]["quotes"])
+
+
 if __name__ == "__main__":
     unittest.main()

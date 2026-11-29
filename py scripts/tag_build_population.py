@@ -135,7 +135,7 @@ def collect_md_cards():
 
 def ids_from_md_files():
     hits = {}
-    for path in sorted(IDEAS_DIR.rglob("*.md")):
+    for path in sorted([_p for _p in IDEAS_DIR.rglob("*.md") if _p.relative_to(IDEAS_DIR).parts[0] != "Journaling"]):
         text = path.read_text(encoding="utf-8")
         for m in BACKTICK_ID_RE.finditer(text):
             pid = int(m.group(1))

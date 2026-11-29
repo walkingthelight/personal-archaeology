@@ -99,7 +99,7 @@ def card_uid_and_idea_date(rel_path):
 
 def build_new_cards_set():
     new_cards = set()
-    for p in CATALOG.rglob("*.md"):
+    for p in [_p for _p in CATALOG.rglob("*.md") if _p.relative_to(CATALOG).parts[0] != "Journaling"]:
         text = p.read_text(encoding="utf-8", errors="replace")
         if re.search(r"Card Created Date:\s*2026-09-22", text):
             new_cards.add(str(p.relative_to(CATALOG)))
@@ -121,7 +121,7 @@ def main():
     print(f"  {len(groups)} groups, {sum(len(g['card_uids']) for g in groups)} cards")
     # need card paths, not just uids -- reverse-lookup via card_uid_index
     uid_to_path = {}
-    for p in CATALOG.rglob("*.md"):
+    for p in [_p for _p in CATALOG.rglob("*.md") if _p.relative_to(CATALOG).parts[0] != "Journaling"]:
         text = p.read_text(encoding="utf-8", errors="replace")
         m = re.search(r"Card UID:\s*(\S+)", text)
         if m:

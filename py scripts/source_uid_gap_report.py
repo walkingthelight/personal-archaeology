@@ -49,7 +49,7 @@ def main():
     if OUT.exists() and not args.force:
         print("output exists; use --force")
         return 1
-    cards = {str(f.relative_to(paths.CATALOG)): f.read_text(encoding="utf-8") for f in paths.CATALOG.rglob("*.md")}
+    cards = {str(f.relative_to(paths.CATALOG)): f.read_text(encoding="utf-8") for f in [_p for _p in paths.CATALOG.rglob("*.md") if _p.relative_to(paths.CATALOG).parts[0] != "Journaling"]}
     rows, total = gap_lines(cards)
     old = [r for r in rows if r[1] != "unknown" and r[1] <= CUTOFF]
     new = [r for r in rows if r[1] == "unknown" or r[1] > CUTOFF]

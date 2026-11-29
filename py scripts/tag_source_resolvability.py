@@ -137,7 +137,7 @@ def compute_601():
 
 def title_index():
     exact, norm, stem = defaultdict(list), defaultdict(list), defaultdict(list)
-    for p in IDEAS.rglob("*.md"):
+    for p in [_p for _p in IDEAS.rglob("*.md") if _p.relative_to(IDEAS).parts[0] != "Journaling"]:
         rel = str(p.relative_to(IDEAS))
         m = H1_RE.search(p.read_text(encoding="utf-8", errors="replace"))
         if m:

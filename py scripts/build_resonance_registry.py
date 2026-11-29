@@ -117,7 +117,7 @@ def build_title_index():
     """H1 title -> [relative paths]. Also a normalized-title -> [paths] map."""
     exact = defaultdict(list)
     norm = defaultdict(list)
-    for p in IDEAS.rglob("*.md"):
+    for p in [_p for _p in IDEAS.rglob("*.md") if _p.relative_to(IDEAS).parts[0] != "Journaling"]:
         rel = str(p.relative_to(IDEAS))
         m = H1_RE.search(p.read_text(encoding="utf-8", errors="replace"))
         if not m:
@@ -212,7 +212,7 @@ def extract(exact_idx, norm_idx, path_to_uid):
     stats = defaultdict(int)
     item_positions = defaultdict(int)
     norm_keys = list(norm_idx)
-    for p in sorted(IDEAS.rglob("*.md")):
+    for p in sorted([_p for _p in IDEAS.rglob("*.md") if _p.relative_to(IDEAS).parts[0] != "Journaling"]):
         rel = str(p.relative_to(IDEAS))
         text = p.read_text(encoding="utf-8", errors="replace")
         connections = []
@@ -292,7 +292,7 @@ def reconcile(rows):
                 norm_targets.add(norm_title(t["target_title"]))
         reg[r["card_path"]] = norm_targets
     live_by_name = defaultdict(list)
-    for p in IDEAS.rglob("*.md"):
+    for p in [_p for _p in IDEAS.rglob("*.md") if _p.relative_to(IDEAS).parts[0] != "Journaling"]:
         live_by_name[p.name].append(str(p.relative_to(IDEAS)))
 
     missing = []

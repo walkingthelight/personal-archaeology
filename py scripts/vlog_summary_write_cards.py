@@ -38,10 +38,10 @@ DRY RUN BY DEFAULT: prints what would be written (counts, folders, collisions, h
 sample card path) and writes nothing. --apply writes the cards and the registry. `--dest` writes
 the cards somewhere else (for review) without touching the registry.
 
-WARNING before the first --apply into the real Catalog: about 33 existing scripts read every .md
-under Catalog (tagging, resonance, dedup, same-source merge, snapshot gate, mint_card_uids ...)
-without checking `Category:`. They would pick the summary cards up as idea cards unless they are
-made to skip `Category: Journaling`. See Phase 2 - Cataloguing - Journaling.md.
+Guard (2026-11-29): the scripts that read every .md under Catalog now skip `Catalog/Journaling/`, so
+summary cards are not picked up as idea cards (tests/test_catalog_guard.py keeps it that way). The
+two snapshot files are exempt on purpose: a backup must include the Journaling cards. Summary cards are
+not in card_uid_index.jsonl (mint_card_uids.py skips them); their UIDs are in vlog_summary_cards.jsonl.
 
 Usage:
     python3 "py scripts/vlog_summary_write_cards.py"                       # dry run on the batch result

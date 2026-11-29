@@ -48,7 +48,7 @@ def main():
     ap.add_argument("--apply", action="store_true")
     args = ap.parse_args()
 
-    cards = sorted(IDEAS_DIR.rglob("*.md"))
+    cards = sorted([_p for _p in IDEAS_DIR.rglob("*.md") if _p.relative_to(IDEAS_DIR).parts[0] != "Journaling"])
     print(f"Found {len(cards)} cards under {IDEAS_DIR}")
 
     index = []

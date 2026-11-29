@@ -128,7 +128,7 @@ def parse_adjudication():
 # ------------------------------------------------------------- card resolving
 def build_card_index():
     by_rel, by_name = {}, defaultdict(list)
-    for p in IDEAS.rglob("*.md"):
+    for p in [_p for _p in IDEAS.rglob("*.md") if _p.relative_to(IDEAS).parts[0] != "Journaling"]:
         rel = str(p.relative_to(IDEAS))
         by_rel[rel] = p
         by_name[p.name].append(rel)

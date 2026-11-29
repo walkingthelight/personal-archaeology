@@ -73,7 +73,7 @@ def with_provenance(detailed_description, source, raw_date):
 
 
 def real_md_stems():
-    return {p.stem for p in IDEAS_DIR.rglob("*.md")}
+    return {p.stem for p in [_p for _p in IDEAS_DIR.rglob("*.md") if _p.relative_to(IDEAS_DIR).parts[0] != "Journaling"]}
 
 
 def top_level_from_category(category):

@@ -50,7 +50,7 @@ def main():
                                     .read_text(encoding="utf-8"))}
 
     edits, skipped, notfound = [], [], []
-    for p in sorted(IDEAS.rglob("*.md")):
+    for p in sorted([_p for _p in IDEAS.rglob("*.md") if _p.relative_to(IDEAS).parts[0] != "Journaling"]):
         m = FNAME_HASH_RE.search(p.name)
         if not m:
             continue

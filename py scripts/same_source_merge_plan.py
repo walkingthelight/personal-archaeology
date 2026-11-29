@@ -259,7 +259,7 @@ def main():
     # --- Step 5: retarget other cards' notes; carry connection notes (D1)
     retargets, dup_targets = {}, []
     all_cards = {}
-    for f in sorted(CAT.rglob("*.md")):
+    for f in sorted([_p for _p in CAT.rglob("*.md") if _p.relative_to(CAT).parts[0] != "Journaling"]):
         rel = str(f.relative_to(CAT))
         all_cards[rel] = f
     titles_to_paths = {}
@@ -375,7 +375,7 @@ def main():
     inventory_hits = [p["older"]["title"] for p in ready if p["older"]["title"] in inv_text]
 
     # --- archive count
-    live_files = sum(1 for _ in CAT.rglob("*.md"))
+    live_files = sum(1 for _ in [_p for _p in CAT.rglob("*.md") if _p.relative_to(CAT).parts[0] != "Journaling"])
     count = {"card_uid_index_rows": len(uid_by_path), "files_on_disk": live_files, "expected_before": EXPECTED_BEFORE,
              "expected_after": EXPECTED_AFTER, "removals": len(ready)}
     count_ok, count_msg = ssm.count_check(len(uid_by_path), len(ready), EXPECTED_AFTER, len(uid_by_path) - len(ready))

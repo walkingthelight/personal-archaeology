@@ -119,5 +119,5 @@ SPEC = PassSpec(
     postcheck=postcheck,
     flagged_style="lines",
     poll_interval=120,
-    retry_max_tokens=32000,
+    retry_max_tokens=20000,
 )

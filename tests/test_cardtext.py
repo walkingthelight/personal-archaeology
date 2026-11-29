@@ -63,7 +63,7 @@ class CardText(unittest.TestCase):
 
     def test_strip_equals_production_function_on_live_cards(self):
         from model_selection_test import strip_extra_open_questions as old
-        cards = sorted(paths.CATALOG.rglob("*.md"))
+        cards = sorted([_p for _p in paths.CATALOG.rglob("*.md") if _p.relative_to(paths.CATALOG).parts[0] != "Journaling"])
         if not cards:
             self.skipTest("no live catalog")
         diffs = [c for c in cards if old(c.read_text(encoding="utf-8")) != cardtext.strip_open_questions_beyond(c.read_text(encoding="utf-8"))]

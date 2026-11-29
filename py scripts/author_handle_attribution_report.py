@@ -78,7 +78,7 @@ def main():
         print("output exists; use --force")
         return 1
     cards, scanned = [], 0
-    for f in sorted(paths.CATALOG.rglob("*.md")):
+    for f in sorted([_p for _p in paths.CATALOG.rglob("*.md") if _p.relative_to(paths.CATALOG).parts[0] != "Journaling"]):
         scanned += 1
         r = scan_card(f.read_text(encoding="utf-8"))
         if r:
