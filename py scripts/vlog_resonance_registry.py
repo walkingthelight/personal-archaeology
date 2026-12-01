@@ -15,6 +15,10 @@ vlog resonance registry (`Archive Index/vlog_resonance_registry.jsonl`), applyin
             replaces the model's quotes when they then verify (`repaired: manual`);
             a confirm whose two quotes were only in the wrong order is repaired by swapping them and kept when
             the swapped quotes then verify (`repaired: swapped-quotes`)
+            a quote the model altered (a word dropped or added, a quotation mark) is replaced by the text's own words
+            when a passage of the text matches at 90% or better and the change does not flip a negation
+            (`repaired: snapped-quote`); identical quotes in two items (the same sentence in both texts) are kept
+            as "recurs" like near-identical ones;
   held      low confidence (`low-confidence`);
             a part-card pair where the idea card already cites the passage's own vlog (`same-source`);
             every other quote failure stays out (`quote-failure:<class>`)
@@ -45,6 +49,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))  # repo root, for `
 from pa import paths  # noqa: E402
 from pa.passes import resonance_quotes as rq  # noqa: E402
 from pa.passes import vlog_resonance as vr  # noqa: E402
+from pa.passes import vlog_summary as vs  # noqa: E402
 
 OUT = paths.ARCHIVE_INDEX / "vlog_resonance_registry.jsonl"
 NEAR_IDENTICAL = 0.85
@@ -56,6 +61,26 @@ def quote_similarity(a, b):
     return difflib.SequenceMatcher(None, rq.normalize_quote(a), rq.normalize_quote(b)).ratio()
 
 
+def snap_quote(q, text):
+    """The text's own words for a quote the model altered, or None (no passage at 90%, or a negation changed)."""
+    w = vs.nearest_window(q, text, 0.9)
+    return w if w and vs._neg(w) == vs._neg(q) else None
+
+
+def try_snap(qa, qb, texts):
+    """-> (qa, qb) with each altered quote replaced by the text's own words, or None when one cannot be."""
+    out = []
+    for q, t in zip((qa, qb), texts):
+        if rq.contains(t, q):
+            out.append(q)
+            continue
+        w = snap_quote(q, t)
+        if w is None:
+            return None
+        out.append(w)
+    return tuple(out)
+
+
 def decide(rec, texts, card_cites_own_vlog):
     """-> (status, reason, quote_a, quote_b, repaired). `texts` are the two sent texts in member order."""
     qa, qb, repaired = rec["quote_a"], rec["quote_b"], None
@@ -65,6 +90,12 @@ def decide(rec, texts, card_cites_own_vlog):
     if cls == "quotes-swapped":
         if rq.classify(qb, qa, texts[0], texts[1])["classification"] == "verified":
             qa, qb, repaired, cls = qb, qa, "swapped-quotes", "verified"
+    if cls == "identical-quotes" and all(rq.contains(t, qa) for t in texts):
+        cls = "verified"             # the same sentence stands in both items: recurrence, kept below as "recurs"
+    elif cls in ("quote-unverified", "invalid-length", "quotes-swapped"):
+        fixed = try_snap(qa, qb, texts)
+        if fixed and rq.classify(fixed[0], fixed[1], texts[0], texts[1])["classification"] in ("verified", "identical-quotes"):
+            qa, qb, repaired, cls = fixed[0], fixed[1], "snapped-quote", "verified"
     if cls != "verified":
         return "held", f"quote-failure:{cls}", qa, qb, None
     if rec["confidence"] == "low":

@@ -128,8 +128,8 @@ class RegistryRules(unittest.TestCase):
         self.assertEqual(out["classification"], "verified")
 
     def test_other_quote_failures_stay_out(self):
-        self.assertEqual(reg.decide(self.rec("quote-unverified", "high"), [self.A, self.B], False)[:2],
-                         ("held", "quote-failure:quote-unverified"))
+        r = self.rec("quote-unverified", "high", qa="Nothing like this sentence appears anywhere in the first text at all.", qb=self.B)
+        self.assertEqual(reg.decide(r, [self.A, self.B], False)[:2], ("held", "quote-failure:quote-unverified"))
 
 
 import vlog_resonance_write_cards as wc  # noqa: E402
@@ -195,3 +195,27 @@ class ManualIdeas(unittest.TestCase):
     def test_note_shown(self):
         out = wc.render_ideas([("Essays/X/Idea.md", [2], "added by hand")])
         self.assertIn("matches this entry's Part 2 (added by hand)", out)
+
+
+class SnapAndIdentical(unittest.TestCase):
+    TEXT_A = "So I told him that the whole thing has nothing to do with Scott's qualities or his personality at all, honestly."
+    TEXT_B = "Her silence only worked because she never rushed in to explain or soften it afterward."
+
+    def test_altered_quote_is_replaced_by_the_text(self):
+        model = "it has nothing to do with Scott's qualities or his personality at all, honestly."   # 'it' for 'the whole thing'
+        fixed = reg.try_snap(model, self.TEXT_B, [self.TEXT_A, self.TEXT_B])
+        self.assertIsNotNone(fixed)
+        self.assertTrue(rq.contains(self.TEXT_A, fixed[0]))
+
+    def test_negation_change_is_not_snapped(self):
+        model = "So I told him that the whole thing has something to do with Scott's qualities or his personality at all, honestly."
+        text = self.TEXT_A.replace("has nothing", "has not anything")
+        self.assertIsNone(reg.snap_quote(model.replace("something", "nothing"), text.replace("nothing", "something")))
+
+    def test_identical_quote_present_in_both_texts_is_kept_as_recurs(self):
+        r = {"classification": "identical-quotes", "confidence": "high", "quote_a": self.TEXT_B, "quote_b": self.TEXT_B}
+        self.assertEqual(reg.decide(r, [self.TEXT_B, self.TEXT_B], False)[:2], ("kept", "near-identical"))
+
+    def test_identical_quote_missing_from_one_text_is_held(self):
+        r = {"classification": "identical-quotes", "confidence": "high", "quote_a": self.TEXT_B, "quote_b": self.TEXT_B}
+        self.assertEqual(reg.decide(r, [self.TEXT_A, self.TEXT_B], False)[:2], ("held", "quote-failure:identical-quotes"))
