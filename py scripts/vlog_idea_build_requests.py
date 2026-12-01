@@ -6,11 +6,11 @@ Build the Batch API requests for the vlog Idea-card pass (Pass 2) over every vlo
 One request per entry. The system prompt is read verbatim from the signed-off file
 `Briefs and Documentation/Vlog Idea Card Prompt - DRAFT for sign-off.md` (between "## System prompt" and "## Open decisions");
 the user message is the entry date, the transcript, the idea types the Summary pass assigned with the quote it attached to each
-(the two monologue types are left out), and the name corrections whose variant appears in this transcript (high confidence,
+(`monologue: talking` is left out), and the name corrections whose variant appears in this transcript (high confidence,
 prose-safe only: `names_apply_to_cards.body_safe`).
 
-Writes under `Archive Index/vlog_idea/`: vlog_idea_requests.json (all but the pilot), vlog_idea_pilot_requests.json (about 14
-entries across the idea types, fixed seed), vlog_idea_manifest.json (all). Then:
+Writes under `Archive Index/vlog_idea/`: vlog_idea_requests.json (all but the pilot), vlog_idea_pilot_requests.json (the 15-entry
+pilot, written once), vlog_idea_manifest.json (all). Then:
     python3 "py scripts/pa_batch.py" vlog_idea submit --requests vlog_idea_pilot_requests.json --state vlog_idea_pilot_state.json [--apply]
     python3 "py scripts/pa_batch.py" vlog_idea fetch --state vlog_idea_pilot_state.json --parsed vlog_idea_pilot_parsed.json
     python3 "py scripts/pa_batch.py" vlog_idea submit [--apply]       # the rest, after the pilot is read
@@ -37,7 +37,7 @@ import names_apply_to_cards as na  # noqa: E402
 
 PROMPT = paths.ARCHIVE / "Briefs and Documentation" / "Vlog Idea Card Prompt - DRAFT for sign-off.md"
 MAX_TOKENS = 20000
-MONOLOGUE = {"monologue: theatrical", "monologue: talking"}      # proto-essay is kept: it files under Odds and Ends
+MONOLOGUE = {"monologue: talking"}      # theatrical monologues are kept (Fiction / Theatrical Monologue), so is proto-essay
 MUST_CONTAIN = ("ONE CARD PER DISTINCT IDEA", "===NO CARD===", "source_start", "NAME CORRECTIONS", "Only Carlos's own words count")
 PILOT_SEED, PILOT_PLAN = 20261130, (("essay-worthy", "clear", 2), ("essay-worthy", "uncertain", 2), ("vignette", None, 2),
                                     ("premise", None, 2), ("story-idea", None, 1), ("character-concept", None, 1),
@@ -105,7 +105,8 @@ def main():
     manifest = json.loads(vs.SPEC.manifest_path.read_text(encoding="utf-8"))
     rules, _ = na.load_rules()
     requests, man = build(parsed, manifest, lambda rel: (paths.RAW_SOURCE_DATA / rel).read_text(encoding="utf-8"), rules, system)
-    pilot = set(pilot_ids(man))
+    pilot_file = vi.DATA_DIR / "vlog_idea_pilot_requests.json"
+    pilot = {r["custom_id"] for r in json.loads(pilot_file.read_text(encoding="utf-8"))} if pilot_file.exists() else set(pilot_ids(man))
     chars = [len(r["params"]["messages"][0]["content"]) for r in requests]
     sys_tok = len(system) // 4
     inp = sum(sys_tok + c // 4 for c in chars)
@@ -118,7 +119,8 @@ def main():
         print("\nDRY RUN - nothing written. Re-run with --apply.")
         return
     vi.DATA_DIR.mkdir(parents=True, exist_ok=True)
-    (vi.DATA_DIR / "vlog_idea_pilot_requests.json").write_text(json.dumps([r for r in requests if r["custom_id"] in pilot], ensure_ascii=False), encoding="utf-8")
+    if not pilot_file.exists():                  # the pilot that was run stays exactly as it was sent
+        pilot_file.write_text(json.dumps([r for r in requests if r["custom_id"] in pilot], ensure_ascii=False), encoding="utf-8")
     vi.SPEC.requests_path.write_text(json.dumps([r for r in requests if r["custom_id"] not in pilot], ensure_ascii=False), encoding="utf-8")
     vi.SPEC.manifest_path.write_text(json.dumps(man, ensure_ascii=False, indent=1), encoding="utf-8")
     print(f"\nWrote requests, pilot and manifest to {vi.DATA_DIR}")

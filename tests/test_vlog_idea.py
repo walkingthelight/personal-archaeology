@@ -33,9 +33,8 @@ class Idea(unittest.TestCase):
     def test_parse_flags_missing_field_and_too_many(self):
         rec, probs = vi.parse(block().replace("open_question_3: q3?\n", ""))
         self.assertTrue(any("missing" in p for p in probs))
-        rec, probs = vi.parse("".join(block(i, confidence=c) for i, c in enumerate(["low", "high", "medium", "high", "low"], 1)))
-        self.assertEqual((len(rec["cards"]), len(rec["extra_cards"])), (4, 1))
-        self.assertEqual(rec["extra_cards"][0]["confidence"], "low")
+        rec, probs = vi.parse("".join(block(i) for i in range(1, 7)))       # no card limit: six cards are fine
+        self.assertEqual((len(rec["cards"]), probs), (6, []))
 
     def test_clean_card_passes(self):
         card = vi.parse(block())[0]["cards"][0]
@@ -67,13 +66,14 @@ class Idea(unittest.TestCase):
         self.assertEqual(card["source_start"], "So here's a thing I noticed")
         self.assertEqual(vi.check_card(card, T), [])
 
-    def test_pointers_leave_out_monologue_and_keep_proto_essay(self):
-        rec = {"idea_types": ["essay-worthy", "monologue: talking", "proto-essay"],
-               "idea_quotes": {"essay-worthy": "a", "monologue: talking": "b", "proto-essay": "c"}, "idea_note": ""}
+    def test_pointers_leave_out_talking_and_keep_proto_essay_and_theatrical(self):
+        rec = {"idea_types": ["essay-worthy", "monologue: talking", "proto-essay", "monologue: theatrical"],
+               "idea_quotes": {"essay-worthy": "a", "monologue: talking": "b", "proto-essay": "c", "monologue: theatrical": "d"}, "idea_note": ""}
         msg = b.user_message("2022-01-01 10:00", "text", rec, [])
         self.assertIn('- essay-worthy: "a"', msg)
         self.assertIn('- proto-essay: "c"', msg)
-        self.assertNotIn("monologue", msg)
+        self.assertIn('- monologue: theatrical: "d"', msg)
+        self.assertNotIn("monologue: talking", msg)
         self.assertEqual(vi.entry_of(msg), "text")
 
     def test_pilot_is_deterministic_subset(self):
@@ -85,3 +85,9 @@ class Idea(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class TheatricalMonologue(unittest.TestCase):
+    def test_theatrical_monologue_is_a_fiction_card_in_its_own_subfolder(self):
+        card = vi.parse(block(idea_type="monologue: theatrical", category="Fiction", subfolder="Theatrical Monologue"))[0]["cards"][0]
+        self.assertEqual(vi.check_card(card, T), [])

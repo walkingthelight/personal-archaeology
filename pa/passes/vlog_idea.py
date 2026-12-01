@@ -1,4 +1,4 @@
-"""Vlog Idea-card pass (Pass 2): one call per vlog entry the Summary-card pass marked `Idea?` TRUE returns zero to four
+"""Vlog Idea-card pass (Pass 2): one call per vlog entry the Summary-card pass marked `Idea?` TRUE returns zero or more
 card blocks (title, summary, detailed description, five open questions, category and subfolder, boundary quotes) or
 `===NO CARD===` with a reason. Prompt: `Briefs and Documentation/Vlog Idea Card Prompt - DRAFT for sign-off.md`.
 
@@ -23,10 +23,9 @@ from pa.batch.spec import PassSpec
 from pa.passes import vlog_summary as vs
 
 DATA_DIR = paths.ARCHIVE_INDEX / "vlog_idea"
-MAX_CARDS = 4
 CATEGORIES = ("Essays", "Fiction", "Odds and Ends")
 IDEA_TYPES = ("essay-worthy", "proto-essay", "vignette", "premise", "story-idea", "character-concept", "poetry-lyrics", "other",
-              "monologue")   # a model-chosen type outside the prompt's list: accepted and left for review
+              "monologue: theatrical", "monologue")   # "monologue" is a model-chosen type outside the list: accepted, left for review
 SUBFOLDERS = {
     "Essays": ("Family, Grief & Memory", "Media & Pop Culture Criticism", "Philosophy & Frameworks", "Politics, Law & Society",
                "Queer Identity & Bear Culture", "Race, Language & Latino Identity", "Relationships & Love", "Self & Psychology",
@@ -35,7 +34,7 @@ SUBFOLDERS = {
                 "Film, TV & Comics Pitches", "Grab Bag & Fragment Collections", "Internal Dialogue & Self-Interrogation",
                 "Personal Archives", "Piano Bar Scenes", "Relationship & Breakup Fiction", "Sketch & Comedy Pitches",
                 "Speculative & Game Premises", "Standalone Premises", "Text & Chat Exchanges", "Theater & Scripted Scenes",
-                "Therapy Session Scenes", "Workplace & Office Banter", "Worldbuilding & Cosmology"),
+                "Theatrical Monologue", "Therapy Session Scenes", "Workplace & Office Banter", "Worldbuilding & Cosmology"),
     "Odds and Ends": ("Poetry & Lyrics", "Proto-Essays"),
 }
 QUESTIONS = [f"open_question_{i}" for i in range(1, 6)]
@@ -64,12 +63,7 @@ def parse(text):
         cards.append(card)
     if reason and cards:
         problems.append("both a NO CARD block and card blocks")
-    extra = []
-    if len(cards) > MAX_CARDS:       # keep the four the model is surest of; the rest are kept aside, not lost
-        order = sorted(range(len(cards)), key=lambda i: (_RANK.get(cards[i].get("confidence"), 3), i))[:MAX_CARDS]
-        extra = [c for i, c in enumerate(cards) if i not in order]
-        cards = [c for i, c in enumerate(cards) if i in order]
-    return {"cards": cards, "no_card_reason": reason, "extra_cards": extra}, problems
+    return {"cards": cards, "no_card_reason": reason}, problems
 
 
 def _repair_spans(description, transcript):
