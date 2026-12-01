@@ -4,7 +4,7 @@
 
 Status values: `active`, `blocked`, `done` (re-runnable / one-shot / finished experiment), `paused`, `dormant`, `superseded`, `unfinished`. Statuses were assigned in the 2026-09-30 script review (see `docs/review/`) and are the owner's to adjust. **Paths:** `pa.paths` = reads locations from `pa/paths.py` (enforced by `tests/test_no_hardcoded_paths.py`); `hardcoded` would mean absolute paths in the code. `Needs:` is derived from the code (third-party imports, external programs, API key, Ollama, drives) and checked against the header.
 
-**297 scripts and modules** — 119 active, 104 done, 39 dormant, 23 paused, 7 unfinished, 3 blocked, 2 superseded.
+**298 scripts and modules** — 120 active, 104 done, 39 dormant, 23 paused, 7 unfinished, 3 blocked, 2 superseded.
 
 ## Environment
 
@@ -110,6 +110,7 @@ Status values: `active`, `blocked`, `done` (re-runnable / one-shot / finished ex
 | Script | Status | What it does | Needs | Paths |
 |---|---|---|---|---:|
 | `py scripts/vlog_idea_build_requests.py` | active (new 2026-11-30; dry-run default) | Build the Batch API requests for the vlog Idea-card pass (Pass 2) over every vlog entry whose Summary card is `Idea?` TRUE. | stdlib only (ANTHROPIC_API_KEY only for the pa_batch.py submit step it feeds) | pa.paths |
+| `py scripts/vlog_idea_write_cards.py` | active (new 2026-11-30; dry-run default) | Write the vlog Idea cards (Pass 2 results) into the Catalog: `Essays/<subfolder>/`, `Fiction/<subfolder>/` and `Odds and Ends/<subfolder>/`, one file per card, named by i | stdlib only | pa.paths |
 
 ## Personal Archaeology — Cataloguing (Journaling, vlog)
 

@@ -91,3 +91,27 @@ class TheatricalMonologue(unittest.TestCase):
     def test_theatrical_monologue_is_a_fiction_card_in_its_own_subfolder(self):
         card = vi.parse(block(idea_type="monologue: theatrical", category="Fiction", subfolder="Theatrical Monologue"))[0]["cards"][0]
         self.assertEqual(vi.check_card(card, T), [])
+
+
+class TrailingNote(unittest.TestCase):
+    def test_note_after_confidence_is_kept_aside(self):
+        rec, probs = vi.parse(block(confidence='medium\n\nNote on the span: it runs "long".'))
+        c = rec["cards"][0]
+        self.assertEqual((c["confidence"], probs), ("medium", []))
+        self.assertIn("Note on the span", c["trailing_note"])
+
+
+class Tidy(unittest.TestCase):
+    def test_subfolder_typo_is_corrected(self):
+        c = vi.parse(block(category="Odds and Ends", subfolder="Proto-Estays"))[0]["cards"][0]
+        self.assertEqual((c["subfolder"], c["subfolder_was"]), ("Proto-Essays", "Proto-Estays"))
+
+    def test_cards_plus_no_card_note_is_not_a_problem(self):
+        rec, probs = vi.parse(block() + "\n===NO CARD===\nreason: the sung part is not his\n")
+        self.assertEqual((len(rec["cards"]), rec["no_card_reason"], probs), (1, None, []))
+        self.assertIn("sung part", rec["left_out_note"])
+
+    def test_doubtful_authorship_lyrics_are_held(self):
+        c = vi.parse(block(idea_type="poetry-lyrics", detailed_description="The transcript does not say whether the lyrics are his own."))[0]["cards"][0]
+        self.assertTrue(vi.authorship_doubtful(c))
+        self.assertFalse(vi.authorship_doubtful({**c, "idea_type": "essay-worthy"}))

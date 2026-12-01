@@ -13,6 +13,7 @@ Status: active (new 2026-11-30)
 Project: Personal Archaeology shared layer (pa/)
 Needs: ANTHROPIC_API_KEY
 """
+import difflib
 import json
 import re
 
@@ -57,13 +58,27 @@ def parse(text):
             reason = r.get("reason") or "(no reason given)"
             continue
         card = scan_fields(body, FIELDS)
+        conf = re.match(r"\s*(high|medium|low)\b[^\n]*(.*)", card.get("confidence", ""), re.S | re.I)
+        if conf:                       # the model sometimes adds a note after the confidence word: keep it aside
+            card["confidence"] = conf.group(0).split()[0].lower().strip(".,;:")
+            tail = card.get("confidence_tail") or conf.group(0)[len(conf.group(0).split()[0]):].strip(" \n-—.,;:")
+            if tail:
+                card["trailing_note"] = tail
         miss = [f for f in FIELDS if not card.get(f, "").strip()]
         if miss:
             problems.append(f"card {len(cards) + 1} missing or empty: {miss}")
         cards.append(card)
-    if reason and cards:
-        problems.append("both a NO CARD block and card blocks")
-    return {"cards": cards, "no_card_reason": reason}, problems
+    if reason and cards:             # cards plus a NO CARD note: the note explains what was left out, the cards stand
+        reason_note, reason = reason, None
+    else:
+        reason_note = None
+    for card in cards:
+        cat, sub = card.get("category"), card.get("subfolder", "")
+        if cat in SUBFOLDERS and sub and sub not in SUBFOLDERS[cat] and not sub.startswith("NEW:"):
+            near = difflib.get_close_matches(sub, SUBFOLDERS[cat], n=1, cutoff=0.75)    # a typo of a listed subfolder
+            if near:
+                card["subfolder"], card["subfolder_was"] = near[0], sub
+    return {"cards": cards, "no_card_reason": reason, "left_out_note": reason_note}, problems
 
 
 def _repair_spans(description, transcript):
@@ -188,9 +203,21 @@ def load_context():
     return {r["custom_id"]: entry_of(r["params"]["messages"][0]["content"]) for r in requests}
 
 
+AUTHORSHIP_RE = re.compile(r"authorship|not clear whether|unclear whether|may be an existing|existing song|not (his|carlos's) own|"
+                           r"whether (these|the) lyrics|someone else's (song|lyrics|poem)|song he did not write", re.I)
+
+
+def authorship_doubtful(card):
+    """Lyrics or a poem whose own description says the transcript does not show Carlos wrote them: not carded (Carlos, 2026-11-30)."""
+    text = card.get("detailed_description", "") + " " + card.get("trailing_note", "")
+    return card.get("idea_type") == "poetry-lyrics" and bool(AUTHORSHIP_RE.search(text))
+
+
 def postcheck(custom_id, record, context):
     transcript, problems = context[custom_id], []
     for i, card in enumerate(record["cards"], 1):
+        if authorship_doubtful(card):
+            card["held"] = "authorship unconfirmed (song or poem that may not be his)"
         n = snap_card(card, transcript)
         if n:
             card["snapped_pieces"] = n
