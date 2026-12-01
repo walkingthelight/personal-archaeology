@@ -4,7 +4,7 @@
 
 Status values: `active`, `blocked`, `done` (re-runnable / one-shot / finished experiment), `paused`, `dormant`, `superseded`, `unfinished`. Statuses were assigned in the 2026-09-30 script review (see `docs/review/`) and are the owner's to adjust. **Paths:** `pa.paths` = reads locations from `pa/paths.py` (enforced by `tests/test_no_hardcoded_paths.py`); `hardcoded` would mean absolute paths in the code. `Needs:` is derived from the code (third-party imports, external programs, API key, Ollama, drives) and checked against the header.
 
-**295 scripts and modules** — 117 active, 104 done, 39 dormant, 23 paused, 7 unfinished, 3 blocked, 2 superseded.
+**297 scripts and modules** — 119 active, 104 done, 39 dormant, 23 paused, 7 unfinished, 3 blocked, 2 superseded.
 
 ## Environment
 
@@ -90,6 +90,7 @@ Status values: `active`, `blocked`, `done` (re-runnable / one-shot / finished ex
 | `pa/passes/tag.py` | active | JTI Entry Tagging pass (catalog cards only): one call per card that tags it — category, quality scores, shape, motifs, provenance, lineage, status, persons — and proposes | ANTHROPIC_API_KEY | pa.paths |
 | `pa/passes/treasuremap.py` | active | LiveJournal treasure-map triage (Making Treasure Maps, seven-label taxonomy): one call covers a post and/or its comments, answered as `===POST:<id>===` / `===COMMENT:<id> | ANTHROPIC_API_KEY | pa.paths |
 | `pa/passes/treasuremap_dayone.py` | active | Day One treasure-map triage (second source under the same taxonomy): every call scores exactly one, already-known entry, so there is no ambiguity about which entry a bloc | ANTHROPIC_API_KEY | pa.paths |
+| `pa/passes/vlog_idea.py` | active (new 2026-11-30) | Vlog Idea-card pass (Pass 2): one call per vlog entry the Summary-card pass marked `Idea?` TRUE returns zero to four card blocks (title, summary, detailed description, fi | ANTHROPIC_API_KEY | pa.paths |
 | `pa/passes/vlog_resonance.py` | active (new 2026-11-30) | Resonance review for the vlog Summary cards: one call per candidate pair, with the signed-off vlog review prompt (`Briefs and Documentation/Vlog Resonance Review Prompt - | ANTHROPIC_API_KEY | pa.paths |
 | `pa/passes/vlog_summary.py` | active | Vlog summary-card pass (Pass 1): one call per validated vlog transcript returns title, one line, topic blocks with exact quotes and span anchors, names, metadata, voice,  | ANTHROPIC_API_KEY | pa.paths |
 | `pa/paths.py` | active | Shared filesystem locations for Personal Archaeology scripts. | stdlib only (names, but does not require, the iCloud 'Sheet Music' folder and external drives NewSpare, M2_01 — mounted only while attached) | defines them |
@@ -103,6 +104,12 @@ Status values: `active`, `blocked`, `done` (re-runnable / one-shot / finished ex
 | Script | Status | What it does | Needs | Paths |
 |---|---|---|---|---:|
 | `py scripts/archive_coverage_tally.py` | active (new 2026-11-28) | Tally of every in-scope source item by word-count tier and by whether any card references it (Carlos, 2026-11-28). | stdlib only | pa.paths |
+
+## Personal Archaeology — Cataloguing (Journaling, vlog pass 2)
+
+| Script | Status | What it does | Needs | Paths |
+|---|---|---|---|---:|
+| `py scripts/vlog_idea_build_requests.py` | active (new 2026-11-30; dry-run default) | Build the Batch API requests for the vlog Idea-card pass (Pass 2) over every vlog entry whose Summary card is `Idea?` TRUE. | stdlib only (ANTHROPIC_API_KEY only for the pa_batch.py submit step it feeds) | pa.paths |
 
 ## Personal Archaeology — Cataloguing (Journaling, vlog)
 
