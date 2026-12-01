@@ -146,3 +146,18 @@ class ResonanceSection(unittest.TestCase):
         out = wc.links_by_card(rows, {"u1": "2022/x/2022.01.01 A.md", "u2": "2022/x/2022.02.02 B.md"})
         self.assertEqual((out["u1"][0]["mine"], out["u1"][0]["theirs"], out["u1"][0]["other_part"]), ("qa", "qb", 4))
         self.assertEqual((out["u2"][0]["mine"], out["u2"][0]["theirs"], out["u2"][0]["other_name"]), ("qb", "qa", "2022.01.01 A"))
+
+
+class IdeasSection(unittest.TestCase):
+    def test_ideas_section_added_replaced_and_removed(self):
+        ideas = wc.render_ideas([("Essays/X/Idea One.md", [3, 2])])
+        self.assertIn("matches this entry's Parts 2, 3", ideas)
+        once = wc.apply_section(CARD, wc.render([]), "2026-11-30", ideas)
+        self.assertLess(once.index("## Ideas From This Entry"), once.index("## Resonance"))
+        again = wc.apply_section(once, wc.render([]), "2026-11-30", ideas)
+        self.assertEqual(once, again)
+        gone = wc.apply_section(once, wc.render([]), "2026-11-30", "")
+        self.assertNotIn("Ideas From This Entry", gone)
+
+    def test_no_ideas_renders_nothing(self):
+        self.assertEqual(wc.render_ideas([]), "")
