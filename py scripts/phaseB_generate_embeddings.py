@@ -79,7 +79,7 @@ def discover_cards():
     Returns a list of (key, path) -- key is the path relative to Catalog/,
     matching tags_index.json's join-key convention."""
     cards = []
-    for top in ("Essays", "Fiction"):
+    for top in ("Essays", "Fiction", "Odds and Ends"):
         top_dir = IDEAS_ROOT / top
         if not top_dir.exists():
             continue
@@ -188,7 +188,7 @@ def main():
     existing_keys = load_existing_keys()
     todo = [(k, p) for k, p in all_cards if k not in existing_keys]
 
-    print(f"Discovered {len(all_cards)} live catalog cards under Catalog/Essays and Catalog/Fiction.")
+    print(f"Discovered {len(all_cards)} live catalog cards under Catalog/Essays, Catalog/Fiction and Catalog/Odds and Ends.")
     print(f"Already embedded (skipping): {len(existing_keys & {k for k, _ in all_cards})}")
     print(f"Remaining to embed: {len(todo)}")
 
