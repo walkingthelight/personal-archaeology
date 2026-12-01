@@ -106,8 +106,6 @@ def skip_reason(card):
         if call == "not mine":
             return "dropped: not his (Carlos's call)"
         return "held: " + card["held"]
-    if card.get("idea_type") == "monologue: talking":
-        return "held: a talking monologue is not an idea"
     return None
 
 
@@ -149,6 +147,7 @@ def main():
         flagged.update(data["flagged"])
     corpus = vr.Corpus()
     sman = corpus.manifest
+    released = set(json.loads(DECISIONS.read_text(encoding="utf-8")).get("released", [])) if DECISIONS.exists() else set()
     held, existing, plan, names_used = Counter(), 0, [], set()
     for cid, rec in sorted(parsed.items()):
         m = man[cid]
@@ -163,7 +162,7 @@ def main():
                 why = None
             elif s is None:
                 why = "held: entry has no Summary card"
-            elif cid in flagged:
+            elif cid in flagged and card["title"] not in released:
                 why = "held: unresolved check problem"
             else:
                 why = skip_reason(card)

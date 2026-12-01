@@ -26,7 +26,7 @@ from pa.passes import vlog_summary as vs
 DATA_DIR = paths.ARCHIVE_INDEX / "vlog_idea"
 CATEGORIES = ("Essays", "Fiction", "Odds and Ends")
 IDEA_TYPES = ("essay-worthy", "proto-essay", "vignette", "premise", "story-idea", "character-concept", "poetry-lyrics", "other",
-              "monologue: theatrical", "monologue")   # "monologue" is a model-chosen type outside the list: accepted, left for review
+              "monologue: theatrical", "monologue: talking", "monologue")   # "monologue: talking" accepted from 2026-11-30 (Carlos); "monologue" is a model-chosen type outside the list
 SUBFOLDERS = {
     "Essays": ("Family, Grief & Memory", "Media & Pop Culture Criticism", "Philosophy & Frameworks", "Politics, Law & Society",
                "Queer Identity & Bear Culture", "Race, Language & Latino Identity", "Relationships & Love", "Self & Psychology",
