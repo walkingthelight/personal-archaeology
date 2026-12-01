@@ -75,16 +75,18 @@ SKIP_PREFIXES = ("ZZ_DUPLICATE_",)
 
 
 def discover_cards():
-    """Walk Catalog/Essays and Catalog/Fiction for real catalog cards.
+    """Walk Catalog/Essays, Fiction, Odds and Ends and Conversation for real catalog cards.
     Returns a list of (key, path) -- key is the path relative to Catalog/,
     matching tags_index.json's join-key convention."""
     cards = []
-    for top in ("Essays", "Fiction", "Odds and Ends"):
+    for top in ("Essays", "Fiction", "Odds and Ends", "Conversation"):
         top_dir = IDEAS_ROOT / top
         if not top_dir.exists():
             continue
         for path in sorted(top_dir.rglob("*.md")):
             if path.name.startswith(SKIP_PREFIXES):
+                continue
+            if "Card Type: Summary" in path.read_text(encoding="utf-8")[:600]:      # a Summary card is not an idea card
                 continue
             key = str(path.relative_to(IDEAS_ROOT))
             cards.append((key, path))

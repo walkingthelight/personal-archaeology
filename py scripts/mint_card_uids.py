@@ -49,7 +49,8 @@ def main():
     args = ap.parse_args()
 
     cards = sorted([_p for _p in IDEAS_DIR.rglob("*.md") if _p.relative_to(IDEAS_DIR).parts[0] != "Journaling"
-             and _p.relative_to(IDEAS_DIR).parts[0] != "_TBD"])      # _TBD holds cards awaiting Carlos's decision, not live cards
+             and _p.relative_to(IDEAS_DIR).parts[0] != "_TBD"      # _TBD holds cards awaiting Carlos's decision, not live cards
+             and "Card Type: Summary" not in _p.read_text(encoding="utf-8")[:600]])      # a Summary card (Conversation/) is not an idea card
     print(f"Found {len(cards)} cards under {IDEAS_DIR}")
 
     index = []

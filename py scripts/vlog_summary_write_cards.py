@@ -25,7 +25,7 @@ the content (the Created date is kept).
 
 Not written as Journaling cards:
   * conversations (CONVERSATIONS in vlog_summary_pilot.py; "Talk with Bryan"): held in
-    `Archive Index/vlog_summary_full/Conversations/<name>/` (Carlos, 2026-11-29: not a journaling
+    `Catalog/Conversation/<name>/` (Carlos, 2026-11-29: not a journaling
     entry; likely future work), never in Catalog;
   * entries with no usable record, or with problems a retry could still fix (an inexact quote, a missing
     idea quote, a block with no quote; a bad span anchor alone, or a few quotes under the minimum, does not hold a card): listed in the report as held for review. Accepted
@@ -70,7 +70,7 @@ import vlog_summary_retry as vretry  # noqa: E402  (retryable)
 
 DEST = paths.CATALOG / "Journaling"
 REGISTRY = paths.ARCHIVE_INDEX / "vlog_summary_cards.jsonl"
-HOLD_DIR = vs.DATA_DIR / "Conversations"
+HOLD_DIR = paths.CATALOG / "Conversation"      # Carlos, 2026-11-30: conversations live in Catalog/Conversation/<name>/
 BAD_FILE_CHARS = re.compile(r'[/:\\*?"<>|]')
 DATE_RE = re.compile(r"^(\d{4})-(\d{2})-(\d{2})(?: (\d{2}:\d{2}))?$")
 PROMPT_FILE = "Briefs and Documentation/Vlog Summary Prompt - DRAFT for sign-off.md"
@@ -247,7 +247,7 @@ def main():
         out = ((dest / "_conversations" if args.dest else HOLD_DIR) / name / f"{stem}.md")
         out.parent.mkdir(parents=True, exist_ok=True)
         text = render(rec, item, str(uuid.uuid4()), today, today).replace(
-            "Category: Journaling\nCard Type: Summary", f"Category: Conversations\nConversation: {name}\nCard Type: Summary", 1)
+            "Category: Journaling\nCard Type: Summary", f"Category: Conversation\nConversation: {name}\nCard Type: Summary", 1)
         out.write_text(text, encoding="utf-8")
     if not args.dest:
         registry.update({r["source_uid"]: r for r in new_rows})

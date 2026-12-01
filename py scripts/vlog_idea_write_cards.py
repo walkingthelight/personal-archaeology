@@ -37,9 +37,11 @@ from collections import Counter
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))  # repo root, for `pa`
+sys.path.insert(0, str(Path(__file__).resolve().parent))
 from pa import paths  # noqa: E402
 from pa.passes import vlog_idea as vi  # noqa: E402
 from pa.passes import vlog_resonance as vr  # noqa: E402
+import vlog_summary_pilot as pilot  # noqa: E402  (CONVERSATIONS: entries that are conversations, not vlogs)
 
 TODAY = dt.date.today().isoformat()
 PROMPT_VERSION = "vlog-idea-2026-11-30"
@@ -54,12 +56,12 @@ def source_ref(source_uid):
     return f"source-uid:{source_uid}"
 
 
-def render(card, entry, passage_words, whole, today=TODAY, hold=None, problems=()):
+def render(card, entry, passage_words, whole, today=TODAY, hold=None, problems=(), category=None):
     start, end = card["source_start"], card["source_end"]
     kind = "whole" if whole else "partial"
     note = "Vlog transcript (validated), summarized in full" if whole else \
         f'Vlog transcript (validated); the idea runs from "{start}" to "{end}"'
-    L = [f"Category: {card['category']}", f"Card Created Date: {today}", f"Card Modified Date: {today}",
+    L = [f"Category: {category or card['category']}", f"Card Created Date: {today}", f"Card Modified Date: {today}",
          f"Idea Date: {entry['idea_date']}", f"Source Word Count(s): {passage_words}"]
     if hold:
         L += [f"Hold Reason: {hold}", f"Proposed Subfolder: {card['category']}/{subfolder_of(card)}"]
@@ -85,8 +87,24 @@ def render(card, entry, passage_words, whole, today=TODAY, hold=None, problems=(
     return "\n".join(L) + "\n"
 
 
+DECISIONS = vi.DATA_DIR / "vlog_idea_decisions.json"
+
+
+def authorship_call(card):
+    """Carlos's call on a card held for authorship: 'mine', 'not mine', or None (still undecided)."""
+    if not DECISIONS.exists():
+        return None
+    call = json.loads(DECISIONS.read_text(encoding="utf-8")).get("authorship", {}).get(card["title"])
+    return call if call in ("mine", "not mine") else None
+
+
 def skip_reason(card):
     if card.get("held"):
+        call = authorship_call(card)
+        if call == "mine":
+            return None
+        if call == "not mine":
+            return "dropped: not his (Carlos's call)"
         return "held: " + card["held"]
     if card.get("idea_type") == "monologue: talking":
         return "held: a talking monologue is not an idea"
@@ -140,7 +158,10 @@ def main():
         text = corpus.transcript(m["summary_custom_id"])
         for card in rec["cards"]:
             why = None
-            if s is None:
+            conv = pilot.CONVERSATIONS.get(Path(m["file"]).name)          # a conversation, not a vlog: Catalog/Conversation/<name>/
+            if conv:
+                why = None
+            elif s is None:
                 why = "held: entry has no Summary card"
             elif cid in flagged:
                 why = "held: unresolved check problem"
@@ -149,11 +170,18 @@ def main():
             span = vr.locate_span(text, card["source_start"], card["source_end"])
             pw = len(span.split()) if span else m["words"]
             whole = pw >= 0.9 * m["words"]
+            if why and why.startswith("dropped"):
+                held[why] += 1
+                continue
             if why:
                 held[why] += 1
                 folder = paths.CATALOG / "_TBD" / tbd_folder(why)
                 f = folder / file_name(card["title"])
                 body = render(card, entry, pw, whole, hold=why[6:], problems=flagged.get(cid, ()) if cid in flagged else ())
+            elif conv:
+                folder = paths.CATALOG / "Conversation" / conv
+                f = folder / file_name(card["title"])
+                body = render(card, entry, pw, whole, category="Conversation")
             else:
                 folder = paths.CATALOG / card["category"] / subfolder_of(card)
                 f = folder / file_name(card["title"])

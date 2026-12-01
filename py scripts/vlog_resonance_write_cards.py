@@ -126,9 +126,13 @@ def source_ideas(registry_rows, src_of):
     its source uid."""
     vlog_sources = set(src_of.values())
     out = defaultdict(dict)
-    for p in [_p for _p in paths.CATALOG.rglob("*.md") if _p.relative_to(paths.CATALOG).parts[0] != "Journaling"]:
+    for p in [_p for _p in paths.CATALOG.rglob("*.md") if _p.relative_to(paths.CATALOG).parts[0] != "Journaling"
+              and _p.relative_to(paths.CATALOG).parts[0] != "_TBD"]:            # _TBD cards are not live ideas yet
         rel = p.relative_to(paths.CATALOG).as_posix()
-        for u in set(re.findall(r"source-uid:([0-9a-f-]{36})", p.read_text(encoding="utf-8", errors="ignore"))):
+        body = p.read_text(encoding="utf-8", errors="ignore")
+        if "Card Type: Summary" in body[:600]:                                  # a Summary card is not an idea card
+            continue
+        for u in set(re.findall(r"source-uid:([0-9a-f-]{36})", body)):
             if u in vlog_sources:
                 out[u][rel] = set()
     for r in registry_rows:
@@ -143,7 +147,9 @@ def source_ideas(registry_rows, src_of):
     result = {u: [(c, sorted(ps)) for c, ps in d.items()] for u, d in out.items()}
     if MANUAL_IDEAS.exists():           # hand additions: the idea came from this entry though no source-uid says so
         for m in json.loads(MANUAL_IDEAS.read_text(encoding="utf-8")):
-            src = src_of[m["card_uid"]]
+            src = src_of.get(m["card_uid"])
+            if src is None:
+                continue
             if not any(c == m["idea"] for c, *_ in result.get(src, [])):
                 result.setdefault(src, []).append((m["idea"], sorted(m["parts"]), m.get("note")))
     return result
@@ -162,6 +168,26 @@ def apply_section(text, section, today, ideas_section=""):
                              flags=re.M)
     assert strip(new) == strip(text), "only the Ideas / Resonance sections and the modified date may change"
     return new
+
+
+def conversation_ideas(apply):
+    """The Summary cards under Catalog/Conversation/<name>/ (not vlog entries, so not in the registry) get their
+    "Ideas From This Entry" section too, from the idea cards that cite their source."""
+    n = 0
+    for f in sorted((paths.CATALOG / "Conversation").rglob("*.md")):
+        text = f.read_text(encoding="utf-8")
+        if "Card Type: Summary" not in text[:600]:
+            continue
+        uid = re.search(r"source-uid:(\S+)", text)
+        card_uid = re.search(r"^Card UID: (\S+)", text, re.M)
+        if not (uid and card_uid) or not SECTION_RE.search(text):
+            continue
+        ideas = source_ideas([], {card_uid.group(1): uid.group(1)}).get(uid.group(1), [])
+        new = apply_section(text, SECTION_RE.search(text).group(0), dt.date.today().isoformat(), render_ideas(ideas))
+        n += 1
+        if apply and new != text:
+            f.write_text(new, encoding="utf-8")
+    return n
 
 
 def main():
@@ -192,6 +218,8 @@ def main():
                 samples.append((rel, section))
             if args.apply:
                 f.write_text(new, encoding="utf-8")
+    conv = conversation_ideas(args.apply)
+    print(f"conversation Summary cards given an Ideas section: {conv}")
     print(f"cards with links {linked}; cards whose text changes {changed}; cards cited as an idea's source "
           f"{sum(1 for u in card_path_of if ideas.get(src_of[u]))}")
     for rel, s in samples:
