@@ -48,7 +48,8 @@ def main():
     ap.add_argument("--apply", action="store_true")
     args = ap.parse_args()
 
-    cards = sorted([_p for _p in IDEAS_DIR.rglob("*.md") if _p.relative_to(IDEAS_DIR).parts[0] != "Journaling"])
+    cards = sorted([_p for _p in IDEAS_DIR.rglob("*.md") if _p.relative_to(IDEAS_DIR).parts[0] != "Journaling"
+             and _p.relative_to(IDEAS_DIR).parts[0] != "_TBD"])      # _TBD holds cards awaiting Carlos's decision, not live cards
     print(f"Found {len(cards)} cards under {IDEAS_DIR}")
 
     index = []

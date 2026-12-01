@@ -13,9 +13,11 @@ passage by its first and last words; its `source-uid:` is the vlog entry's. Sour
 `Card UID:` is NOT written here: run `py scripts/mint_card_uids.py` afterwards (new-card checklist), then embeddings and tags,
 and `vlog_resonance_write_cards.py --apply` to list each new card in its vlog Summary card's "Ideas From This Entry".
 
-Not written (listed in the report): cards still flagged with a problem; cards held for an unconfirmed song or poem
-(`held`); cards proposing a NEW subfolder (nothing is created until approved); cards of type `monologue: talking`;
-a title that would collide with an existing card file in the same folder gets the entry date added to its file name.
+A card proposing `NEW: <name>` goes to a new subfolder of that name (approved by Carlos, 2026-11-30). Cards held for a
+decision (an unconfirmed song or poem, a talking monologue, an entry with an unresolved problem, an entry with no Summary
+card) are written to `Catalog/_TBD/<reason>/` with a `Hold Reason:` header line and no Card UID, for Carlos to review
+before anything is decided; `mint_card_uids.py` skips `_TBD`. A title that would collide with an existing card file in the
+same folder gets the entry date added to its file name.
 Dry run (counts, samples) unless --apply. Re-running skips cards already written (matched by source uid and title).
 
 Usage:
@@ -52,13 +54,17 @@ def source_ref(source_uid):
     return f"source-uid:{source_uid}"
 
 
-def render(card, entry, passage_words, whole, today=TODAY):
+def render(card, entry, passage_words, whole, today=TODAY, hold=None, problems=()):
     start, end = card["source_start"], card["source_end"]
     kind = "whole" if whole else "partial"
     note = "Vlog transcript (validated), summarized in full" if whole else \
         f'Vlog transcript (validated); the idea runs from "{start}" to "{end}"'
     L = [f"Category: {card['category']}", f"Card Created Date: {today}", f"Card Modified Date: {today}",
-         f"Idea Date: {entry['idea_date']}", f"Source Word Count(s): {passage_words}", "",
+         f"Idea Date: {entry['idea_date']}", f"Source Word Count(s): {passage_words}"]
+    if hold:
+        L += [f"Hold Reason: {hold}", f"Proposed Subfolder: {card['category']}/{subfolder_of(card)}"]
+    L += [""]
+    L += [
          f"# {card['title']}", "", "## Summary", card["summary"], "", "## Detailed Description", card["detailed_description"], "",
          "## Source Files", f"- `{entry['idea_date']}` | vlog_transcript | {kind} | {note} | {source_ref(entry['source_uid'])}", "",
          "## Open Questions"]
@@ -72,6 +78,10 @@ def render(card, entry, passage_words, whole, today=TODAY):
                  f"{card.get('unquoted_spans', 0)} invented quotation(s) un-quoted.")
     if card.get("subfolder_was"):
         L.append(f"- Subfolder corrected from '{card['subfolder_was']}'.")
+    if str(card.get("subfolder", "")).startswith("NEW:"):
+        L.append("- Subfolder proposed by the model and approved by Carlos, 2026-11-30.")
+    for pr in problems:
+        L.append(f"- Unresolved check problem: {pr}")
     return "\n".join(L) + "\n"
 
 
@@ -80,9 +90,17 @@ def skip_reason(card):
         return "held: " + card["held"]
     if card.get("idea_type") == "monologue: talking":
         return "held: a talking monologue is not an idea"
-    if str(card.get("subfolder", "")).startswith("NEW:"):
-        return "held: new subfolder awaiting approval"
     return None
+
+
+def tbd_folder(why):
+    slug = {"authorship": "Song or poem that may not be his", "talking monologue": "Talking monologue",
+            "unresolved": "Unresolved quote or anchor problem", "no Summary": "Entry has no Summary card"}
+    return next((v for k, v in slug.items() if k in why), "Other")
+
+
+def subfolder_of(card):
+    return re.sub(r"^NEW:\s*", "", card["subfolder"]).strip()
 
 
 def load_entries():
@@ -106,51 +124,64 @@ def main():
     args = ap.parse_args()
     reg = load_entries()
     man = json.loads((vi.DATA_DIR / "vlog_idea_manifest.json").read_text(encoding="utf-8"))
-    parsed = {}
+    parsed, flagged = {}, {}
     for name in ("vlog_idea_parsed.json", "vlog_idea_pilot_parsed.json"):
-        parsed.update(json.loads((vi.DATA_DIR / name).read_text(encoding="utf-8"))["parsed"])
-    flagged = set(json.loads((vi.DATA_DIR / "vlog_idea_parsed.json").read_text(encoding="utf-8"))["flagged"]) | \
-        set(json.loads((vi.DATA_DIR / "vlog_idea_pilot_parsed.json").read_text(encoding="utf-8"))["flagged"])
+        data = json.loads((vi.DATA_DIR / name).read_text(encoding="utf-8"))
+        parsed.update(data["parsed"])
+        flagged.update(data["flagged"])
     corpus = vr.Corpus()
-    written, held, existing = [], Counter(), 0
-    plan, names_used = [], set()
+    sman = corpus.manifest
+    held, existing, plan, names_used = Counter(), 0, [], set()
     for cid, rec in sorted(parsed.items()):
         m = man[cid]
         s = reg.get(m["source_uid"])
-        if s is None:
-            held["entry has no Summary card"] += len(rec["cards"])
-            continue
-        entry = {"source_uid": m["source_uid"], "idea_date": idea_date(s["path"]) or "undated"}
+        entry = {"source_uid": m["source_uid"],
+                 "idea_date": (idea_date(s["path"]) if s else None) or (sman[m["summary_custom_id"]]["date"] or "undated")[:10]}
         text = corpus.transcript(m["summary_custom_id"])
         for card in rec["cards"]:
-            why = "held: flagged with an unresolved problem" if cid in flagged else skip_reason(card)
-            if why:
-                held[why] += 1
-                continue
+            why = None
+            if s is None:
+                why = "held: entry has no Summary card"
+            elif cid in flagged:
+                why = "held: unresolved check problem"
+            else:
+                why = skip_reason(card)
             span = vr.locate_span(text, card["source_start"], card["source_end"])
             pw = len(span.split()) if span else m["words"]
             whole = pw >= 0.9 * m["words"]
-            folder = paths.CATALOG / card["category"] / card["subfolder"]
-            f = folder / file_name(card["title"])
-            if f.exists() and f"source-uid:{m['source_uid']}" in f.read_text(encoding="utf-8"):
-                existing += 1
+            if why:
+                held[why] += 1
+                folder = paths.CATALOG / "_TBD" / tbd_folder(why)
+                f = folder / file_name(card["title"])
+                body = render(card, entry, pw, whole, hold=why[6:], problems=flagged.get(cid, ()) if cid in flagged else ())
+            else:
+                folder = paths.CATALOG / card["category"] / subfolder_of(card)
+                f = folder / file_name(card["title"])
+                body = render(card, entry, pw, whole)
+            mine = lambda g: g.exists() and f"source-uid:{m['source_uid']}" in g.read_text(encoding="utf-8") \
+                and f"\n# {card['title']}\n" in g.read_text(encoding="utf-8")        # noqa: E731  already written for this card
+            dated = folder / file_name(f"{card['title']} ({entry['idea_date']})")
+            if mine(f) or mine(dated):
+                existing += 1                      # never rewrite: a written card may carry its Card UID by now
                 continue
             if f.exists() or f in names_used:
-                f = folder / file_name(f"{card['title']} ({entry['idea_date']})")
+                f = dated
             names_used.add(f)
-            plan.append((f, render(card, entry, pw, whole)))
-    print(f"cards to write {len(plan)}; already written {existing}; held {dict(held)}")
-    print("by category:", dict(Counter(p[0].parent.parent.name for p in plan)))
-    print("longest file name (bytes):", max((len(p[0].name.encode()) for p in plan), default=0))
-    if plan:
-        print("\n--- sample ---\n" + plan[0][1][:1800])
+            plan.append((f, body))
+    tbd = [p for p in plan if "_TBD" in p[0].parts]
+    new_sub = Counter(p[0].parent.name for p in plan if "_TBD" not in p[0].parts and not (paths.CATALOG / p[0].parent.parent.name / p[0].parent.name).exists())
+    print(f"cards to write {len(plan)} ({len(tbd)} to _TBD); already written {existing}; held reasons {dict(held)}")
+    print("by destination:", dict(Counter(p[0].parent.parent.name if "_TBD" not in p[0].parts else "_TBD" for p in plan)))
+    print("new subfolders to create:", dict(new_sub))
+    for f, _ in plan:
+        print("  ->", "/".join(f.relative_to(paths.CATALOG).parts[:-1]), "|", f.stem[:70])
     if not args.apply:
         print("\nDRY RUN - nothing written. Re-run with --apply.")
         return
     for f, text in plan:
         f.parent.mkdir(parents=True, exist_ok=True)
         f.write_text(text, encoding="utf-8")
-    print(f"\nWrote {len(plan)} cards. Next: mint_card_uids.py, embeddings and tags, vlog_resonance_write_cards.py --apply.")
+    print(f"\nWrote {len(plan)} cards. Next: mint_card_uids.py (skips _TBD), embeddings, vlog_resonance_write_cards.py --apply.")
 
 
 if __name__ == "__main__":
