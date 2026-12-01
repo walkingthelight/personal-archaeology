@@ -19,6 +19,8 @@ vlog resonance registry (`Archive Index/vlog_resonance_registry.jsonl`), applyin
             when a passage of the text matches at 90% or better and the change does not flip a negation
             (`repaired: snapped-quote`); identical quotes in two items (the same sentence in both texts) are kept
             as "recurs" like near-identical ones;
+            when exactly one side's quote still cannot be found, that side shows [Quote Not Found] and the link is kept
+            (`repaired: quote-not-found`; both sides missing stays held);
   held      low confidence (`low-confidence`);
             a part-card pair where the idea card already cites the passage's own vlog (`same-source`);
             every other quote failure stays out (`quote-failure:<class>`)
@@ -54,6 +56,7 @@ from pa.passes import vlog_summary as vs  # noqa: E402
 OUT = paths.ARCHIVE_INDEX / "vlog_resonance_registry.jsonl"
 NEAR_IDENTICAL = 0.85
 LEN_LOW, LEN_HIGH = 4, 100
+NOT_FOUND = "[Quote Not Found]"
 OVERRIDES = paths.ARCHIVE_INDEX / "vlog_resonance" / "vlog_resonance_overrides.json"
 
 
@@ -96,13 +99,19 @@ def decide(rec, texts, card_cites_own_vlog):
         fixed = try_snap(qa, qb, texts)
         if fixed and rq.classify(fixed[0], fixed[1], texts[0], texts[1])["classification"] in ("verified", "identical-quotes"):
             qa, qb, repaired, cls = fixed[0], fixed[1], "snapped-quote", "verified"
+    if cls in ("quote-unverified", "identical-quotes"):
+        # one side's quote cannot be found even after snapping: show [Quote Not Found] there (Carlos, 2026-11-30)
+        ok = [rq.contains(t, q) for q, t in zip((qa, qb), texts)]
+        if sum(ok) == 1:
+            qa, qb = (qa if ok[0] else NOT_FOUND), (qb if ok[1] else NOT_FOUND)
+            cls, repaired = "verified", "quote-not-found"
     if cls != "verified":
         return "held", f"quote-failure:{cls}", qa, qb, None
     if rec["confidence"] == "low":
         return "held", "low-confidence", qa, qb, repaired
     if card_cites_own_vlog:
         return "held", "same-source", qa, qb, repaired
-    if quote_similarity(qa, qb) >= NEAR_IDENTICAL:
+    if NOT_FOUND not in (qa, qb) and quote_similarity(qa, qb) >= NEAR_IDENTICAL:
         return "kept", "near-identical", qa, qb, repaired
     return "kept", None, qa, qb, repaired
 

@@ -78,6 +78,11 @@ def links_by_card(rows, card_path_of):
     return out
 
 
+def q(text):
+    """A quote in quotation marks; the not-found marker stands alone."""
+    return text if text == "[Quote Not Found]" else f'"{text}"'
+
+
 def render(links):
     if not links:
         return f"## Resonance\nRun {RUN_DATE}. No resonance found at the agreed standard.\n\n"
@@ -97,8 +102,8 @@ def render(links):
                   + (f" ({where})" if is_card else "")
                   + f"; this card's Part {x['part']}; {x['confidence']} confidence.",
                   f"  - Shared claim: {x['mechanism']}",
-                  f"  - Here: \"{x['mine']}\"",
-                  f"  - There: \"{x['theirs']}\""]
+                  f"  - Here: {q(x['mine'])}",
+                  f"  - There: {q(x['theirs'])}"]
         L.append("")
     return "\n".join(L).rstrip("\n") + "\n\n"
 

@@ -219,3 +219,23 @@ class SnapAndIdentical(unittest.TestCase):
     def test_identical_quote_missing_from_one_text_is_held(self):
         r = {"classification": "identical-quotes", "confidence": "high", "quote_a": self.TEXT_B, "quote_b": self.TEXT_B}
         self.assertEqual(reg.decide(r, [self.TEXT_A, self.TEXT_B], False)[:2], ("held", "quote-failure:identical-quotes"))
+
+
+class QuoteNotFound(unittest.TestCase):
+    A = "Every time I give a reason, I hand them something to argue with, so I am done."
+    B = "Her silence only worked because she never rushed in to explain or soften it afterward."
+
+    def test_one_missing_side_shows_marker_and_is_kept(self):
+        r = {"classification": "quote-unverified", "confidence": "medium", "quote_a": self.A,
+             "quote_b": "A sentence that appears nowhere in the second text whatsoever, not even close."}
+        status, reason, qa, qb, repaired = reg.decide(r, [self.A, self.B], False)
+        self.assertEqual((status, qa, qb, repaired), ("kept", self.A, "[Quote Not Found]", "quote-not-found"))
+
+    def test_both_missing_stays_held(self):
+        r = {"classification": "quote-unverified", "confidence": "high", "quote_a": "Nothing here matches the first text at all, truly.",
+             "quote_b": "Nothing here matches the second text at all either, truly."}
+        self.assertEqual(reg.decide(r, [self.A, self.B], False)[:2], ("held", "quote-failure:quote-unverified"))
+
+    def test_marker_renders_without_quotation_marks(self):
+        self.assertEqual(wc.q("[Quote Not Found]"), "[Quote Not Found]")
+        self.assertEqual(wc.q("hi there"), '"hi there"')
