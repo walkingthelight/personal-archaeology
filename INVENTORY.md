@@ -4,13 +4,7 @@
 
 Status values: `active`, `blocked`, `done` (re-runnable / one-shot / finished experiment), `paused`, `dormant`, `superseded`, `unfinished`. Statuses were assigned in the 2026-09-30 script review (see `docs/review/`) and are the owner's to adjust. **Paths:** `pa.paths` = reads locations from `pa/paths.py` (enforced by `tests/test_no_hardcoded_paths.py`); `hardcoded` would mean absolute paths in the code. `Needs:` is derived from the code (third-party imports, external programs, API key, Ollama, drives) and checked against the header.
 
-**289 scripts and modules** — 110 active, 104 done, 39 dormant, 23 paused, 7 unfinished, 3 blocked, 2 superseded, 1 ?.
-
-## (no Project header)
-
-| Script | Status | What it does | Needs | Paths |
-|---|---|---|---|---:|
-| `py scripts/sw_melodies_to_mxl.py` | ? | Build one MusicXML (.mxl) file holding the 18 Star Wars leitmotif melodic incipits transcribed by hand from Frank Lehman's "Complete Catalogue of the Musical Themes of St | ? | — |
+**292 scripts and modules** — 114 active, 104 done, 39 dormant, 23 paused, 7 unfinished, 3 blocked, 2 superseded.
 
 ## Environment
 
@@ -96,6 +90,7 @@ Status values: `active`, `blocked`, `done` (re-runnable / one-shot / finished ex
 | `pa/passes/tag.py` | active | JTI Entry Tagging pass (catalog cards only): one call per card that tags it — category, quality scores, shape, motifs, provenance, lineage, status, persons — and proposes | ANTHROPIC_API_KEY | pa.paths |
 | `pa/passes/treasuremap.py` | active | LiveJournal treasure-map triage (Making Treasure Maps, seven-label taxonomy): one call covers a post and/or its comments, answered as `===POST:<id>===` / `===COMMENT:<id> | ANTHROPIC_API_KEY | pa.paths |
 | `pa/passes/treasuremap_dayone.py` | active | Day One treasure-map triage (second source under the same taxonomy): every call scores exactly one, already-known entry, so there is no ambiguity about which entry a bloc | ANTHROPIC_API_KEY | pa.paths |
+| `pa/passes/vlog_resonance.py` | active (new 2026-11-30) | Resonance review for the vlog Summary cards: one call per candidate pair, with the signed-off vlog review prompt (`Briefs and Documentation/Vlog Resonance Review Prompt - | ANTHROPIC_API_KEY | pa.paths |
 | `pa/passes/vlog_summary.py` | active | Vlog summary-card pass (Pass 1): one call per validated vlog transcript returns title, one line, topic blocks with exact quotes and span anchors, names, metadata, voice,  | ANTHROPIC_API_KEY | pa.paths |
 | `pa/paths.py` | active | Shared filesystem locations for Personal Archaeology scripts. | stdlib only (names, but does not require, the iCloud 'Sheet Music' folder and external drives NewSpare, M2_01 — mounted only while attached) | defines them |
 | `pa/same_source_merge.py` | active | Same-source essay merges (Addendum 6): the pure logic. | stdlib only | — |
@@ -312,6 +307,8 @@ Status values: `active`, `blocked`, `done` (re-runnable / one-shot / finished ex
 
 | Script | Status | What it does | Needs | Paths |
 |---|---|---|---|---:|
+| `py scripts/vlog_resonance_build_requests.py` | active (new 2026-11-30; dry-run default) | Build the Batch API requests for resonance review of the vlog Summary-card candidate pairs (`Archive Index/vlog_resonance_candidate_pairs.jsonl`, from vlog_summary_find_c | stdlib only (ANTHROPIC_API_KEY only for the pa_batch.py submit step it feeds) | pa.paths |
+| `py scripts/vlog_resonance_registry.py` | active (new 2026-11-30; dry-run default) | Turn the model's vlog resonance verdicts (`Archive Index/vlog_resonance/vlog_resonance_parsed.json`) into the vlog resonance registry (`Archive Index/vlog_resonance_regis | stdlib only (no API call; imports pa.passes.vlog_resonance, which uses ANTHROPIC_API_KEY only to submit and fetch) | pa.paths |
 | `py scripts/vlog_summary_embed.py` | active (new 2026-11-29; dry-run default) | Resonance step 1 for the Journaling summary cards: embed each vlog summary card in pieces, locally, with the same model as the idea cards (Ollama qwen3-embedding:4b, 2560 | Ollama (qwen3-embedding:4b); imports a module that names ANTHROPIC_API_KEY, but this script makes no API call | pa.paths |
 | `py scripts/vlog_summary_find_candidates.py` | active (new 2026-11-29; dry-run default) | Resonance step 2 for the Journaling summary cards: shortlist candidate pairs from the local vectors (`vlog_summary_embeddings.jsonl`, from vlog_summary_embed.py, and the  | pip: numpy | pa.paths |
 
@@ -490,6 +487,12 @@ Status values: `active`, `blocked`, `done` (re-runnable / one-shot / finished ex
 | Script | Status | What it does | Needs | Paths |
 |---|---|---|---|---:|
 | `py scripts/gen_inventory.py` | active | Generate INVENTORY.md from every script's header, so the inventory cannot drift from the code. | stdlib only | — |
+
+## Star Wars leitmotif melodies (hand transcription to MusicXML)
+
+| Script | Status | What it does | Needs | Paths |
+|---|---|---|---|---:|
+| `py scripts/sw_melodies_to_mxl.py` | active | Build one MusicXML (.mxl) file holding the 18 Star Wars leitmotif melodic incipits transcribed by hand from Frank Lehman's "Complete Catalogue of the Musical Themes of St | stdlib only | — |
 
 ## text/transcript tools
 

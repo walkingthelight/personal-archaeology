@@ -16,6 +16,7 @@ Status: active
 Project: Personal Archaeology shared layer (pa/)
 Needs: ANTHROPIC_API_KEY
 """
+import difflib
 import json
 import re
 
@@ -129,30 +130,68 @@ def snap_piece(piece, transcript):
     return norm[st:en]
 
 
-def snap(record, transcript):
-    """Replace quotes, span anchors and idea quotes that differ from the transcript only in case or edge
-    punctuation with the transcript's exact text. Returns how many pieces changed (also kept on the
-    record as `snapped_pieces`)."""
-    n = 0
+NEG = {"not", "no", "never", "dont", "cant", "wont", "didnt", "isnt", "wasnt", "nothing", "without", "cannot", "nobody", "none"}
+
+
+def _neg(text):
+    return {w for w in re.findall(r"[a-z]+", text.lower().replace("'", "")) if w in NEG}
+
+
+def nearest_window(piece, transcript, min_ratio=0.9):
+    """The transcript passage (a run of its own words) closest to a piece the model altered by a word or
+    two, or None if nothing is at least min_ratio similar. Word-level, so edge punctuation and case come
+    from the transcript."""
+    words = re.sub(r"\s+", " ", transcript).split()
+    n, pl = len(piece.split()), piece.lower()
+    if n < 3:
+        return None
+    best, best_w = 0.0, None
+    for length in (n - 1, n, n + 1, n + 2):
+        if length < 1:
+            continue
+        for i in range(0, max(1, len(words) - length + 1)):
+            w = " ".join(words[i:i + length])
+            if abs(len(w) - len(piece)) > 0.25 * len(piece) + 6:
+                continue
+            m = difflib.SequenceMatcher(None, pl, w.lower(), autojunk=False)
+            if m.real_quick_ratio() < min_ratio or m.quick_ratio() < min_ratio:
+                continue
+            r = m.ratio()
+            if r > best:
+                best, best_w = r, w
+    return best_w if best >= min_ratio else None
+
+
+def snap(record, transcript, fuzzy=True):
+    """Replace quotes, span anchors and idea quotes the model altered with the transcript's exact text:
+    first when only case or edge punctuation differs, then (fuzzy) when a word or two differ (a dropped or
+    added filler, a Whisper mishearing the model "corrected"), at 90% similarity or better. A quote or
+    idea quote is never snapped across a change in negation words. Returns how many pieces changed; kept on
+    the record as `snapped_pieces` (and `snapped_fuzzy` for the word-level ones)."""
+    n = fz = 0
+
+    def one(piece, anchor):
+        nonlocal n, fz
+        new = snap_piece(piece, transcript)
+        if new == piece and fuzzy and piece and not found(piece, transcript, re.sub(r"\s+", " ", transcript)):
+            w = nearest_window(piece, transcript)
+            if w and (anchor or _neg(w) == _neg(piece)):
+                new, fz = w, fz + 1
+        n += new != piece
+        return new
+
     for b in record["blocks"] if isinstance(record.get("blocks"), list) else []:
         for k in ("span_start", "span_end"):
-            new = snap_piece(b.get(k) or "", transcript)
-            n += new != (b.get(k) or "")
-            b[k] = new
-        qs = []
-        for q in b.get("quotes") or []:
-            new = snap_piece(q, transcript)
-            n += new != q
-            qs.append(new)
-        b["quotes"] = qs
+            b[k] = one(b.get(k) or "", True)
+        b["quotes"] = [one(q, False) for q in b.get("quotes") or []]
     iq = record.get("idea_quotes")
     if isinstance(iq, dict):
         for t, q in list(iq.items()):
-            new = snap_piece(q or "", transcript)
-            n += new != (q or "")
-            iq[t] = new
+            iq[t] = one(q or "", False)
     if n:
         record["snapped_pieces"] = record.get("snapped_pieces", 0) + n
+    if fz:
+        record["snapped_fuzzy"] = record.get("snapped_fuzzy", 0) + fz
     return n
 
 

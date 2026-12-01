@@ -1,0 +1,116 @@
+"""Tests for the vlog resonance pass: span location, same-day hold, message shape, quote verification."""
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "py scripts"))
+from pa.passes import resonance_quotes as rq  # noqa: E402
+from pa.passes import vlog_resonance as vr  # noqa: E402
+import vlog_resonance_build_requests as b  # noqa: E402
+
+T = "Intro words.\nI think\nthat saying no with reasons\ninvites an argument. More later.\nTail."
+
+
+def test_locate_span_whitespace_and_case():
+    assert vr.locate_span(T, "i think that saying", "invites an argument.") == \
+        "I think\nthat saying no with reasons\ninvites an argument."
+
+
+def test_locate_span_missing_anchor():
+    assert vr.locate_span(T, "nonexistent start", "argument.") is None
+    assert vr.locate_span(T, "I think", "never appears") is None
+    assert vr.locate_span(T, "", "argument.") is None
+
+
+def test_card_key_detection():
+    assert vr.is_card_key("Essays/Relationships/Some Card.md")
+    assert not vr.is_card_key("6a7dc99f-fef9-4408-8e3a-2db41db07837#p3")
+
+
+def test_custom_id_is_order_independent_and_distinct():
+    assert b.custom_id_for("a#p1", "b#p2") == b.custom_id_for("b#p2", "a#p1")
+    assert b.custom_id_for("a#p1", "b#p2") != b.custom_id_for("a#p1", "b#p3")
+
+
+class FakeCorpus:
+    def __init__(self, dates, missing=()):
+        self.dates, self.missing = dates, set(missing)
+
+    def card_date(self, uid):
+        return self.dates.get(uid)
+
+    def texts(self, key):
+        return None if key in self.missing else (f"===PASSAGE:{key}===\ntext {key}\n", f"text {key}")
+
+
+def test_same_day_part_pairs_held_and_unlocatable_held():
+    c = FakeCorpus({"u1": "2022.01.01", "u2": "2022.01.01", "u3": "2022.02.02"}, missing=["u3#p1"])
+    pairs = [{"kind": "part-part", "a": "u1#p1", "b": "u2#p1", "sim": 0.9},
+             {"kind": "part-part", "a": "u1#p2", "b": "u3#p2", "sim": 0.8},
+             {"kind": "part-part", "a": "u2#p2", "b": "u3#p1", "sim": 0.8},
+             {"kind": "part-card", "a": "u1#p3", "b": "Essays/X.md", "sim": 0.7}]
+    reqs, man, held = b.build(pairs, c, "SYSTEM EVIDENCE REQUIREMENT")
+    assert {h["reason"] for h in held} == {"same-day", "span-not-found"} and len(held) == 2
+    assert len(reqs) == len(man) == 2
+    sysblock = reqs[0]["params"]["system"][0]
+    assert sysblock["cache_control"] == {"type": "ephemeral"} and sysblock["text"].startswith("SYSTEM")
+
+
+def test_passage_quote_verifies_against_sent_text():
+    sent = "Every time I give a reason, I hand them something to argue with, so I'm done giving reasons."
+    other = "She never rushed in to explain or soften it afterward, and the silence only worked that way."
+    c = rq.classify("Every time I give a reason, I hand them something to argue with", "She never rushed in to explain or soften it afterward", sent, other)
+    assert c["classification"] == "verified"
+
+
+def test_pilot_is_deterministic_subset():
+    man = {f"c{i}": {"similarity_band": "0.75-0.80" if i % 2 else "0.65-0.75"} for i in range(200)}
+    p1, p2 = b.pilot_ids(man, n=20), b.pilot_ids(man, n=20)
+    assert p1 == p2 and set(p1) <= set(man) and len(p1) == 20
+
+
+import unittest  # noqa: E402
+
+
+class VlogResonanceTests(unittest.TestCase):
+    pass
+
+
+for _name, _fn in list(globals().items()):
+    if _name.startswith("test_") and callable(_fn):
+        setattr(VlogResonanceTests, _name, lambda self, f=_fn: f())
+
+if __name__ == "__main__":
+    unittest.main()
+
+
+import vlog_resonance_registry as reg  # noqa: E402
+
+
+class RegistryRules(unittest.TestCase):
+    A = "Every time I give a reason, I hand them something to argue with, so I am done."
+    B = "Her silence only worked because she never rushed in to explain or soften it afterward."
+
+    def rec(self, cls, conf, qa=None, qb=None):
+        return {"classification": cls, "confidence": conf, "quote_a": qa or self.A, "quote_b": qb or self.B}
+
+    def test_kept(self):
+        self.assertEqual(reg.decide(self.rec("verified", "medium"), [self.A, self.B], False)[0], "kept")
+
+    def test_low_confidence_held(self):
+        self.assertEqual(reg.decide(self.rec("verified", "low"), [self.A, self.B], False)[:2], ("held", "low-confidence"))
+
+    def test_same_source_held(self):
+        self.assertEqual(reg.decide(self.rec("verified", "high"), [self.A, self.B], True)[:2], ("held", "same-source"))
+
+    def test_swapped_quotes_are_repaired(self):
+        r = self.rec("quotes-swapped", "high", qa=self.B, qb=self.A)   # model put the quotes in the wrong order
+        status, _, qa, qb, repaired = reg.decide(r, [self.A, self.B], False)
+        self.assertEqual((status, qa, qb, repaired), ("kept", self.A, self.B, "swapped-quotes"))
+
+    def test_near_identical_quotes_held(self):
+        r = self.rec("verified", "high", qa=self.A, qb=self.A.replace("done", "finished"))
+        self.assertEqual(reg.decide(r, [self.A, self.A], False)[:2], ("held", "near-identical-quotes"))
+
+    def test_other_quote_failures_stay_out(self):
+        self.assertEqual(reg.decide(self.rec("quote-unverified", "high"), [self.A, self.B], False)[:2],
+                         ("held", "quote-failure:quote-unverified"))
