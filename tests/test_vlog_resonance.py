@@ -128,7 +128,8 @@ class RegistryRules(unittest.TestCase):
         self.assertEqual(out["classification"], "verified")
 
     def test_other_quote_failures_stay_out(self):
-        r = self.rec("quote-unverified", "high", qa="Nothing like this sentence appears anywhere in the first text at all.", qb=self.B)
+        r = self.rec("quote-unverified", "high", qa="Nothing like this sentence appears anywhere in the first text at all.",
+                     qb="Nor does this one appear anywhere in the second text, not even close to it.")
         self.assertEqual(reg.decide(r, [self.A, self.B], False)[:2], ("held", "quote-failure:quote-unverified"))
 
 
@@ -216,9 +217,10 @@ class SnapAndIdentical(unittest.TestCase):
         r = {"classification": "identical-quotes", "confidence": "high", "quote_a": self.TEXT_B, "quote_b": self.TEXT_B}
         self.assertEqual(reg.decide(r, [self.TEXT_B, self.TEXT_B], False)[:2], ("kept", "near-identical"))
 
-    def test_identical_quote_missing_from_one_text_is_held(self):
+    def test_identical_quote_missing_from_one_text_shows_marker_on_that_side(self):
         r = {"classification": "identical-quotes", "confidence": "high", "quote_a": self.TEXT_B, "quote_b": self.TEXT_B}
-        self.assertEqual(reg.decide(r, [self.TEXT_A, self.TEXT_B], False)[:2], ("held", "quote-failure:identical-quotes"))
+        status, _, qa, qb, repaired = reg.decide(r, [self.TEXT_A, self.TEXT_B], False)
+        self.assertEqual((status, qa, qb, repaired), ("kept", "[Quote Not Found]", self.TEXT_B, "quote-not-found"))
 
 
 class QuoteNotFound(unittest.TestCase):
