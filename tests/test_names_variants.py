@@ -52,5 +52,46 @@ class NamesVariants(unittest.TestCase):
         self.assertEqual(nv.suggest(c, {}), {})
 
 
+class ImportEdits(unittest.TestCase):
+    def gen(self, name, high="", med="", basis="b"):
+        return {"Category": "Persons", "As Written": name, "Cards": 1, "Example Card": "x", nv.H: high, nv.P: med,
+                "Refers To (Context Only)": "", "Note": "", "Basis": basis}
+
+    def edited(self, base, high="", note=None):
+        return {**base, nv.H: high, "Basis": note if note is not None else base["Basis"]}
+
+    def test_extension_is_context_not_correction(self):
+        g = self.gen("Bryan")
+        entries, ctx = nv.import_edits([self.edited(g, "Bryan Vanderhoof", "Ex-boyfriend")], [g])
+        self.assertEqual(entries, [])
+        self.assertEqual((ctx[0]["name"], ctx[0]["refers_to"], ctx[0]["note"]), ("Bryan", "Bryan Vanderhoof", "Ex-boyfriend"))
+
+    def test_real_correction_and_confirmed_identity(self):
+        a, b = self.gen("Tupperman"), self.gen("TikTok")
+        entries, _ = nv.import_edits([self.edited(a, "Tepperman"), self.edited(b, "TikTok")], [a, b])
+        self.assertEqual([(e["variant"], e["correct"]) for e in entries], [("Tupperman", "Tepperman"), ("TikTok", "TikTok")])
+
+    def test_medium_moved_to_high_is_accepted(self):
+        g = self.gen("Lowfish", med="Blowfish")
+        entries, _ = nv.import_edits([self.edited(g, "Blowfish")], [g])
+        self.assertEqual((entries[0]["variant"], entries[0]["correct"], entries[0]["confidence"]), ("Lowfish", "Blowfish", "high"))
+
+    def test_cleared_suggestion_is_recorded_as_rejected(self):
+        g = self.gen("FaceTiming", med="FaceTime")
+        entries, _ = nv.import_edits([{**self.edited(g, ""), nv.P: ""}], [g])
+        self.assertEqual(entries[0]["confidence"], "rejected")
+
+    def test_script_written_basis_is_not_taken_as_a_note(self):
+        g = self.gen("poppy", high="Poppy", basis="case, spacing or punctuation variant of a more common form")
+        edited = {**g, "Basis": "annotation removed"}
+        self.assertEqual(nv.import_edits([edited], [g]), ([], []))
+        self.assertTrue(nv.auto_basis("variants of Bryan Heck (13 cards)", known={"variants of Bryan Heck (13 cards)"}))
+        self.assertFalse(nv.auto_basis("Therapist"))
+
+    def test_confirmed_and_rejected_names_get_no_suggestion(self):
+        c = counts(Persons={"TikTok": 5, "Tiktok": 1})
+        self.assertEqual(nv.suggest(c, {}, confirmed={("Persons", "Tiktok")}), {})
+
+
 if __name__ == "__main__":
     unittest.main()
