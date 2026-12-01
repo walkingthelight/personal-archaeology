@@ -177,3 +177,15 @@ class IdeasSection(unittest.TestCase):
 
     def test_no_ideas_renders_nothing(self):
         self.assertEqual(wc.render_ideas([]), "")
+
+
+class RenderGroups(unittest.TestCase):
+    def test_every_relation_group_renders(self):
+        base = {"part": 1, "confidence": "high", "sim": .8, "mechanism": "m", "mine": "a", "theirs": "b"}
+        links = [dict(base, relation="resonates", other_name="Idea", other_path="Essays/Idea.md"),
+                 dict(base, relation="recurs", other_name="2022.01.01 V", other_part=2),
+                 dict(base, relation="recurs", other_name="Idea Two", other_path="Essays/Idea Two.md")]
+        out = wc.render(links)
+        for head in ("### Resonates with idea cards", "### Recurs in other vlogs", "### Language recurs in idea cards"):
+            self.assertIn(head, out)
+        self.assertEqual(out.count("  - Shared claim:"), 3)

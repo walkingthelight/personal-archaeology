@@ -82,7 +82,7 @@ def render(links):
         return f"## Resonance\nRun {RUN_DATE}. No resonance found at the agreed standard.\n\n"
     L = ["## Resonance", f"Run {RUN_DATE}; links kept at high or medium confidence, each backed by a verbatim quote "
          "from both sides (checked by code).", ""]
-    groups = (("resonates", False, "### Resonates with idea cards"), ("recurs", False, "### Recurs in other vlogs"),
+    groups = (("resonates", True, "### Resonates with idea cards"), ("recurs", False, "### Recurs in other vlogs"),
               ("recurs", True, "### Language recurs in idea cards"))
     for rel, is_card, head in groups:
         sel = sorted((x for x in links if x["relation"] == rel and ("other_path" in x) == is_card),
