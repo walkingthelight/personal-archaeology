@@ -110,7 +110,7 @@ Status values: `active`, `blocked`, `done` (re-runnable / one-shot / finished ex
 | Script | Status | What it does | Needs | Paths |
 |---|---|---|---|---:|
 | `py scripts/vlog_idea_build_requests.py` | active (new 2026-11-30; dry-run default) | Build the Batch API requests for the vlog Idea-card pass (Pass 2) over every vlog entry whose Summary card is `Idea?` TRUE. | stdlib only (ANTHROPIC_API_KEY only for the pa_batch.py submit step it feeds) | pa.paths |
-| `py scripts/vlog_idea_write_cards.py` | active (new 2026-11-30; dry-run default) | Write the vlog Idea cards (Pass 2 results) into the Catalog: `Essays/<subfolder>/`, `Fiction/<subfolder>/` and `Odds and Ends/<subfolder>/`, one file per card, named by i | stdlib only | pa.paths |
+| `py scripts/vlog_idea_write_cards.py` | active (new 2026-11-30; dry-run default) | Write the vlog Idea cards (Pass 2 results) into the Catalog: `Essays/<subfolder>/`, `Fiction/<subfolder>/` and `Odds and Ends/<subfolder>/`, one file per card, named by i | stdlib only (imports pa.passes.vlog_idea, which uses ANTHROPIC_API_KEY only to submit and fetch; no API call here) | pa.paths |
 
 ## Personal Archaeology — Cataloguing (Journaling, vlog)
 

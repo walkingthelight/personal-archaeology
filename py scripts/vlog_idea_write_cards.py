@@ -24,7 +24,7 @@ Usage:
 
 Project: Personal Archaeology — Cataloguing (Journaling, vlog pass 2)
 Status: active (new 2026-11-30; dry-run default)
-Needs: stdlib only
+Needs: stdlib only (imports pa.passes.vlog_idea, which uses ANTHROPIC_API_KEY only to submit and fetch; no API call here)
 """
 import argparse
 import datetime as dt
