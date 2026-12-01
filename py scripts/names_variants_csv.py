@@ -164,7 +164,8 @@ def rows(counts, where, sugg, ctx=None, confirmed=frozenset()):
             c = ctx.get((cat, name), {})
             out.append({"Category": cat, "As Written": name, "Cards": counts[cat][name], "Example Card": where[(cat, name)][0],
                         H: corr if conf == "high" else "", P: corr if conf == "medium" else "",
-                        "Refers To (Context Only)": c.get("refers_to", ""), "Note": c.get("note", ""), "Basis": basis})
+                        "Refers To (Context Only)": c.get("refers_to", ""), "Move To Category": c.get("move_to", ""),
+                        "Note": c.get("note", ""), "Basis": basis})
     has = lambda r: bool(r[H] or r[P])  # noqa: E731
     out.sort(key=lambda r: (CATEGORIES.index(r["Category"]), not has(r), (r[H] or r[P]).lower() if has(r) else "",
                             r["As Written"].lower()))
