@@ -116,7 +116,7 @@ def main():
     index = json.loads((OUT / "tags_index_reconciled.json").read_text(encoding="utf-8"))
     live_uids = {json.loads(l)["uid"] for l in paths.CARD_UID_INDEX.open(encoding="utf-8") if l.strip()}
     index = mv.live_only(index, live_uids)  # ignore UIDs that are no longer live
-    titles = [(str(p.relative_to(paths.CATALOG)), p.stem) for p in sorted([_p for _p in paths.CATALOG.rglob("*.md") if _p.relative_to(paths.CATALOG).parts[0] != "Journaling"])]
+    titles = [(str(p.relative_to(paths.CATALOG)), p.stem) for p in sorted([_p for _p in paths.CATALOG.rglob("*.md") if _p.relative_to(paths.CATALOG).parts[0] != "Journaling" and "Card Type: Summary" not in _p.read_text(encoding="utf-8", errors="ignore")[:600]])]
     sections = build(index, titles)
     header = (f"# Origin cards for {len(MOTIFS)} motifs (2026-10{tag})\n\nRead-only report for Desktop and Carlos (Addendum 5 section 6). "
               "**Limits:** `Idea Date` is the date of the underlying source, not when the motif was first tagged, so "

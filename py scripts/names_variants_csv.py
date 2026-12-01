@@ -62,14 +62,25 @@ def split_items(text):
     return [i.strip() for i in re.split(r",\s*(?![^()]*\))", text) if i.strip() and i.strip().lower() not in ("none", "n/a")]
 
 
-def collect(root=JOURNALING):
+def summary_cards(root=None):
+    """(root, file) for every Summary card: Catalog/Journaling and the Summary cards under Catalog/Conversation."""
+    if root is not None:
+        return [(root, p) for p in sorted(root.rglob("*.md"))]
+    out = [(JOURNALING, p) for p in sorted(JOURNALING.rglob("*.md"))]
+    conv = JOURNALING.parent / "Conversation"
+    out += [(conv, p) for p in sorted(conv.rglob("*.md")) if "Card Type: Summary" in p.read_text(encoding="utf-8")[:600]]
+    return out
+
+
+def collect(root=None):
     """{category: Counter(name -> cards)}, {(category, name): [card relative paths]}."""
     counts = {c: Counter() for c in CATEGORIES}
     where = defaultdict(list)
-    for p in sorted(root.rglob("*.md")):
+    for base, p in summary_cards(root):
         m = NAMES_RE.search(p.read_text(encoding="utf-8"))
         if not m:
             continue
+        rel = p.relative_to(base).as_posix() if base == JOURNALING or root is not None else "Conversation/" + p.relative_to(base).as_posix()
         seen = set()
         for line in m.group(1).splitlines():
             mm = LINE_RE.match(line)
@@ -79,7 +90,7 @@ def collect(root=JOURNALING):
                 if (mm.group(1).strip(), item) not in seen:
                     seen.add((mm.group(1).strip(), item))
                     counts[mm.group(1).strip()][item] += 1
-                    where[(mm.group(1).strip(), item)].append(p.relative_to(root).as_posix())
+                    where[(mm.group(1).strip(), item)].append(rel)
     return counts, where
 
 

@@ -169,7 +169,7 @@ def main():
     rules, moves = load_rules()
     totals, per_card, samples_all, titles = Counter(), 0, defaultdict(list), []
     pending = []
-    for f in sorted(JOURNALING.rglob("*.md")):
+    for _base, f in nv.summary_cards():
         text = f.read_text(encoding="utf-8")
         new, changes, log, samples = process(text, rules, moves)
         h1 = next((l for l in text.split("\n") if l.startswith("# ")), "")

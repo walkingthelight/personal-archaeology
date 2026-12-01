@@ -75,7 +75,7 @@ TODAY = datetime.date.today().isoformat()
 
 
 def real_md_stems():
-    return {p.stem for p in [_p for _p in IDEAS_DIR.rglob("*.md") if _p.relative_to(IDEAS_DIR).parts[0] != "Journaling"]}
+    return {p.stem for p in [_p for _p in IDEAS_DIR.rglob("*.md") if _p.relative_to(IDEAS_DIR).parts[0] != "Journaling" and "Card Type: Summary" not in _p.read_text(encoding="utf-8", errors="ignore")[:600]]}
 
 
 def main():

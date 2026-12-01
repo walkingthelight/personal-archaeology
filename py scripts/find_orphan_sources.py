@@ -83,7 +83,7 @@ def main():
 
     # ---- live-archive identity sets
     h1_norm = {}
-    for p in [_p for _p in IDEAS.rglob("*.md") if _p.relative_to(IDEAS).parts[0] != "Journaling"]:
+    for p in [_p for _p in IDEAS.rglob("*.md") if _p.relative_to(IDEAS).parts[0] != "Journaling" and "Card Type: Summary" not in _p.read_text(encoding="utf-8", errors="ignore")[:600]]:
         m = H1_RE.search(p.read_text(encoding="utf-8", errors="replace"))
         if m:
             h1_norm.setdefault(norm(m.group(1)), str(p.relative_to(IDEAS)))

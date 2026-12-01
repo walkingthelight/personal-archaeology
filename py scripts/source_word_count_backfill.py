@@ -71,7 +71,7 @@ def main():
     resolver = WordCountResolver()
     resolver.build()
 
-    files = sorted([_p for _p in CATALOG.rglob("*.md") if _p.relative_to(CATALOG).parts[0] != "Journaling"])
+    files = sorted([_p for _p in CATALOG.rglob("*.md") if _p.relative_to(CATALOG).parts[0] != "Journaling" and "Card Type: Summary" not in _p.read_text(encoding="utf-8", errors="ignore")[:600]])
     print(f"Cards found: {len(files)}")
 
     status_counter = Counter()

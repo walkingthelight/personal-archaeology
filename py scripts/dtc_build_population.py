@@ -94,7 +94,7 @@ def lj_already_touched():
     staged_ids = {r["post_id"] for r in fiction_pop} | {r["post_id"] for r in essay_pop}
 
     md_cited = set()
-    for p in [_p for _p in IDEAS_DIR.rglob("*.md") if _p.relative_to(IDEAS_DIR).parts[0] != "Journaling"]:
+    for p in [_p for _p in IDEAS_DIR.rglob("*.md") if _p.relative_to(IDEAS_DIR).parts[0] != "Journaling" and "Card Type: Summary" not in _p.read_text(encoding="utf-8", errors="ignore")[:600]]:
         for m in BACKTICK_ID_RE.finditer(p.read_text(encoding="utf-8")):
             md_cited.add(int(m.group(1)))
 

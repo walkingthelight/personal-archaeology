@@ -162,7 +162,7 @@ def load_card_paths_by_source_uid():
 
     # dayone/facebook raw items don't carry their card path directly; scan cards once.
     card_by_source_uid = {}
-    for p in [_p for _p in CATALOG.rglob("*.md") if _p.relative_to(CATALOG).parts[0] != "Journaling"]:
+    for p in [_p for _p in CATALOG.rglob("*.md") if _p.relative_to(CATALOG).parts[0] != "Journaling" and "Card Type: Summary" not in _p.read_text(encoding="utf-8", errors="ignore")[:600]]:
         text = p.read_text(encoding="utf-8", errors="replace")
         for m in source_uid_re.finditer(text):
             card_by_source_uid.setdefault(m.group(1), str(p.relative_to(CATALOG)))

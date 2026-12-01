@@ -119,7 +119,7 @@ def scan_existing_archive():
     '# ' header) with its path, for fuzzy matching."""
     cited_ids = defaultdict(list)  # post_id (str) -> [archive file paths]
     titles = []  # (title, path)
-    for md_path in [_p for _p in IDEAS_DIR.rglob("*.md") if _p.relative_to(IDEAS_DIR).parts[0] != "Journaling"]:
+    for md_path in [_p for _p in IDEAS_DIR.rglob("*.md") if _p.relative_to(IDEAS_DIR).parts[0] != "Journaling" and "Card Type: Summary" not in _p.read_text(encoding="utf-8", errors="ignore")[:600]]:
         try:
             text = md_path.read_text()
         except Exception:

@@ -4,7 +4,7 @@
 
 Status values: `active`, `blocked`, `done` (re-runnable / one-shot / finished experiment), `paused`, `dormant`, `superseded`, `unfinished`. Statuses were assigned in the 2026-09-30 script review (see `docs/review/`) and are the owner's to adjust. **Paths:** `pa.paths` = reads locations from `pa/paths.py` (enforced by `tests/test_no_hardcoded_paths.py`); `hardcoded` would mean absolute paths in the code. `Needs:` is derived from the code (third-party imports, external programs, API key, Ollama, drives) and checked against the header.
 
-**298 scripts and modules** — 120 active, 104 done, 39 dormant, 23 paused, 7 unfinished, 3 blocked, 2 superseded.
+**299 scripts and modules** — 121 active, 104 done, 39 dormant, 23 paused, 7 unfinished, 3 blocked, 2 superseded.
 
 ## Environment
 
@@ -104,6 +104,12 @@ Status values: `active`, `blocked`, `done` (re-runnable / one-shot / finished ex
 | Script | Status | What it does | Needs | Paths |
 |---|---|---|---|---:|
 | `py scripts/archive_coverage_tally.py` | active (new 2026-11-28) | Tally of every in-scope source item by word-count tier and by whether any card references it (Carlos, 2026-11-28). | stdlib only | pa.paths |
+
+## Personal Archaeology — Cataloguing (Conversation)
+
+| Script | Status | What it does | Needs | Paths |
+|---|---|---|---|---:|
+| `py scripts/vlog_conversation_sort.py` | active (new 2026-11-30; dry-run default) | Sort vlog Summary cards of entries that are primarily talking into the Conversation category (Carlos, 2026-11-30: Conversation sits beside Ideas and Journaling; entries t | stdlib only (imports pa.passes.vlog_summary, which uses ANTHROPIC_API_KEY only to submit and fetch; no API call here) | pa.paths |
 
 ## Personal Archaeology — Cataloguing (Journaling, vlog pass 2)
 

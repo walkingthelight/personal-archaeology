@@ -85,7 +85,7 @@ def date_gap(d1, d2):
 
 def build_card_uid_to_path():
     m = {}
-    for p in [_p for _p in CATALOG.rglob("*.md") if _p.relative_to(CATALOG).parts[0] != "Journaling"]:
+    for p in [_p for _p in CATALOG.rglob("*.md") if _p.relative_to(CATALOG).parts[0] != "Journaling" and "Card Type: Summary" not in _p.read_text(encoding="utf-8", errors="ignore")[:600]]:
         text = p.read_text(encoding="utf-8", errors="replace")
         u = re.search(r"Card UID:\s*(\S+)", text)
         if u:

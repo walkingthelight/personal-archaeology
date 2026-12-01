@@ -171,23 +171,21 @@ def apply_section(text, section, today, ideas_section=""):
 
 
 def conversation_ideas(apply):
-    """The Summary cards under Catalog/Conversation/<name>/ (not vlog entries, so not in the registry) get their
-    "Ideas From This Entry" section too, from the idea cards that cite their source."""
-    n = 0
+    """The Summary cards under Catalog/Conversation/<name>/ (conversations, and the entries sorted there) get their
+    "Ideas From This Entry" section too, from the idea cards that cite their source (one scan of the Catalog for all)."""
+    cards = []
     for f in sorted((paths.CATALOG / "Conversation").rglob("*.md")):
         text = f.read_text(encoding="utf-8")
-        if "Card Type: Summary" not in text[:600]:
-            continue
         uid = re.search(r"source-uid:(\S+)", text)
         card_uid = re.search(r"^Card UID: (\S+)", text, re.M)
-        if not (uid and card_uid) or not SECTION_RE.search(text):
-            continue
-        ideas = source_ideas([], {card_uid.group(1): uid.group(1)}).get(uid.group(1), [])
-        new = apply_section(text, SECTION_RE.search(text).group(0), dt.date.today().isoformat(), render_ideas(ideas))
-        n += 1
+        if "Card Type: Summary" in text[:600] and uid and card_uid and SECTION_RE.search(text):
+            cards.append((f, text, uid.group(1), card_uid.group(1)))
+    ideas = source_ideas([], {c[3]: c[2] for c in cards})
+    for f, text, src, _ in cards:
+        new = apply_section(text, SECTION_RE.search(text).group(0), dt.date.today().isoformat(), render_ideas(ideas.get(src, [])))
         if apply and new != text:
             f.write_text(new, encoding="utf-8")
-    return n
+    return len(cards)
 
 
 def main():

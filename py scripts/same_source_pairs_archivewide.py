@@ -64,7 +64,7 @@ def main():
     if OUT.exists() and not args.force:
         print("output exists; use --force")
         return 1
-    cards = {str(f.relative_to(paths.CATALOG)): f.read_text(encoding="utf-8") for f in [_p for _p in paths.CATALOG.rglob("*.md") if _p.relative_to(paths.CATALOG).parts[0] != "Journaling"]}
+    cards = {str(f.relative_to(paths.CATALOG)): f.read_text(encoding="utf-8") for f in [_p for _p in paths.CATALOG.rglob("*.md") if _p.relative_to(paths.CATALOG).parts[0] != "Journaling" and "Card Type: Summary" not in _p.read_text(encoding="utf-8", errors="ignore")[:600]]}
     excluded = set()
     for line in (AI / "resonance_new75_same_source_pairs_2026-10-05.jsonl").open(encoding="utf-8"):
         r = json.loads(line)

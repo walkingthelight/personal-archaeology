@@ -59,7 +59,7 @@ def main():
     lj_ids, _ = T.load_lj()
     edits, no_ids, unverified = [], [], []
 
-    for p in sorted([_p for _p in IDEAS.rglob("*.md") if _p.relative_to(IDEAS).parts[0] != "Journaling"]):
+    for p in sorted([_p for _p in IDEAS.rglob("*.md") if _p.relative_to(IDEAS).parts[0] != "Journaling" and "Card Type: Summary" not in _p.read_text(encoding="utf-8", errors="ignore")[:600]]):
         text = p.read_text(encoding="utf-8")
         m = SF_FIRST_LINE_RE.search(text)
         if not m:

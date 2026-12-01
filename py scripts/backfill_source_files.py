@@ -236,7 +236,7 @@ def main():
     print(f"  LiveJournal {len(lj_ids)}  Day One {len(do_uuids)}  "
           f"draft titles {len(didx)}  parsed titles {len(pidx)}")
 
-    cards = sorted([_p for _p in IDEAS.rglob("*.md") if _p.relative_to(IDEAS).parts[0] != "Journaling"])
+    cards = sorted([_p for _p in IDEAS.rglob("*.md") if _p.relative_to(IDEAS).parts[0] != "Journaling" and "Card Type: Summary" not in _p.read_text(encoding="utf-8", errors="ignore")[:600]])
     print(f"cards: {len(cards)}")
 
     method = Counter()

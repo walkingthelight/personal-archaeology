@@ -84,7 +84,7 @@ def main():
     dry = args.dry_run
 
     renames = []          # (old_rel, new_rel, title)
-    for p in sorted([_p for _p in IDEAS.rglob("*.md") if _p.relative_to(IDEAS).parts[0] != "Journaling"]):
+    for p in sorted([_p for _p in IDEAS.rglob("*.md") if _p.relative_to(IDEAS).parts[0] != "Journaling" and "Card Type: Summary" not in _p.read_text(encoding="utf-8", errors="ignore")[:600]]):
         if not KEBAB_RE.fullmatch(p.stem):
             continue
         if str(p.relative_to(IDEAS)) in SKIP:

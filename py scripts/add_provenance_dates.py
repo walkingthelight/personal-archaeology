@@ -226,7 +226,7 @@ def main():
     print(f"  LJ id->date {len(ljd)}   Day One uuid->date {len(dod)}   "
           f"draft titles {len(didx)}")
 
-    cards = sorted([_p for _p in IDEAS.rglob("*.md") if _p.relative_to(IDEAS).parts[0] != "Journaling"])
+    cards = sorted([_p for _p in IDEAS.rglob("*.md") if _p.relative_to(IDEAS).parts[0] != "Journaling" and "Card Type: Summary" not in _p.read_text(encoding="utf-8", errors="ignore")[:600]])
     edits = []
     skipped = 0
     idea_kind = Counter()
