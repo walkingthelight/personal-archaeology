@@ -82,17 +82,18 @@ def render(links):
         return f"## Resonance\nRun {RUN_DATE}. No resonance found at the agreed standard.\n\n"
     L = ["## Resonance", f"Run {RUN_DATE}; links kept at high or medium confidence, each backed by a verbatim quote "
          "from both sides (checked by code).", ""]
-    groups = (("resonates", "### Resonates with idea cards"), ("recurs", "### Recurs in other vlogs"))
-    for rel, head in groups:
-        sel = sorted((x for x in links if x["relation"] == rel),
+    groups = (("resonates", False, "### Resonates with idea cards"), ("recurs", False, "### Recurs in other vlogs"),
+              ("recurs", True, "### Language recurs in idea cards"))
+    for rel, is_card, head in groups:
+        sel = sorted((x for x in links if x["relation"] == rel and ("other_path" in x) == is_card),
                      key=lambda x: (RANK[x["confidence"]], -x["sim"], x["other_name"], x["part"]))
         if not sel:
             continue
         L += [head, ""]
         for x in sel:
-            where = (f"`{x['other_path']}`" if rel == "resonates" else f"{x['other_name']} (Part {x['other_part']})")
-            L += [f"- **{x['other_name'] if rel == 'resonates' else where}**"
-                  + (f" ({where})" if rel == "resonates" else "")
+            where = (f"`{x['other_path']}`" if is_card else f"{x['other_name']} (Part {x['other_part']})")
+            L += [f"- **{x['other_name'] if is_card else where}**"
+                  + (f" ({where})" if is_card else "")
                   + f"; this card's Part {x['part']}; {x['confidence']} confidence.",
                   f"  - Shared claim: {x['mechanism']}",
                   f"  - Here: \"{x['mine']}\"",

@@ -107,9 +107,25 @@ class RegistryRules(unittest.TestCase):
         status, _, qa, qb, repaired = reg.decide(r, [self.A, self.B], False)
         self.assertEqual((status, qa, qb, repaired), ("kept", self.A, self.B, "swapped-quotes"))
 
-    def test_near_identical_quotes_held(self):
+    def test_near_identical_quotes_kept_as_recurs(self):
         r = self.rec("verified", "high", qa=self.A, qb=self.A.replace("done", "finished"))
-        self.assertEqual(reg.decide(r, [self.A, self.A], False)[:2], ("held", "near-identical-quotes"))
+        self.assertEqual(reg.decide(r, [self.A, self.A], False)[:2], ("kept", "near-identical"))
+
+    def test_length_within_double_is_accepted(self):
+        long_a = " ".join(["word"] * 66)
+        r = self.rec("invalid-length", "medium", qa=long_a, qb=self.B)
+        status, _, _, _, repaired = reg.decide(r, [long_a, self.B], False)
+        self.assertEqual((status, repaired), ("kept", "length-accepted"))
+
+    def test_length_far_beyond_is_held(self):
+        r = self.rec("invalid-length", "medium", qa=" ".join(["word"] * 150), qb=self.B)
+        self.assertEqual(reg.decide(r, ["x", self.B], False)[:2], ("held", "quote-failure:invalid-length"))
+
+    def test_manual_override_must_verify(self):
+        with self.assertRaises(SystemExit):
+            reg.apply_override({}, [self.A, self.B], {"quote_a": "not in the text at all, none of it is there", "quote_b": self.B})
+        out = reg.apply_override({"quote_a": "x"}, [self.A, self.B], {"quote_a": self.A, "quote_b": self.B})
+        self.assertEqual(out["classification"], "verified")
 
     def test_other_quote_failures_stay_out(self):
         self.assertEqual(reg.decide(self.rec("quote-unverified", "high"), [self.A, self.B], False)[:2],

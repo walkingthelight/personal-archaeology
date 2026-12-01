@@ -7,11 +7,16 @@ vlog resonance registry (`Archive Index/vlog_resonance_registry.jsonl`), applyin
 2026-11-30 after the read-through of 40 confirms:
 
   kept      verified confirms with high or medium confidence;
+            a quote outside the 8-50 word band is accepted when it is 4 to 100 words (Carlos, 2026-11-30: no word-count
+            audit; hold only quotes 2-4x beyond the limit) (`repaired: length-accepted`);
+            near-identical quotes (the same language turning up in two items) are KEPT as "recurs", also for an idea
+            card: not a resonance, but recurrence is a data point worth keeping (`note: near-identical wording`);
+            a hand correction in `vlog_resonance/vlog_resonance_overrides.json` (custom_id -> quote_a, quote_b, note)
+            replaces the model's quotes when they then verify (`repaired: manual`);
             a confirm whose two quotes were only in the wrong order is repaired by swapping them and kept when
             the swapped quotes then verify (`repaired: swapped-quotes`)
   held      low confidence (`low-confidence`);
             a part-card pair where the idea card already cites the passage's own vlog (`same-source`);
-            quotes that are near-identical (`near-identical-quotes`: the same speech recorded twice);
             every other quote failure stays out (`quote-failure:<class>`)
   relation  part-part  ->  "recurs"     (the same claim returning across vlogs, usually one long processing arc;
                                          not an independent arrival at the same claim)
@@ -43,6 +48,8 @@ from pa.passes import vlog_resonance as vr  # noqa: E402
 
 OUT = paths.ARCHIVE_INDEX / "vlog_resonance_registry.jsonl"
 NEAR_IDENTICAL = 0.85
+LEN_LOW, LEN_HIGH = 4, 100
+OVERRIDES = paths.ARCHIVE_INDEX / "vlog_resonance" / "vlog_resonance_overrides.json"
 
 
 def quote_similarity(a, b):
@@ -53,6 +60,8 @@ def decide(rec, texts, card_cites_own_vlog):
     """-> (status, reason, quote_a, quote_b, repaired). `texts` are the two sent texts in member order."""
     qa, qb, repaired = rec["quote_a"], rec["quote_b"], None
     cls = rec["classification"]
+    if cls == "invalid-length" and all(LEN_LOW <= rq.word_count(rq.normalize_quote(q)) <= LEN_HIGH for q in (qa, qb)):
+        cls, repaired = "verified", "length-accepted"
     if cls == "quotes-swapped":
         if rq.classify(qb, qa, texts[0], texts[1])["classification"] == "verified":
             qa, qb, repaired, cls = qb, qa, "swapped-quotes", "verified"
@@ -63,7 +72,7 @@ def decide(rec, texts, card_cites_own_vlog):
     if card_cites_own_vlog:
         return "held", "same-source", qa, qb, repaired
     if quote_similarity(qa, qb) >= NEAR_IDENTICAL:
-        return "held", "near-identical-quotes", qa, qb, repaired
+        return "kept", "near-identical", qa, qb, repaired
     return "kept", None, qa, qb, repaired
 
 
@@ -74,8 +83,17 @@ def card_sources(path, cache):
     return cache[path]
 
 
-def build(parsed, corpus, card_uid_of, read_sources):
+def apply_override(rec, texts, override):
+    """A hand correction: the given quotes replace the model's, and must verify against the text that was sent."""
+    c = rq.classify(override["quote_a"], override["quote_b"], texts[0], texts[1])
+    if c["classification"] != "verified":
+        raise SystemExit(f"STOP: manual override does not verify ({c['classification']}): {override}")
+    return {**rec, "quote_a": override["quote_a"], "quote_b": override["quote_b"], "classification": "verified"}
+
+
+def build(parsed, corpus, card_uid_of, read_sources, overrides=None):
     rows = []
+    overrides = overrides or {}
     for cid, r in sorted(parsed.items()):
         if r["verdict"] != "confirm":
             continue
@@ -86,9 +104,16 @@ def build(parsed, corpus, card_uid_of, read_sources):
             part = next(m for m in members if "#p" in m)
             card = next(m for m in members if "#p" not in m)
             own = corpus.reg[part.split("#")[0]]["source_uid"] in read_sources(card)
+        if cid in overrides:
+            r = apply_override(r, texts, overrides[cid])
         status, reason, qa, qb, repaired = decide(r, texts, own)
+        repaired = "manual" if cid in overrides else repaired
+        near = reason == "near-identical"
+        if near:
+            reason = None
         rows.append({
-            "id": cid, "relation": "recurs" if r["kind"] == "part-part" else "resonates", "kind": r["kind"],
+            "id": cid, "relation": "recurs" if r["kind"] == "part-part" or near else "resonates", "kind": r["kind"],
+            "note": "near-identical wording" if near else None,
             "members": members,
             "card_uids": [m.split("#")[0] if "#p" in m else card_uid_of.get(m) for m in members],
             "similarity": r["similarity"], "confidence": r["confidence"], "status": status, "hold_reason": reason,
@@ -108,13 +133,15 @@ def main():
             r = json.loads(line)
             card_uid_of[r["path"]] = r["uid"]
     cache = {}
-    rows = build(parsed, vr.Corpus(), card_uid_of, lambda p: card_sources(p, cache))
+    overrides = json.loads(OVERRIDES.read_text(encoding="utf-8")) if OVERRIDES.exists() else {}
+    rows = build(parsed, vr.Corpus(), card_uid_of, lambda p: card_sources(p, cache), overrides)
     print(f"confirms read: {len(rows)}")
     print("status:", dict(Counter(r["status"] for r in rows)))
     print("held reasons:", dict(Counter(r["hold_reason"] for r in rows if r["status"] == "held")))
     kept = [r for r in rows if r["status"] == "kept"]
     print("kept by relation / confidence:", dict(Counter((r["relation"], r["confidence"]) for r in kept)))
-    print("repaired (swapped quotes) and kept:", sum(1 for r in kept if r["repaired"]))
+    print("kept after repair:", dict(Counter(r["repaired"] for r in kept if r["repaired"])),
+          "| near-identical kept as recurs:", sum(1 for r in kept if r["note"]))
     print("cards with at least one kept link:", len({u for r in kept for u in r["card_uids"] if u}))
     if not args.apply:
         print("\nDRY RUN - nothing written. Re-run with --apply.")
