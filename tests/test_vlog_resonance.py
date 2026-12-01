@@ -114,3 +114,35 @@ class RegistryRules(unittest.TestCase):
     def test_other_quote_failures_stay_out(self):
         self.assertEqual(reg.decide(self.rec("quote-unverified", "high"), [self.A, self.B], False)[:2],
                          ("held", "quote-failure:quote-unverified"))
+
+
+import vlog_resonance_write_cards as wc  # noqa: E402
+
+CARD = "Category: Journaling\nCard Modified Date: 2026-11-29\n\n# T\n\n## Resonance\nNot yet run.\n\n## Source Files\n- x\n"
+
+
+class ResonanceSection(unittest.TestCase):
+    def test_no_links_text(self):
+        out = wc.apply_section(CARD, wc.render([]), "2026-11-30")
+        self.assertIn("No resonance found", out)
+        self.assertIn("Card Modified Date: 2026-11-30", out)
+        self.assertTrue(out.endswith("## Source Files\n- x\n"))
+
+    def test_idempotent(self):
+        link = [{"relation": "recurs", "part": 2, "confidence": "high", "sim": .8, "mechanism": "m", "mine": "a", "theirs": "b",
+                 "other_name": "2022.01.01 Other", "other_part": 3}]
+        once = wc.apply_section(CARD, wc.render(link), "2026-11-30")
+        self.assertEqual(wc.apply_section(once, wc.render(link), "2026-11-30"), once)
+        self.assertIn("Recurs in other vlogs", once)
+        self.assertIn("(Part 3)", once)
+
+    def test_missing_section_raises(self):
+        with self.assertRaises(ValueError):
+            wc.apply_section("# T\n", "x", "2026-11-30")
+
+    def test_links_by_card_views_each_side(self):
+        rows = [{"status": "kept", "relation": "recurs", "members": ["u1#p1", "u2#p4"], "quote_a": "qa", "quote_b": "qb",
+                 "similarity": .8, "confidence": "medium", "shared_mechanism": "m"}]
+        out = wc.links_by_card(rows, {"u1": "2022/x/2022.01.01 A.md", "u2": "2022/x/2022.02.02 B.md"})
+        self.assertEqual((out["u1"][0]["mine"], out["u1"][0]["theirs"], out["u1"][0]["other_part"]), ("qa", "qb", 4))
+        self.assertEqual((out["u2"][0]["mine"], out["u2"][0]["theirs"], out["u2"][0]["other_name"]), ("qb", "qa", "2022.01.01 A"))

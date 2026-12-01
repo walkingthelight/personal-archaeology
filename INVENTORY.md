@@ -4,7 +4,7 @@
 
 Status values: `active`, `blocked`, `done` (re-runnable / one-shot / finished experiment), `paused`, `dormant`, `superseded`, `unfinished`. Statuses were assigned in the 2026-09-30 script review (see `docs/review/`) and are the owner's to adjust. **Paths:** `pa.paths` = reads locations from `pa/paths.py` (enforced by `tests/test_no_hardcoded_paths.py`); `hardcoded` would mean absolute paths in the code. `Needs:` is derived from the code (third-party imports, external programs, API key, Ollama, drives) and checked against the header.
 
-**292 scripts and modules** — 114 active, 104 done, 39 dormant, 23 paused, 7 unfinished, 3 blocked, 2 superseded.
+**293 scripts and modules** — 115 active, 104 done, 39 dormant, 23 paused, 7 unfinished, 3 blocked, 2 superseded.
 
 ## Environment
 
@@ -309,6 +309,7 @@ Status values: `active`, `blocked`, `done` (re-runnable / one-shot / finished ex
 |---|---|---|---|---:|
 | `py scripts/vlog_resonance_build_requests.py` | active (new 2026-11-30; dry-run default) | Build the Batch API requests for resonance review of the vlog Summary-card candidate pairs (`Archive Index/vlog_resonance_candidate_pairs.jsonl`, from vlog_summary_find_c | stdlib only (ANTHROPIC_API_KEY only for the pa_batch.py submit step it feeds) | pa.paths |
 | `py scripts/vlog_resonance_registry.py` | active (new 2026-11-30; dry-run default) | Turn the model's vlog resonance verdicts (`Archive Index/vlog_resonance/vlog_resonance_parsed.json`) into the vlog resonance registry (`Archive Index/vlog_resonance_regis | stdlib only (no API call; imports pa.passes.vlog_resonance, which uses ANTHROPIC_API_KEY only to submit and fetch) | pa.paths |
+| `py scripts/vlog_resonance_write_cards.py` | active (new 2026-11-30; dry-run default) | Write the "## Resonance" section of each vlog Summary card in Catalog/Journaling from the vlog resonance registry (`Archive Index/vlog_resonance_registry.jsonl`, kept lin | stdlib only | pa.paths |
 | `py scripts/vlog_summary_embed.py` | active (new 2026-11-29; dry-run default) | Resonance step 1 for the Journaling summary cards: embed each vlog summary card in pieces, locally, with the same model as the idea cards (Ollama qwen3-embedding:4b, 2560 | Ollama (qwen3-embedding:4b); imports a module that names ANTHROPIC_API_KEY, but this script makes no API call | pa.paths |
 | `py scripts/vlog_summary_find_candidates.py` | active (new 2026-11-29; dry-run default) | Resonance step 2 for the Journaling summary cards: shortlist candidate pairs from the local vectors (`vlog_summary_embeddings.jsonl`, from vlog_summary_embed.py, and the  | pip: numpy | pa.paths |
 
