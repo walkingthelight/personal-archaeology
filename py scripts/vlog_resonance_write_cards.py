@@ -118,10 +118,8 @@ def source_ideas(registry_rows, src_of):
     its source uid."""
     vlog_sources = set(src_of.values())
     out = defaultdict(dict)
-    for p in paths.CATALOG.rglob("*.md"):
+    for p in [_p for _p in paths.CATALOG.rglob("*.md") if _p.relative_to(paths.CATALOG).parts[0] != "Journaling"]:
         rel = p.relative_to(paths.CATALOG).as_posix()
-        if rel.split("/")[0] == "Journaling":
-            continue
         for u in set(re.findall(r"source-uid:([0-9a-f-]{36})", p.read_text(encoding="utf-8", errors="ignore"))):
             if u in vlog_sources:
                 out[u][rel] = set()
