@@ -41,6 +41,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))  # repo root, for `pa`
 from pa import paths  # noqa: E402
 
+MANUAL_IDEAS = paths.ARCHIVE_INDEX / "vlog_resonance" / "vlog_source_ideas_manual.json"
 REGISTRY = paths.ARCHIVE_INDEX / "vlog_resonance_registry.jsonl"
 CARDS = paths.ARCHIVE_INDEX / "vlog_summary_cards.jsonl"
 JOURNALING = paths.CATALOG / "Journaling"
@@ -103,13 +104,14 @@ def render(links):
 
 
 def render_ideas(ideas):
-    """ideas: [(idea card path, [Part numbers])] -> the section text ('' when there are none)."""
+    """ideas: [(idea card path, [Part numbers][, note])] -> the section text ('' when there are none)."""
     if not ideas:
         return ""
     L = ["## Ideas From This Entry", "This entry is cited as a source by:", ""]
-    for path, parts in sorted(ideas):
+    for path, parts, *note in sorted(ideas):
         L.append(f"- **{card_name(path)}** (`{path}`)" + (f"; matches this entry's Part{'s' if len(parts) > 1 else ''} "
-                                                         + ", ".join(str(n) for n in sorted(parts)) if parts else ""))
+                                                         + ", ".join(str(n) for n in sorted(parts)) if parts else "")
+                 + (f" ({note[0]})" if note and note[0] else ""))
     return "\n".join(L) + "\n\n"
 
 
@@ -133,7 +135,13 @@ def source_ideas(registry_rows, src_of):
         src = src_of.get(uid)
         if src and card in out.get(src, {}):
             out[src][card].add(int(n))
-    return {u: [(c, sorted(ps)) for c, ps in d.items()] for u, d in out.items()}
+    result = {u: [(c, sorted(ps)) for c, ps in d.items()] for u, d in out.items()}
+    if MANUAL_IDEAS.exists():           # hand additions: the idea came from this entry though no source-uid says so
+        for m in json.loads(MANUAL_IDEAS.read_text(encoding="utf-8")):
+            src = src_of[m["card_uid"]]
+            if not any(c == m["idea"] for c, *_ in result.get(src, [])):
+                result.setdefault(src, []).append((m["idea"], sorted(m["parts"]), m.get("note")))
+    return result
 
 
 def apply_section(text, section, today, ideas_section=""):

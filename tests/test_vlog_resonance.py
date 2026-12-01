@@ -189,3 +189,9 @@ class RenderGroups(unittest.TestCase):
         for head in ("### Resonates with idea cards", "### Recurs in other vlogs", "### Language recurs in idea cards"):
             self.assertIn(head, out)
         self.assertEqual(out.count("  - Shared claim:"), 3)
+
+
+class ManualIdeas(unittest.TestCase):
+    def test_note_shown(self):
+        out = wc.render_ideas([("Essays/X/Idea.md", [2], "added by hand")])
+        self.assertIn("matches this entry's Part 2 (added by hand)", out)
