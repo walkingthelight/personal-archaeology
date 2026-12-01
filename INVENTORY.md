@@ -4,7 +4,7 @@
 
 Status values: `active`, `blocked`, `done` (re-runnable / one-shot / finished experiment), `paused`, `dormant`, `superseded`, `unfinished`. Statuses were assigned in the 2026-09-30 script review (see `docs/review/`) and are the owner's to adjust. **Paths:** `pa.paths` = reads locations from `pa/paths.py` (enforced by `tests/test_no_hardcoded_paths.py`); `hardcoded` would mean absolute paths in the code. `Needs:` is derived from the code (third-party imports, external programs, API key, Ollama, drives) and checked against the header.
 
-**293 scripts and modules** — 115 active, 104 done, 39 dormant, 23 paused, 7 unfinished, 3 blocked, 2 superseded.
+**294 scripts and modules** — 116 active, 104 done, 39 dormant, 23 paused, 7 unfinished, 3 blocked, 2 superseded.
 
 ## Environment
 
@@ -194,6 +194,12 @@ Status values: `active`, `blocked`, `done` (re-runnable / one-shot / finished ex
 | Script | Status | What it does | Needs | Paths |
 |---|---|---|---|---:|
 | `py scripts/mailbox_describe_messages.py` | active (new 2026-11-28; dry-run default) | Mechanical describer for Carlos's own sent email in the consolidated mail archive (`OhLife/MBOX_Work/archive/mail_archive.sqlite3`, corpus `mailbox`). | stdlib only | pa.paths |
+
+## Personal Archaeology — Names (Journaling)
+
+| Script | Status | What it does | Needs | Paths |
+|---|---|---|---|---:|
+| `py scripts/names_variants_csv.py` | active (new 2026-11-30; dry-run default) | A spell-check style index of every person, place, organization and work named in the Journaling Summary cards (`Catalog/Journaling`, the "## Names" lines), with a suggest | stdlib only | pa.paths |
 
 ## Personal Archaeology — OhLife
 
